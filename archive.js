@@ -37,15 +37,15 @@
       return new Promise((resolve,reject)=>{
         const tx=this.database.transaction(['records','state'],'readwrite'),store=tx.objectStore('records');
         const result={added:0,skipped:0,recovery:!!prepared.draft};let problem;
-        for(const record of prepared.records){
-          const get=store.get(record.id);get.onsuccess=()=>{
-            if(get.result){
-              if(get.result.char!==record.char||(get.result.word||get.result.char)!==record.word){problem=new Error('記録番号が既存の別の文字と重なっています。復元を中止しました。');tx.abort();return;}
-              result.skipped++;
-            }else{store.put(record);result.added++;}
-          };
-        }
-        if(prepared.draft)tx.objectStore('state').put(prepared.draft,'importedRecovery');
+        const apply=data=>{
+          for(const record of data.records){const get=store.get(record.id);get.onsuccess=()=>{
+            if(get.result){if(get.result.char!==record.char||(get.result.word||get.result.char)!==record.word){problem=new Error('記録番号が既存の別の文字と重なっています。復元を中止しました。');tx.abort();return;}result.skipped++;}
+            else{store.put(record);result.added++;}
+          };}
+          if(data.draft)tx.objectStore('state').put(data.draft,'importedRecovery');
+        };
+        if(prepared.privateModels?.length){const state=tx.objectStore('state'),get=state.get('teacherTemplates');get.onsuccess=()=>{try{const data=root.MonjiTemplates.remapBackup(prepared,get.result);state.put(root.MonjiTemplates.mergePortable(get.result,data.privateModels),'teacherTemplates');result.characters=data.records.map(r=>r.char);apply(data);}catch(error){problem=error;tx.abort();}};}
+        else apply(prepared);
         tx.oncomplete=()=>resolve(result);
         tx.onabort=tx.onerror=()=>reject(problem||tx.error||new Error('復元できませんでした。既存の記録は変更していません。'));
       });

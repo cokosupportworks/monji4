@@ -58,3 +58,22 @@
 .backup-import input {max-width:100%;font-size:13px;user-select:auto;}
 .backup-import p {font-size:12px;line-height:1.6;}
 .backup-import [hidden] {display:none!important;}
+
+/* One native text field for both character keys and hardware/software keyboards. */
+#modalSelect .lesson-draft-preview {display:block;padding:0;min-height:64px;max-height:none;overflow:hidden;}
+#modalSelect #customInput {display:block;box-sizing:border-box;width:100%;height:64px;min-height:0;border:0;border-radius:14px;padding:10px 12px;background:transparent;color:#304f3b;font-family:"MonjiPrivateGlyphs","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:26px;font-weight:400;line-height:1.4;user-select:text;-webkit-user-select:text;}
+#modalSelect .lesson-draft-preview:focus-within {border-color:#466c50;box-shadow:0 0 0 2px #466c5026;}
+#modalSelect .char-card {font-family:"MonjiPrivateGlyphs","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-weight:400;font-synthesis:none;}
+@media(orientation:portrait) and (max-width:700px){
+ #modalSelect .lesson-draft-preview {min-height:44px;max-height:none;padding:0;}
+ #modalSelect #customInput {height:44px;font-size:20px;padding:6px 9px;}
+ #modalSelect #customInput::placeholder {font-size:14px;}
+ #modalSelect .selection-extras>summary.btn {display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:100%;min-height:34px;padding:5px 10px;border:2px solid #bdcfb2;border-radius:10px;background:#fffef8;color:#304f3b;cursor:pointer;list-style:none;box-shadow:0 2px 0 #d6dece;}
+ #modalSelect .selection-extras>summary.btn::-webkit-details-marker {display:none;}
+ #modalSelect .selection-extras>summary.btn::after {content:"＋";}
+ #modalSelect .selection-extras[open]>summary.btn::after {content:"−";}
+}
+
+#modalSelect .char-card.model-glyph-key{font-size:0;position:relative;}
+#modalSelect .model-glyph-key img{display:block;width:90%;height:90%;object-fit:contain;pointer-events:none;}
+

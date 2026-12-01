@@ -18,7 +18,7 @@
       -webkit-touch-callout: none;
     }
     body {
-      font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'BIZ UDPGothic', sans-serif;
+      font-family: 'MonjiPrivateGlyphs', 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'BIZ UDPGothic', sans-serif;
       background: var(--bg);
       color: var(--text);
       height: 100vh;

@@ -114,3 +114,6 @@ body {min-height:620px;}
 }
 
 .station-name {display:block;margin-top:3px;font-size:12px;font-weight:400;letter-spacing:.08em;color:#567564;}
+
+.finale-actions>.finale-repeat{background:#ffffff;color:#000000;}
+.finale-actions>.finale-depart{background:var(--primary);color:#ffffff;border-color:var(--primary-hover);}

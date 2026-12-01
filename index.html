@@ -12,28 +12,30 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4.1.0">
-  <link rel="stylesheet" href="journey.css?v=4.1.0">
-  <link rel="stylesheet" href="album.css?v=4.1.0">
-  <link rel="stylesheet" href="practice.css?v=4.1.0">
+  <link rel="stylesheet" href="styles.css?v=4.3.3">
+  <link rel="stylesheet" href="journey.css?v=4.3.3">
+  <link rel="stylesheet" href="album.css?v=4.3.3">
+  <link rel="stylesheet" href="practice.css?v=4.3.3">
   <link rel="preload" as="image" href="assets/hotaruko/cab-departure2.png">
   <link rel="preload" as="image" href="assets/hotaruko/coach-arrival.png">
   <link rel="preload" as="image" href="assets/hotaruko/coach-guide.png">
   <link rel="preload" as="image" href="assets/hotaruko/coach-request.png">
   <link rel="preload" as="image" href="assets/hotaruko/coach-praise.png">
-  <link rel="stylesheet" href="hotaruko.css?v=4.1.0">
-  <link rel="stylesheet" href="responsive.css?v=4.1.0">
-  <link rel="stylesheet" href="tools.css?v=4.1.0">
-  <link rel="stylesheet" href="settings.css?v=4.1.0">
-  <link rel="stylesheet" href="opening.css?v=4.1.0">
-  <link rel="stylesheet" href="recovery.css?v=4.1.0">
-  <link rel="stylesheet" href="placement.css?v=4.1.0">
-  <link rel="stylesheet" href="viewport.css?v=4.1.0">
-  <link rel="stylesheet" href="usability.css?v=4.1.0">
+  <link rel="stylesheet" href="hotaruko.css?v=4.3.3">
+  <link rel="stylesheet" href="responsive.css?v=4.3.3">
+  <link rel="stylesheet" href="tools.css?v=4.3.3">
+  <link rel="stylesheet" href="settings.css?v=4.3.3">
+  <link rel="stylesheet" href="opening.css?v=4.3.3">
+  <link rel="stylesheet" href="recovery.css?v=4.3.3">
+  <link rel="stylesheet" href="placement.css?v=4.3.3">
+  <link rel="stylesheet" href="viewport.css?v=4.3.3">
+  <link rel="stylesheet" href="templates.css?v=4.3.3">
+<link rel="stylesheet" href="usability.css?v=4.3.3">
+
 </head>
 <body class="no-task opening-active">
   <section id="openingScreen" class="opening-screen" aria-label="もんじぼたる４ タイトルどうが">
-    <video id="openingVideo" src="assets/opening.mp4?v=4.1.0" playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="もんじぼたる４ タイトルどうが"></video>
+    <video id="openingVideo" src="assets/opening.mp4?v=4.3.3" playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-label="もんじぼたる４ タイトルどうが"></video>
     <button type="button" id="btnPlayOpening" class="opening-play" disabled>じゅんびちゅう…</button>
     <p id="openingStatus" class="opening-status" role="status">よみこみちゅうです。おまちください。</p>
   </section>
@@ -44,7 +46,7 @@
 
   <header>
     <div class="app-title-area">
-      <div class="logo">もんじぼたる４ </div>
+      <div class="logo">もんじぼたる４</div>
     </div>
     <div class="actions">
       <button class="btn btn-record" id="btnOpenRecord">さくひんちょう</button>
@@ -83,7 +85,7 @@
 
   </main>
 
-  <footer class="storage-area"><span id="storageStatus" role="status"></span><small id="appVersion">version 4.1.0　©️2026 ココサポートワークス</small></footer>
+  <footer class="storage-area"><span id="storageStatus" role="status"></span><small id="appVersion">version 4.3.3　©️2026 ココサポートワークス</small></footer>
   <div class="modal-overlay practice-tools" id="modalTools" role="dialog" aria-modal="true" aria-labelledby="toolsTitle">
     <div class="modal"><div class="modal-head"><h2 id="toolsTitle">れんしゅうの どうぐ</h2><button class="btn" id="btnCloseTools">とじる</button></div>
       <div class="practice-tool-grid"><button class="tool-btn" id="btnDemo"><span>▶️</span>おてほん</button><button class="tool-btn" id="btnUndo"><span>↩️</span>ひとつ もどす</button><button class="tool-btn" id="btnReset"><span>🔄</span>はじめから</button><button class="tool-btn active" id="btnGrid"><span class="grid-symbol" aria-hidden="true"></span>ますめ</button><button class="tool-btn active" id="btnGuide"><span>📍</span>はじめの しるし</button><button class="tool-btn" id="btnPrev"><span>⬅️</span>まえの もじ</button><button class="tool-btn" id="btnNext"><span>➡️</span>つぎの もじ</button><button class="tool-btn" id="btnSkip"><span>⏩</span>おてつだい</button></div>
@@ -107,9 +109,10 @@
         <div class="tab-bar" id="tabBar">
           <button class="tab-btn active" data-tab="hiragana">ひらがな</button>
           <button class="tab-btn" data-tab="katakana">かたかな</button>
-          <button class="tab-btn" data-tab="kanji1">１ねんせいの かんじ</button>
-          <button class="tab-btn" data-tab="kanji2">２ねんせいの かんじ</button>
+          <button class="tab-btn" data-tab="kanji1">１年生のかん字</button>
+          <button class="tab-btn" data-tab="kanji2">２年生のかん字</button>
           <button class="tab-btn" data-tab="numbers">すうじ</button>
+          <button class="tab-btn" data-tab="names">名前・異体字</button>
         </div>
         <div id="kanaModifiers" class="kana-modifiers"><button type="button" class="btn" id="btnDakuten" aria-label="さいごの もじに てんてん">゛ てんてん</button><button type="button" class="btn" id="btnHandakuten" aria-label="さいごの もじに まる">゜ まる</button><button type="button" class="btn" id="btnSmallKana" aria-label="さいごの もじを ちいさく・おおきく">ゃっ ちいさく</button><small>さいごに えらんだ もじが かわるよ</small></div>
         <div class="char-grid" id="charGrid"></div>
@@ -126,11 +129,10 @@
         <p id="selectionOrientationHint" class="orientation-hint" role="status" hidden=""></p>
         <div class="practice-mode-tabs" aria-label="れんしゅうの しかた"><button class="btn" id="btnSingleMode" aria-pressed="true">ひとつの おだい</button><button class="btn" id="btnSequenceMode" aria-pressed="false">れんぞく おだい</button></div>
         <div class="draft-heading"><strong id="draftTitle">いま つくっている おだい</strong><span id="draftCount">0 / 20もじ</span></div>
-        <div id="lessonDraftPreview" class="lesson-draft-preview" aria-label="つくっている おだい"></div>
-        <details class="selection-extras" id="selectionExtras" open><summary>けす・とうろく・キーボード</summary>
+        <div id="lessonDraftPreview" class="lesson-draft-preview"><input type="text" id="customInput" aria-labelledby="draftTitle" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+        <details class="selection-extras" id="selectionExtras" open><summary class="btn">けす・とうろく</summary>
         <div class="quick-registration" id="quickRegistration"><input type="hidden" id="customLabel"><button type="button" class="btn" id="btnSaveLesson">このおだいをとうろくする</button><button type="button" class="btn" id="btnCancelLessonEdit" hidden>なおすのを やめる</button></div>
         <div class="draft-tools"><button class="btn" id="btnDraftBackspace">１もじ けす</button><button class="btn" id="btnDraftClear">ぜんぶ けす</button><button class="btn" id="btnQueueDraft" hidden="">この おだいを ならべて、つぎを つくる</button></div>
-        <details class="manual-entry"><summary>キーボードで いれる</summary><label>もじや ことば<input type="text" class="text-input" id="customInput" placeholder="20もじまで" maxlength="40" autocomplete="off"></label></details>
         </details>
         <p id="lessonStatus" class="lesson-status" role="status"></p>
         <section class="lesson-queue-section" id="lessonQueuePanel" hidden><div class="queue-header"><h3>おだいの じゅんばん</h3><button class="btn" id="btnClearLessonQueue">ならびを けす</button></div><ol id="lessonQueueList"></ol></section>
@@ -212,6 +214,7 @@
         
         
         
+        <div class="teacher-template-settings"><button type="button" id="btnTemplateEditor" class="btn">名前・異体字のお手本を登録</button><small>「髙」「﨑」「濵」など名前の字に対応。未対応の字のお手本も作れます。</small></div>
         <div class="opacity-settings" style="margin-top: 0px;">
           <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.88rem; margin-bottom:4px;">
             <span>お手本線の濃さ</span><span id="lblOpac">100%</span>
@@ -224,7 +227,16 @@
     </div>
   </div>
 
-<script src="runtime.js?v=4.1.0"></script>
+<div class="modal-overlay" id="modalTemplate" role="dialog" aria-modal="true" aria-labelledby="templateTitle">
+ <div class="modal teacher-template-modal"><div class="modal-head"><h2 id="templateTitle">名前・異体字のお手本</h2><button type="button" class="btn" id="btnCloseTemplate">とじる</button></div>
+ <div class="modal-body teacher-template-body"><section class="template-editor"><p>1画ずつ、書き順に書いてください。文字を入力できない場合は「登録する文字」を空欄のまま保存できます。名前も空欄なら自動で付けます。</p>
+ <div class="template-fields"><label>登録する文字（任意・1文字）<input id="templateCharacter" type="text" maxlength="6" autocomplete="off" placeholder="例：髙"></label><label>お手本の名前（任意）<input id="templateLabel" type="text" maxlength="64" placeholder="例：名前の髙"></label></div>
+ <canvas id="templateEditorCanvas" width="600" height="600" aria-label="教師がお手本を1画ずつ書く枠"></canvas><p id="templateStrokeCount">0画</p>
+ <div class="template-actions"><button type="button" class="btn" id="btnTemplateUndo">1画戻す</button><button type="button" class="btn" id="btnTemplateClear">書き直す</button><button type="button" class="btn" id="btnTemplateReplay">筆順を再生</button><button type="button" class="btn btn-primary" id="btnTemplateSave">このお手本を保存して使う</button><button type="button" class="btn" id="btnTemplateNew">新しく作る</button></div></section>
+ <section class="template-library"><h3>使用するお手本</h3><p>同じ文字に複数のお手本を登録できます。変更は次のお題から反映します。保存前に、字形と筆順を再生して確認してください。</p><div id="templateList"></div>
+ <h3>別のiPadへ移す</h3><button type="button" class="btn" id="btnTemplateExport">登録したお手本を書き出す</button><label for="templateFile">お手本ファイルを取り込む</label><input id="templateFile" type="file" accept=".json,application/json"><button type="button" class="btn" id="btnTemplateImport" disabled>確認して取り込む</button><p>既存のお手本は残します。同じ番号で内容が違う場合は取り込みません。名前を含むお手本は学校の方針に沿って保管してください。</p></section>
+ <p id="templateStatus" role="status"></p></div></div></div>
+<script src="runtime.js?v=4.3.3"></script>
 
 
 </body></html>

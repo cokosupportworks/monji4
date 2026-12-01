@@ -1,11 +1,12 @@
 (function(root){
  'use strict';
+ const letters=value=>(root.MonjiText?.split||Array.from)(value);
  function invalid(message){const error=new Error(message);error.childMessage=message;return error;}
  function normalize(input){
-  const word=String(input.word||'').trim().normalize('NFC');
+  const word=(root.MonjiText?.normalize||(s=>s.normalize('NFC')))(String(input.word||'').trim());
   if(!word)throw invalid('れんしゅうする もじを いれてね。');
   if(/\s/u.test(word))throw invalid('もじと もじの あいだは、あけずに いれてね。');
-  if(Array.from(word).length>20)throw invalid('20もじまでで つくってね。');
+  if(letters(word).length>20)throw invalid('20もじまでで つくってね。');
   const label=String(input.label||'').trim();if(Array.from(label).length>32)throw invalid('なまえは 32もじまでに してね。');
   return{word,label:label||word,hasLabel:!!label,id:input.id||null};
  }
@@ -34,12 +35,18 @@
    for(const [id,kind]of [['btnDakuten','dakuten'],['btnHandakuten','handakuten'],['btnSmallKana','small']])get(id).onclick=()=>this.modifyLast(kind);
    get('btnSourceKeys').onclick=()=>this.setSource('keys');get('btnSourceSaved').onclick=()=>this.setSource('saved');
    get('btnSingleMode').onclick=()=>this.setMode('single');get('btnSequenceMode').onclick=()=>this.setMode('sequence');
-   get('btnDraftBackspace').onclick=()=>{this.word.value=Array.from(this.word.value).slice(0,-1).join('');this.syncDraft();};
+   get('btnDraftBackspace').onclick=()=>{this.word.value=letters(this.word.value).slice(0,-1).join('');this.syncDraft();};
    get('btnDraftClear').onclick=()=>{this.word.value='';this.syncDraft();};
    get('btnQueueDraft').onclick=()=>{try{const data=normalize({word:this.word.value});if(this.addQueue(data.word)){this.clearEditor();this.say('おだいを ならべたよ。つぎの おだいを つくれるよ。');}}catch(error){this.say(error.childMessage);}};
-   this.word.oninput=()=>{this.syncDraft();try{if(this.word.value)normalize({word:this.word.value});this.say('');}catch(error){this.say(error.childMessage);}};this.word.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();this.mode==='single'?this.start.click():this.queueStart.click();}};
+   this.word.oninput=()=>{this.syncDraft();try{if(this.word.value)normalize({word:this.word.value});this.say('');}catch(error){this.say(error.childMessage);}};this.word.onkeydown=e=>{if(this.deletePrivate(e))return;if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();this.mode==='single'?this.start.click():this.queueStart.click();}};
    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&!document.querySelector('#orientationPopup.open')&&get('modalSelect').classList.contains('open'))get('btnCloseSelect').click();});
    this.drawQueue();this.setMode('single');this.setSource('keys');
+  }
+  deletePrivate(e){
+   if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||!['Backspace','Delete'].includes(e.key)||!root.MonjiPrivateFont)return false;
+   const value=this.word.value,a=this.word.selectionStart,b=this.word.selectionEnd;if(!Number.isInteger(a)||!Number.isInteger(b))return false;
+   let at=0,start=a,end=b,hit=false;for(const ch of letters(value)){const next=at+ch.length;if((root.MonjiPrivateFont.isPrivate(ch)||Array.from(ch).slice(1).some(root.MonjiText?.selector||(()=>false)))&&((a!==b&&at<b&&next>a)||(a===b&&(e.key==='Backspace'?at<a&&next>=a:at<=a&&next>a)))){start=Math.min(start,at);end=Math.max(end,next);hit=true;}at=next;}
+   if(!hit)return false;e.preventDefault();this.word.value=value.slice(0,start)+value.slice(end);this.word.setSelectionRange?.(start,start);this.syncDraft();return true;
   }
   checkStartOrientation(button){
    if(this.options.canStart?.()!==false)return true;
@@ -54,12 +61,13 @@
    document.getElementById('btnSingleMode').setAttribute('aria-pressed',String(!sequence));document.getElementById('btnSequenceMode').setAttribute('aria-pressed',String(sequence));this.syncDraft();
   }
   appendCharacter(char){
-   if(this.busy)return;const next=(this.word.value+char).normalize('NFC');if(Array.from(next).length>20){this.say('１つの おだいは 20もじまでだよ。');return;}
-   this.word.value=next;this.syncDraft();this.say('');
+   if(this.busy)return;const value=this.word.value,start=this.word.selectionStart??value.length,end=this.word.selectionEnd??start;
+   const next=(root.MonjiText?.normalize||(s=>s.normalize('NFC')))(value.slice(0,start)+char+value.slice(end));if(letters(next).length>20){this.say('１つの おだいは 20もじまでだよ。');return;}
+   this.word.value=next;const caret=(root.MonjiText?.normalize||(s=>s.normalize('NFC')))(value.slice(0,start)+char).length;this.word.setSelectionRange?.(caret,caret);this.syncDraft();this.say('');
   }
   modifyLast(kind){
    if(this.busy)return;
-   const chars=Array.from(this.word.value.normalize('NFC')),last=chars.at(-1);
+   const chars=letters((root.MonjiText?.normalize||(s=>s.normalize('NFC')))(this.word.value)),last=chars.at(-1);
    if(!last){this.say('さきに もじを えらんでね。');return;}
    const plain=last.normalize('NFD')[0];let next;
    if(kind==='small'){
@@ -74,17 +82,8 @@
   }
   choose(record){if(this.busy)return;this.selectedLessonId=record.id;this.updateSelection();this.editingId=null;this.cancel.hidden=true;this.save.textContent='このおだいをとうろくする';this.word.value=record.word;this.label.value='';this.syncDraft();this.say('おだいに いれたよ。たしかめてから「はじめる」を おしてね。');}
   syncDraft(){
-   const chars=Array.from(this.word.value.normalize('NFC')),preview=document.getElementById('lessonDraftPreview');
+   const chars=letters((root.MonjiText?.normalize||(s=>s.normalize('NFC')))(this.word.value));
    const word=chars.join('');
-   if(word!==this.previewWord){
-    if(!chars.length){preview.replaceChildren();const hint=document.createElement('span');hint.className='draft-placeholder';hint.textContent='うえの もじを おしてね';preview.append(hint);}
-    else{
-     if(preview.children[0]?.classList.contains('draft-placeholder'))preview.replaceChildren();
-     for(let i=0;i<chars.length;i++){let tile=preview.children[i];if(!tile){tile=document.createElement('span');tile.className='draft-character';preview.append(tile);}if(tile.textContent!==chars[i])tile.textContent=chars[i];}
-     while(preview.children.length>chars.length)preview.children[preview.children.length-1].remove();
-    }
-    this.previewWord=word;
-   }
    const selected=this.records.find(r=>r.id===this.selectedLessonId);if(selected&&selected.word!==word)this.selectedLessonId=null;
    this.updateSelection();
    document.getElementById('draftCount').textContent=chars.length+' / 20もじ';

@@ -1,5 +1,6 @@
 (function(root){
  'use strict';
+ const splitCharacters=value=>(root.MonjiText?.split||Array.from)(value);
  function isFullyAssisted(record){
   const strokes=record?.strokes;
   return Array.isArray(strokes)&&strokes.length>0&&Array.from({length:strokes.length},(_,index)=>record.skipped?.[index]===true).every(Boolean);
@@ -17,6 +18,7 @@
   if(settings.level==='relaxed')fields.push('おおまかな形で判定（開始位置・長さ・方向は不問）');
   if(settings.level!=='relaxed'&&Number.isFinite(settings.params?.dev)&&settings.params.dev>=0)fields.push(`判定許容幅：${settings.params.dev}px`);
   if(settings.level!=='relaxed'&&Number.isFinite(settings.params?.maxRatio)&&settings.params.maxRatio>0)fields.push(`塗りつぶし許容：${settings.params.maxRatio}倍`);
+  if(settings.templateLabel)fields.push('お手本：'+settings.templateLabel+' 第'+(settings.templateRevision||1)+'版');
   return fields.join(' ｜ ');
  }
  function teacherMetadata(records,word=false){
@@ -36,7 +38,7 @@
    const word=String(record.word||record.char||'');if(!word)continue;
    if(!words.has(word))words.set(word,{word,attempts:[],legacy:[],latestDate:'',byPractice:new Map()});
    const entry=words.get(word);entry.latestDate=entry.latestDate>record.date?entry.latestDate:record.date;
-   const letters=Array.from(word),index=record.index;
+   const letters=splitCharacters(word),index=record.index;
    if(!record.practiceId||!Number.isInteger(index)||index<0||index>=letters.length||record.char!==letters[index]){entry.legacy.push(record);continue;}
    if(!entry.byPractice.has(record.practiceId)){
     const attempt={id:record.practiceId,word,startedAt:record.practiceStartedAt||record.date,date:record.date,slots:Array(letters.length).fill(null),variants:0};

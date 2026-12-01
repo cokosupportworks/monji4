@@ -1,5 +1,6 @@
 (function(root){
  'use strict';
+ const letters=value=>(root.MonjiText?.split||Array.from)(value);
  const fail=message=>{throw new Error(message);};
  const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
  const text=(v,name,max=256)=>{if(typeof v!=='string'||!v.length||v.length>max)fail(name+'が正しくありません。');return v;};
@@ -15,17 +16,18 @@
     return line.map(p=>{if(!object(p)||!Number.isFinite(p.x)||!Number.isFinite(p.y)||Math.abs(p.x)>100||Math.abs(p.y)>100||p.t!=null&&(!Number.isFinite(p.t)||p.t<0||p.t>1e10))fail('筆跡の座標・時刻が正しくありません。');return{x:p.x,y:p.y,t:p.t||0};});
    });
   };
-  const word=value=>{text(value,'お題',80);if(Array.from(value).length>20||!value.trim()||/\s/u.test(value))fail('お題は空白を含まない20文字以内にしてください。');return value;};
+  const word=value=>{text(value,'お題',80);if(letters(value).length>20||!value.trim()||/\s/u.test(value))fail('お題は空白を含まない20文字以内にしてください。');return value;};
   const flags=(value,length)=>{if(value!=null&&(!Array.isArray(value)||value.some(v=>v!=null&&typeof v!=='boolean')))fail('おてつだいの記録が正しくありません。');return Array.from({length},(_,i)=>value?.[i]===true);};
   const normalizeRecord=raw=>{
    if(!object(raw))fail('文字の記録が正しくありません。');
-   const id=text(raw.id,'記録番号'),char=text(raw.char,'文字',4);if(Array.from(char).length!==1)fail('文字の記録が正しくありません。');
+   const id=text(raw.id,'記録番号'),char=text(raw.char,'文字',6);if(letters(char).length!==1)fail('文字の記録が正しくありません。');
    const prompt=word(raw.word||char),strokes=lines(raw.strokes),skipped=flags(raw.skipped,strokes.length);
-   if(raw.index!=null&&(!Number.isInteger(raw.index)||raw.index<0||raw.index>=Array.from(prompt).length||Array.from(prompt)[raw.index]!==char))fail('お題と文字の位置が一致しません。');
+   if(raw.index!=null&&(!Number.isInteger(raw.index)||raw.index<0||raw.index>=letters(prompt).length||letters(prompt)[raw.index]!==char))fail('お題と文字の位置が一致しません。');
    const record={id,char,word:prompt,date:date(raw.date),strokes,skipped,assisted:raw.assisted===true||skipped.some(Boolean),favorite:raw.favorite===true,formatVersion:2};
    if(raw.index!=null)record.index=raw.index;
    if(raw.practiceId!=null)record.practiceId=text(raw.practiceId,'練習番号');
    if(raw.practiceStartedAt!=null)record.practiceStartedAt=date(raw.practiceStartedAt);
+   if(raw.template){if(!root.MonjiTemplates)fail('このお手本の復元には新しい版が必要です。');record.template=root.MonjiTemplates.snapshot(raw.template,char);}
    if(object(raw.settings))record.settings=raw.settings;
    if(typeof raw.source==='string')record.source=raw.source.slice(0,512);
    return record;
@@ -38,7 +40,7 @@
   }else{
    if(input.unsavedRecords!=null&&(!Array.isArray(input.unsavedRecords)||input.unsavedRecords.length>50000))fail('未保存の記録が正しくありません。');
    for(const raw of input.unsavedRecords||[])add(normalizeRecord(raw));
-   const prompt=word(input.word),chars=Array.from(prompt),stamp=date(input.date||new Date().toISOString());
+   const prompt=word(input.word),chars=letters(prompt),stamp=date(input.date||new Date().toISOString());
    if(!Array.isArray(input.items)||input.items.length>chars.length)fail('練習途中の文字数が正しくありません。');
    // Stable fallback IDs make repeated imports of older files idempotent too.
    let digest;const recoveryKey=()=>{
@@ -66,6 +68,11 @@
    const inferred=items.findIndex(item=>!item.complete),index=input.index==null?(inferred<0?chars.length-1:inferred):input.index;
    if(!Number.isInteger(index)||index<0||index>=chars.length)fail('再開する文字の位置が正しくありません。');
    draft={word:prompt,index,items,practiceId,practiceStartedAt:started,finished:items.every(item=>item.complete)};
+   if(input.templates!=null){if(!root.MonjiTemplates||!object(input.templates)||Object.keys(input.templates).length>20)fail('練習のお手本情報が正しくありません。');draft.templates={};for(const [ch,value]of Object.entries(input.templates)){if(!chars.includes(ch))fail('お題にないお手本が含まれています。');draft.templates[ch]=root.MonjiTemplates.snapshot(value,ch);}}
+   for(const [i,item]of items.entries()){
+    const template=draft.templates?.[chars[i]]||input.items[i]?.template;
+    if(template){const frozen=root.MonjiTemplates.snapshot(template,chars[i]);item.template=frozen;if(item.complete){const r=records.get(item.id);if(r){r.template=frozen;r.source=frozen.source;r.settings={...r.settings,templateLabel:frozen.label,templateRevision:frozen.revision};}}}
+   }
    if(input.sequence!=null){
     if(!Array.isArray(input.sequence)||input.sequence.length>20)fail('連続お題が正しくありません。');
     const sequence=input.sequence.map(word),position=input.sequenceIndex||0;
@@ -73,7 +80,15 @@
     draft.sequence=sequence;draft.sequenceIndex=position;
    }
   }
-  return {format:input.format,records:[...records.values()],draft};
+  const privateModels=[];
+  if(input.privateModels!=null){if(!Array.isArray(input.privateModels)||input.privateModels.length>200||!root.MonjiTemplates)fail('自作文字のお手本情報が正しくありません。');privateModels.push(...input.privateModels);}
+  const collect=(t,ch)=>{if(t?.custom)privateModels.push({...t,char:ch});};
+  for(const r of records.values())collect(r.template,r.char);
+  for(const [ch,t]of Object.entries(draft?.templates||{}))collect(t,ch);
+  const portable=privateModels.length?root.MonjiTemplates.portable(privateModels):[];
+  const available=new Set(portable.map(m=>m.char));
+  for(const value of [...[...records.values()].map(r=>r.word),...(draft?[draft.word,...(draft.sequence||[])]:[])])for(const ch of letters(value))if(root.MonjiPrivateFont?.isPrivate(ch)&&!available.has(ch))fail('自作文字のお手本がファイルに含まれていません。お手本付きのファイルで復元してください。');
+  return {format:input.format,records:[...records.values()],draft,...(portable.length?{privateModels:portable}:{})};
  }
  root.MonjiBackup={prepare};if(typeof module!=='undefined')module.exports=root.MonjiBackup;
 })(globalThis);

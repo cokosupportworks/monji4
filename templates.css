@@ -1,0 +1,32 @@
+#modalTemplate {z-index:2000;}
+#modalTemplate>.modal {width:min(1120px,96vw);max-width:1120px;max-height:94dvh;}
+#modalTemplate .modal-head h2{font-size:20px;margin:0;}
+#modalTemplate .teacher-template-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.8fr);gap:20px;overflow:auto;}
+.template-fields{display:flex;flex-wrap:wrap;gap:10px;}
+.template-fields label{display:flex;flex-direction:column;flex:1;min-width:130px;gap:4px;}
+#modalTemplate input[type=text],#modalTemplate select{font:inherit;max-width:100%;padding:8px;border:1px solid #a7b8a8;border-radius:8px;box-sizing:border-box;}
+#templateEditorCanvas{position:static;inset:auto;box-sizing:border-box;max-width:100%;display:block;background:#fffef7;border:2px solid #66816a;border-radius:12px;width:min(100%,440px);height:auto;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;margin-top:12px;}
+.template-actions{display:flex;gap:8px;flex-wrap:wrap;}
+#modalTemplate .btn{min-height:40px;font-size:14px;padding:8px 12px;}
+#modalTemplate p{font-size:14px;line-height:1.6;}
+.template-library label{display:block;margin:12px 0 6px;}
+.template-library input[type=file]{display:block;width:100%;margin:10px 0;}
+.template-choice{padding:8px 0;border-bottom:1px solid #dae2d6;}
+.template-choice .btn{margin:4px;}
+#templateStatus{grid-column:1/-1;background:#edf4e5;border-radius:8px;padding:10px;min-height:40px;}
+.teacher-template-settings small{display:block;margin-top:5px;}
+@media(max-width:700px){#modalTemplate .teacher-template-body{grid-template-columns:minmax(0,1fr);}#modalTemplate .modal-head h2{font-size:17px;}#modalTemplate>.modal{max-height:94dvh;}}
+
+#templateList{max-height:45dvh;overflow:auto;padding-right:8px;}
+
+#modalTemplate .template-editor,#modalTemplate .template-library{min-width:0;}
+#modalTemplate .template-fields{position:static;align-items:flex-start;}
+#modalTemplate .template-library{display:flex;flex-direction:column;min-height:0;}
+#modalTemplate #templateList{flex:0 1 auto;min-height:0;}
+
+#modalTemplate .template-choice>label{display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+#modalTemplate .template-glyph-preview{display:block;flex:none;width:42px;height:42px;object-fit:contain;background:#fffef7;border:1px solid #d6dfce;border-radius:6px;}
+#modalTemplate .template-glyph-preview[hidden]{display:none;}
+#modalTemplate .template-choice>label>select{min-width:0;max-width:100%;}
+
+#modalTemplate .template-choice>label>span{min-width:0;overflow-wrap:anywhere;}

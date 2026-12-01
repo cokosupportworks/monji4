@@ -248,6 +248,11 @@
         return ch.codePointAt(0).toString(16).padStart(5, '0');
       }
       load(ch) {
+        if(this.modelStore)return this.modelStore.resolve(ch).then(custom=>custom?custom.paths.slice():this.loadStandard(ch));
+        if(globalThis.MonjiNameStrokes?.[ch])return Promise.resolve(globalThis.MonjiNameStrokes[ch].paths.slice());
+        return this.loadStandard(ch);
+      }
+      loadStandard(ch) {
         if (this.cache.has(ch)) return Promise.resolve(this.cache.get(ch));
         if (this.pending.has(ch)) return this.pending.get(ch);
         const task = (async () => {
@@ -371,7 +376,7 @@
     class App {
       constructor() {
         this.word = '';
-        this.chars = Array.from(this.word);
+        this.chars = (globalThis.MonjiText?.split||Array.from)(this.word);
         this.cIdx = 0;
         this.strokes = [];
         this.sIdx = 0;
@@ -427,6 +432,11 @@
         window.addEventListener('resize', () => { const extras=document.getElementById('selectionExtras');if(extras&&!(window.innerWidth<=700&&window.innerHeight>window.innerWidth))extras.open=true;this.resize(); this.render();this.updateOrientation(); });
         window.addEventListener('orientationchange',()=>this.updateOrientation());
         this.restoreSettings(window.monjiSettings || {});
+        if(globalThis.MonjiTemplates&&this.archive){
+          this.templateStore=new MonjiTemplates.Store(this.archive);loader.modelStore=this.templateStore;
+          this.templateEditor=new MonjiTemplates.Editor(this,this.templateStore);
+          this.templateStore.ready.then(()=>{if(this.currentCategoryTab==='names')this.populateGrid('names');}).catch(()=>{});
+        }
         if(globalThis.MonjiLessons)this.lessonLibrary=new MonjiLessons.LessonLibrary({
           archive:this.archive,currentWord:()=>this.word,
           canStart:()=>this.orientationReady(),
@@ -689,9 +699,9 @@
         this.welcomeVoicePending=false;speech.cancel();speech.unlock();
         if(draft?.sequence?.length){this.lessonSequence=[...draft.sequence];this.lessonIndex=draft.sequenceIndex||0;}
         else if(!keepSequence){this.lessonSequence=[];this.lessonIndex=0;}
-        this.word = w.trim().normalize('NFC');
+        this.word = globalThis.MonjiText?MonjiText.normalize(w.trim()):w.trim().normalize('NFC');
         document.getElementById('btnTools').disabled=false;
-        this.chars = Array.from(this.word);
+        this.chars = (globalThis.MonjiText?.split||Array.from)(this.word);
         const matchingDraft = draft?.word === this.word;this.awaitingArrival=!matchingDraft;
         this.trainHasLeft=!!(matchingDraft&&draft.trainHasLeft);
         this.stationCounted=!!(matchingDraft&&draft.stationCounted);this.stationScene=matchingDraft?draft.stationScene:null;
@@ -709,7 +719,10 @@
         this.renderPills();
         const practice=this.practiceId;
         this.strokes=[];this.userStrokes=[];this.drawing=[];this.render();
-        const preload=Promise.all([...new Set(this.chars)].map(async ch=>{try{return await loader.load(ch);}catch(error){error.character=ch;throw error;}}));preload.catch(()=>{});
+        this.practiceTemplates=matchingDraft&&draft.templates?JSON.parse(JSON.stringify(draft.templates)):{};
+        const templateMap=this.practiceTemplates;
+        this.practiceLoader={load:ch=>this.loadPracticeTemplate(ch,templateMap)};
+        const preload=Promise.all([...new Set(this.chars)].map(async ch=>{try{return await this.loadPracticeTemplate(ch,templateMap);}catch(error){error.character=ch;throw error;}}));preload.catch(()=>{});
         const known=new Set([...(this.knownChars||[]),...Object.keys(this.history||{}).filter(ch=>this.history[ch]?.count>0)]);
         try {for(const record of await (this.archive.list?.()||Promise.resolve([])))if(record.char)known.add(record.char);}catch{}
         if(practice!==this.practiceId)return;
@@ -731,7 +744,7 @@
         } catch(error){
           if(wordToken!==this.wordLoadToken)return;
           this.loading=false;this.loadedIndex=null;this.wordDataReady=false;
-          this.journey?.setDataError('もじの データを よみこめなかったよ。もういちど ためしてね。',()=>this.setWord(this.word,null,true));
+          this.journey?.setDataError(error.character?`「${error.character}」の おてほんが ないよ。せっていで おとなのひとに とうろくしてもらってね。`:'もじの データを よみこめなかったよ。もういちど ためしてね。',()=>this.setWord(this.word,null,true));
         } finally {
           if(practice===this.practiceId){this.preparingWord=false;this.updateOrientation();}
         }
@@ -798,6 +811,19 @@
         document.getElementById('wordProgress').textContent=`いま ${this.cIdx+1}/${this.chars.length}　かけた ${completed}/${this.chars.length}`;
       }
 
+      templateLines(paths) {
+        return paths.map(d=>samplePath(d,460,460).map(p=>[Math.max(0,Math.min(109,(p.x/460-.12)/.76*109)),Math.max(0,Math.min(109,(p.y/460-.12)/.76*109))]));
+      }
+
+      loadPracticeTemplate(ch,templates=this.practiceTemplates||(this.practiceTemplates={})) {
+        const saved=templates[ch];
+        if(saved)return Promise.resolve(saved.paths.slice());
+        const use=chosen=>{if(chosen){templates[ch]=JSON.parse(JSON.stringify(chosen));return chosen.paths.slice();}if(globalThis.MonjiPrivateFont?.isPrivate(ch))throw new Error('自作文字のお手本がありません。お手本ファイルを取り込んでください。');return loader.load(ch);};
+        if(this.templateStore)return this.templateStore.resolve(ch).then(use);
+        if(globalThis.MonjiNameStrokes?.[ch])return Promise.resolve(use(globalThis.MonjiNameStrokes[ch]));
+        return loader.load(ch);
+      }
+
       async loadChar() {
         if(!this.chars.length)return;
         if (this.finishing || (this.transitioning && !this.travelLoading)) return;
@@ -808,7 +834,7 @@
         this.stopAnim(); this.stopHotaru(); this.strokes = []; this.drawing = []; this.userStrokes = [];
         this.setNotice('おてほんを じゅんびしているよ…'); this.renderPills(); this.render();
         try {
-          const strokes = await loader.load(ch);
+          const strokes = await this.loadPracticeTemplate(ch);
           if (generation !== this.loadGeneration) return;
           this.installChar(index, strokes);
         } catch (error) {
@@ -852,7 +878,7 @@
           document.getElementById('curStroke').textContent = Math.min(strokes.length, this.sIdx + 1);
           document.getElementById('totalStroke').textContent = strokes.length;
           this.setNotice(''); this.render(); this.saveDraft();
-          this.journey?.refresh(this.chars, index, this.sessions, loader, sampleCharacterPath);
+          this.journey?.refresh(this.chars, index, this.sessions, this.practiceLoader||loader, sampleCharacterPath);
           if (this.sIdx >= strokes.length) {
             this.hanamaru.classList.remove('show');
             if (!previous.archived) this.finishChar();
@@ -1266,7 +1292,7 @@
       rememberCurrent() {
         if (this.loadedIndex === null || this.loading || !this.strokes.length) return;
         const old = this.sessions[this.loadedIndex] || {};
-        this.sessions[this.loadedIndex] = { ...old, strokeIndex: this.sIdx,
+        this.sessions[this.loadedIndex] = { ...old, template:this.practiceTemplates?.[this.chars[this.loadedIndex]], strokeIndex: this.sIdx,
           strokes: MonjiCore.pack(this.userStrokes, this.W, this.H),
           skipped: [...(this.skipped || [])], complete: this.sIdx >= this.strokes.length };
         if (this.journey?.chars === this.chars) this.journey.updateSnapshot(this.loadedIndex, this.sessions[this.loadedIndex]);
@@ -1275,7 +1301,7 @@
       saveDraft() {
         if(!this.word)return;
         this.rememberCurrent();
-        const draft = { word: this.word, index: this.cIdx, items: this.sessions, practiceId: this.practiceId, practiceStartedAt: this.practiceStartedAt, sequence:this.lessonSequence||[],sequenceIndex:this.lessonIndex||0,trainTheme:this.trainTheme,stationCounted:!!this.stationCounted,stationScene:this.stationScene,trainHasLeft:!!this.trainHasLeft,finished:this.departedPractice===this.practiceId };
+        const draft = { templates:this.practiceTemplates||{}, word: this.word, index: this.cIdx, items: this.sessions, practiceId: this.practiceId, practiceStartedAt: this.practiceStartedAt, sequence:this.lessonSequence||[],sequenceIndex:this.lessonIndex||0,trainTheme:this.trainTheme,stationCounted:!!this.stationCounted,stationScene:this.stationScene,trainHasLeft:!!this.trainHasLeft,finished:this.departedPractice===this.practiceId };
         const copy = typeof structuredClone === 'function' ? structuredClone(draft) : JSON.parse(JSON.stringify(draft));
         this.archive.saveState('draft', copy).catch(() => this.storageStatus(false));
       }
@@ -1395,7 +1421,7 @@
         this.bindBackupImport();
         document.getElementById('btnExportPending').onclick = () => {
           this.rememberCurrent();
-          this.downloadJSON({ format: 'monjibotaru4-recovery', version: 1, date: new Date().toISOString(), word: this.word, items: this.sessions, practiceId: this.practiceId, practiceStartedAt: this.practiceStartedAt, unsavedRecords: Object.values(this.unsavedRecords),index:this.cIdx,sequence:this.lessonSequence||[],sequenceIndex:this.lessonIndex||0 }, 'monjibotaru4-recovery.json');
+          this.downloadJSON({ format: 'monjibotaru4-recovery', version: 1, templates:this.practiceTemplates||{},privateModels:(this.templateStore?.models||[]).filter(m=>m.custom),notices:globalThis.MonjiTemplateNotices||{}, date: new Date().toISOString(), word: this.word, items: this.sessions, practiceId: this.practiceId, practiceStartedAt: this.practiceStartedAt, unsavedRecords: Object.values(this.unsavedRecords),index:this.cIdx,sequence:this.lessonSequence||[],sequenceIndex:this.lessonIndex||0 }, 'monjibotaru4-recovery.json');
         };
       }
 
@@ -1426,7 +1452,7 @@
           let raw;try{raw=JSON.parse(await file.text());}catch{throw new Error('JSONファイルを読み取れません。もんじぼたる４で書き出したファイルを選んでください。');}
           const prepared=MonjiBackup.prepare(raw);if(token!==this.backupReadToken)return;
           this.preparedBackup=prepared;button.disabled=false;
-          status.textContent=`作品帳の記録：${prepared.records.length}件。`+(prepared.draft?`練習途中：「${prepared.draft.word}」の${prepared.draft.index+1}文字目。`:'')+'既存の記録を残して追加し、同じ記録番号は追加しません。「確認して復元する」を押してください。';
+          status.textContent=`作品帳の記録：${prepared.records.length}件。`+(prepared.draft?(prepared.privateModels?.length?`自作文字を含む練習途中：${prepared.draft.index+1}文字目。`:`練習途中：「${prepared.draft.word}」の${prepared.draft.index+1}文字目。`):'')+'既存の記録を残して追加し、同じ記録番号は追加しません。「確認して復元する」を押してください。';
         }catch(error){if(token===this.backupReadToken)status.textContent=error.message;}
       }
       async restoreSelectedBackup(){
@@ -1435,8 +1461,10 @@
         this.backupBusy=true;button.disabled=file.disabled=true;
         try{
           const result=await this.archive.restoreBackup(this.preparedBackup);
-          for(const record of this.preparedBackup.records)this.knownChars?.add(record.char);
+          let glyphDisplayError=false;if(this.preparedBackup.privateModels?.length&&this.templateStore){try{await this.templateStore.read();}catch{glyphDisplayError=true;}}
+          for(const ch of result.characters||this.preparedBackup.records.map(r=>r.char))this.knownChars?.add(ch);
           status.textContent=`復元しました。追加${result.added}件／重複${result.skipped}件。`+(result.recovery?'「復元した練習を再開」から続けられます。練習条件は現在の設定を使います。':'作品帳で確認できます。');
+          if(glyphDisplayError)status.textContent+=' 記録とお手本は復元しましたが、字形の表示を更新できませんでした。アプリを開き直してください。';
           this.preparedBackup=null;await this.refreshRecoveryButtons();
         }catch(error){status.textContent='復元できませんでした。既存の記録は変更していません。'+error.message;button.disabled=false;}
         finally{this.backupBusy=false;file.disabled=false;}
@@ -1484,7 +1512,7 @@
         for(const key of ['train','reduced','auto'])this.display[key]=document.getElementById('journey-'+key).checked;
         this.rememberCurrent();sound.stopScene();this.journey.beginReset();this.journey.apply(this.display);this.resize();this.render();this.saveSettings();
         this.updateOrientation();
-        await this.journey.refresh(this.chars,this.cIdx,this.sessions,loader,sampleCharacterPath);
+        await this.journey.refresh(this.chars,this.cIdx,this.sessions,this.practiceLoader||loader,sampleCharacterPath);
         if(this.departedPractice===this.practiceId)this.showPracticeEnd();
         else if(!this.awaitingArrival)this.journey.revealPrepared();
         this.updateOrientation();return true;
@@ -1519,18 +1547,18 @@
         this.journey?.viewport.classList.add('moving');
         try {
           // Validate the destination before moving the child's work out of view.
-          await loader.load(this.chars[index]);
+          await this.loadPracticeTemplate(this.chars[index]);
           if (token !== this.travelGeneration || document.hidden || document.querySelector('.modal-overlay.open')) return;
           if (this.journey) await this.journey.move(index - previous,duration=>sound.train(duration));
           if (token !== this.travelGeneration || document.hidden || document.querySelector('.modal-overlay.open')) {
-            this.journey?.refresh(this.chars, previous, this.sessions, loader, sampleCharacterPath);
+            this.journey?.refresh(this.chars, previous, this.sessions, this.practiceLoader||loader, sampleCharacterPath);
             return;
           }
           this.cIdx = index; this.travelLoading = true;
           await this.loadChar();
         } catch {
           this.showToast('つぎの もじを ひらけなかったよ。おとなのひとに おしえてね。');
-          this.journey?.refresh(this.chars, previous, this.sessions, loader, sampleCharacterPath);
+          this.journey?.refresh(this.chars, previous, this.sessions, this.practiceLoader||loader, sampleCharacterPath);
         } finally {
           this.travelLoading = false; this.transitioning = false;
           this.journey?.viewport.classList.remove('moving');
@@ -1555,7 +1583,7 @@
         if(generation !== this.replayGeneration)return;
         note.hidden=true;
         const backup=document.createElement('button');backup.className='btn';backup.textContent='保存用のファイルを作る';
-        backup.onclick=()=>this.downloadJSON({format:'monjibotaru4-archive',version:1,records},'monjibotaru4-handwriting.json');
+        backup.onclick=()=>this.downloadJSON({format:'monjibotaru4-archive',version:1,records,privateModels:(this.templateStore?.models||[]).filter(m=>m.custom),notices:globalThis.MonjiTemplateNotices||{}},'monjibotaru4-handwriting.json');
         const tabs=document.createElement('div');tabs.className='archive-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','さくひんちょうの みかた');
         const words=document.createElement('button'),characters=document.createElement('button');
         words.className=characters.className='btn';words.textContent='ことば・ぶん';characters.textContent='１もじずつ';
@@ -1716,7 +1744,15 @@
         document.getElementById('kanaModifiers').hidden=!kana;
         const key=ch=>{
           if(!ch){const gap=document.createElement('span');gap.className='kana-gap';gap.setAttribute('aria-hidden','true');g.append(gap);return;}
-          const b=document.createElement('button');b.className='char-card';b.textContent=ch;b.type='button';b.setAttribute('aria-label',ch+'を おだいに いれる');b.onclick=()=>this.lessonLibrary.appendCharacter(ch);g.append(b);
+          const b=document.createElement('button');b.className='char-card';b.textContent=ch;b.type='button';b.setAttribute('aria-label',((tab==='names'&&globalThis.MonjiNameStrokes?.[ch]?.label)||globalThis.MonjiPrivateFont?.describe(ch)||ch)+'を おだいに いれる');b.onclick=()=>this.lessonLibrary.appendCharacter(ch);
+          if(tab==='names'){
+            const selected=this.templateStore?.models?.find(m=>m.char===ch&&m.id===this.templateStore.selected[ch]);
+            const paths=selected?globalThis.MonjiTemplates.svg(selected.lines):globalThis.MonjiNameStrokes?.[ch]?.paths;
+            if(paths){const img=document.createElement('img');img.alt='';img.setAttribute('aria-hidden','true');
+              img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 109 109"><g fill="none" stroke="#304f3b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'+paths.map(d=>'<path d="'+d+'"/>').join('')+'</g></svg>');
+              b.classList.add('model-glyph-key');b.append(img);}
+          }
+          g.append(b);
         };
         const heading=text=>{const title=document.createElement('div');title.className='keyboard-section-title';title.textContent=text;g.append(title);};
         const katakana=text=>tab==='katakana'?Array.from(text,ch=>String.fromCodePoint(ch.codePointAt(0)+0x60)).join(''):text;
@@ -1729,7 +1765,8 @@
           key(tab==='katakana'?'ヴ':'ゔ');for(let i=0;i<4;i++)key(null);
           heading('ちいさい もじ');
           for(const row of ['ぁぃぅぇぉ','ゃ ゅ ょ','っゎ   '])for(const ch of row)key(ch===' '?null:katakana(ch));
-        }else (PRESETS[tab]||[]).forEach(key);
+        }else if(tab==='names'){heading('なまえに つかう もじ');[...new Set([...Object.keys(globalThis.MonjiNameStrokes||{}),...(this.templateStore?.models||[]).map(m=>m.char)])].forEach(key);}
+        else (PRESETS[tab]||[]).forEach(key);
         g.scrollTop=0;
       }
 
@@ -1764,9 +1801,10 @@
           practiceId: this.practiceId, practiceStartedAt: this.practiceStartedAt,
           strokes: entry.strokes, skipped: entry.skipped, assisted: entry.skipped.some(Boolean),
           settings: { display: { ...this.display }, level: this.level, showGuide:!!this.showGuide, showGrid:!!this.showGrid, params:{...this.params[this.level]}, hotaru: this.hotaru.enabled, once: !!this.hotaru.once,
+            templateLabel:this.practiceTemplates?.[ch]?.label, templateRevision:this.practiceTemplates?.[ch]?.revision,
             visibleSec: this.hotaru.visibleSec, hiddenSec: this.hotaru.hiddenSec, width: this.W, height: this.H },
-          formatVersion: 2, favorite: false, source: globalThis.MonjiBundledStrokes?.characters?.[ch]
-            ? 'KanjiVG bundled snapshot ' + globalThis.MonjiBundledStrokes.snapshot : 'KanjiVG (remote/cache)' };
+          template:this.practiceTemplates?.[ch], formatVersion: 2, favorite: false, source: this.practiceTemplates?.[ch]?.source || (globalThis.MonjiBundledStrokes?.characters?.[ch]
+            ? 'KanjiVG bundled snapshot ' + globalThis.MonjiBundledStrokes.snapshot : 'KanjiVG (remote/cache)') };
         const allDone=this.chars.every((_,i)=>this.sessions[i]?.complete);
         if(allDone){this.coachSay('ぜんぶ かけたね！','praise');speech.play('complete');this.showPracticeEnd();}
         if (!entry.archived) {
