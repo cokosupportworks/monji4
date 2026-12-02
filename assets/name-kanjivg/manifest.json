@@ -445,6 +445,24 @@
       "file": "08fbb.svg",
       "sha256": "cbf4cbcd00bf49c7c719e3895e4ba2df2ab853a14f1d0e493d3aa5fef398c65a",
       "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/08fbb.svg"
+    },
+    {
+      "char": "角",
+      "file": "089d2.svg",
+      "sha256": "a5c8a08d1f92beb60eb487adef685b54abca7ca57caed5ac999a5d816c9161c4",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/089d2.svg"
+    },
+    {
+      "char": "重",
+      "file": "091cd.svg",
+      "sha256": "3297224b234e7565384fad12a9839b21ce767df5e7907c4b968fce9bae06d32f",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/091cd.svg"
+    },
+    {
+      "char": "落",
+      "file": "0843d.svg",
+      "sha256": "9161a29076b4884d88170e0243a5751416e62a1d9bd0d884ca43a8bf9fea4862",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0843d.svg"
     }
   ],
   "curated": [

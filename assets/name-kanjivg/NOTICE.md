@@ -28,3 +28,20 @@ https://www.tobunken.go.jp/archives/異体字リスト/
 https://www.unicode.org/irg/docs/n1374-IVSImplementationDetails.pdf
 
 お手本は同じ固定スナップショットの08fbb-Hyougai.svgから5画を変更せず抽出しました。比較用の二点しんにょう08fbb.svg（6画）も保存しています。両方の出典とSHA-256はmanifest.jsonを参照してください。これらもKanjiVGのCC BY-SA 3.0です。
+
+## 2026年12月2日追加：𫝆・𫟯・⻆・草冠が離れた「落」
+
+- 𫝆 U+2B746：CNS11643の字形・構成・5画の筆順情報（丿丶一一丿）を参考に、このアプリ用の中心線を作成しました。フォントの輪郭の抽出ではありません。
+  https://www.cns11643.gov.tw/wordView.jsp?ID=750417
+- 𫟯 U+2B7EF：文字情報基盤MJ058895の亠＋里の字形を参照し、KanjiVGの091cd.svg（重）の1画目を点に変え、中央の縦画を田の上からにしました。9画。CC BY-SA 3.0の派生物です。
+  https://moji.or.jp/mojikibansearch/info?MJ文字図形名=MJ058895
+- ⻆ U+2EC6：UnicodeのCJK RADICAL SIMPLIFIED HORNに対応します。KanjiVG 089d2.svg（角）の中央の縦画を下まで延ばした7画のお手本です。CC BY-SA 3.0の派生物です。NFKCで角に変換せず、U+2EC6のまま保持します。
+  https://www.unicode.org/charts/PDF/U2E80.pdf
+- 落（草冠が離れた形）：KanjiVG 0843d.svgの洛部分の9画を保ち、草冠を横・縦・横・縦の4画へ描き直した13画です。CC BY-SA 3.0の派生物です。字形の選択肢として、既存の自作文字機構の専用IDと線データで保持します。未確認のMoji_Joho IVSとの対応付けや、通常の落の一律置換は行いません。
+
+Unicodeの符号確認：
+https://www.unicode.org/ivd/data/2022-09-13/IVD_Sequences.txt
+https://www.unicode.org/charts/PDF/U2B740.pdf
+草冠の離れた字形が氏名に使われていることの参考（字形を照合する必要性の背景資料）：
+https://www.city.annaka.lg.jp/page/31773.html
+画像や外部フォントをアプリに転載したものではありません。通常の落の登録字形はMJ022282・MJ022283も確認しました。入力欄の字形表示用フォントは、このアプリのお手本の中心線から端末内で生成します。
