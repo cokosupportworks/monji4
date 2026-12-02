@@ -30,3 +30,6 @@
 #modalTemplate .template-choice>label>select{min-width:0;max-width:100%;}
 
 #modalTemplate .template-choice>label>span{min-width:0;overflow-wrap:anywhere;}
+
+#modalTemplate .template-item{display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
+#modalTemplate .template-delete{color:#8c3c31;border-color:#c99181;background:#fff9f5;}

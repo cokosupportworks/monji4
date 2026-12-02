@@ -81,7 +81,7 @@
    }
   }
   const privateModels=[];
-  if(input.privateModels!=null){if(!Array.isArray(input.privateModels)||input.privateModels.length>200||!root.MonjiTemplates)fail('自作文字のお手本情報が正しくありません。');privateModels.push(...input.privateModels);}
+  if(input.privateModels!=null){if(!Array.isArray(input.privateModels)||input.privateModels.length>2000||!root.MonjiTemplates)fail('自作文字のお手本情報が正しくありません。');privateModels.push(...input.privateModels);}
   const collect=(t,ch)=>{if(t?.custom)privateModels.push({...t,char:ch});};
   for(const r of records.values())collect(r.template,r.char);
   for(const [ch,t]of Object.entries(draft?.templates||{}))collect(t,ch);

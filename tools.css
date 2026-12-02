@@ -17,3 +17,13 @@ main {grid-template-columns:minmax(0,1fr);}
 .journey {touch-action:none;}
 
 .startup-error {position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:30px;background:#fffdf3;text-align:center;font-size:24px;}
+
+/* Nonmodal tool palette: 59.5% of the original window (70% × 85%). */
+#modalTools.practice-tools{position:fixed;inset:auto;left:8px;top:80px;width:min(600px,calc(100vw - 24px));padding:0;background:transparent;display:none;z-index:90;pointer-events:none;}
+#modalTools.practice-tools.open{display:block;}
+#modalTools.practice-tools>.modal{width:100%;max-width:none;max-height:calc(var(--tools-space,70dvh) / .595);transform:scale(.595);transform-origin:top left;pointer-events:auto;box-shadow:0 8px 24px #21392c33;}
+#modalTools .practice-tool-grid{min-height:0;}
+#modalTools .tools-drag-handle{height:10px;flex:0 0 10px;display:flex;align-items:center;justify-content:center;cursor:move;touch-action:none;}
+#modalTools .tools-drag-handle::after{content:"";width:42px;height:3px;border-radius:2px;background:#bdcdb7;}
+#modalTools .tools-drag-handle:focus-visible{outline:2px solid #45684d;outline-offset:3px;}
+body.opening-active #modalTools{display:none!important;}

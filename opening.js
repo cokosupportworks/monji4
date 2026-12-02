@@ -5,6 +5,13 @@
   start(){
    if(this.started)return;this.started=true;this.active=true;
    this.screen=document.getElementById('openingScreen');this.video=document.getElementById('openingVideo');this.button=document.getElementById('btnPlayOpening');
+   let fromManual=false;
+   try{
+    const params=new URLSearchParams(root.location?.search||'');
+    if(params.get('return')==='manual'){fromManual=true;params.delete('return');const q=params.toString();root.history?.replaceState?.(null,'',(root.location.pathname||'')+(q?'?'+q:'')+(root.location.hash||''));}
+    if(root.sessionStorage?.getItem('monjiManualReturn')==='1'){fromManual=true;root.sessionStorage.removeItem('monjiManualReturn');}
+   }catch{}
+   if(fromManual){root.MonjiReturnedFromManual=true;this.finish();return;}
    if(!this.screen||!this.video){this.finish();return;}
    this.status=document.getElementById('openingStatus');this.userRequested=false;this.needsGesture=false;this.attemptAt=performance.now();
    this.lastTime=Number(this.video.currentTime)||0;this.lastProgress=performance.now();
