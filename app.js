@@ -248,9 +248,12 @@
         return ch.codePointAt(0).toString(16).padStart(5, '0');
       }
       load(ch) {
-        if(this.modelStore)return this.modelStore.resolve(ch).then(custom=>custom?custom.paths.slice():this.loadStandard(ch));
+        const fallback = () => /^[0-9]{2}$/.test(ch)
+          ? Promise.all([this.load(ch[0]), this.load(ch[1])]).then(([left, right]) => [...left.map(d => 'L:' + d), ...right.map(d => 'R:' + d)])
+          : this.loadStandard(ch);
+        if(this.modelStore)return this.modelStore.resolve(ch).then(custom=>custom?custom.paths.slice():fallback());
         if(globalThis.MonjiNameStrokes?.[ch])return Promise.resolve(globalThis.MonjiNameStrokes[ch].paths.slice());
-        return this.loadStandard(ch);
+        return fallback();
       }
       loadStandard(ch) {
         if (this.cache.has(ch)) return Promise.resolve(this.cache.get(ch));
@@ -324,9 +327,11 @@
       let entry = pathCache.get(dStr);
       if (!entry) {
         try {
+          const slot = dStr.startsWith('L:') ? 'L' : dStr.startsWith('R:') ? 'R' : null;
+          const rawD = slot ? dStr.slice(2) : dStr;
           const path = document.getElementById('svgHelperPath');
           if (!path?.getTotalLength) return [];
-          path.setAttribute('d', dStr);
+          path.setAttribute('d', rawD);
           const length = path.getTotalLength();
           if (!(length > 0) || !Number.isFinite(length)) return [];
           const scale = 460 * 0.76 / 109, margin = 460 * 0.12;
@@ -334,7 +339,13 @@
           const points = [];
           for (let i = 0; i <= count; i++) {
             const pt = path.getPointAtLength(i * length / count);
-            points.push({ x: margin + pt.x * scale, y: margin + pt.y * scale });
+            let x = margin + pt.x * scale, y = margin + pt.y * scale;
+            if (slot) {
+              const cx = slot === 'L' ? 132 : 328;
+              x = cx + (x - 230) * 0.60;
+              y = 230 + (y - 230) * 0.60;
+            }
+            points.push({ x, y });
           }
           entry = { points, sizes: new Map() }; pathCache.set(dStr, entry);
           if (pathCache.size > 256) pathCache.delete(pathCache.keys().next().value);
@@ -693,6 +704,7 @@
         }
       }
       async setWord(w, draft = null, keepSequence = false) {
+        this.clearStrokeAccepted();
         if (!w || !w.trim() || this.finishing || this.transitioning) return;
         clearTimeout(this.autoAdvanceTimer);clearTimeout(this.stopRequestTimer);
         const wordToken=this.wordLoadToken=(this.wordLoadToken||0)+1;
@@ -768,7 +780,7 @@
         this.coachSay(kind==='arrival'?'ほたるこちゃんの でんしゃが くるよ！':'ぜんぶ かけました！ しゅっぱつ、しんこう〜',kind==='arrival'?'arrival':'praise');
         try {
           const played=await this.journey.bookend(kind,duration=>{const stopRail=sound.train(duration,0,kind);if(kind==='arrival')sound.approach();return()=>{stopRail();sound.stopChime?.();};});
-          if(played && kind==='arrival' && practice===this.practiceId && this.orientationReady() && !document.hidden && !document.querySelector('.modal-overlay.open'))sound.door(true);
+          if(played && kind==='arrival' && practice===this.practiceId && this.orientationReady() && !document.hidden && !document.getElementById('manualViewer') && !document.querySelector('.modal-overlay.open'))sound.door(true);
           if(!played && kind==='arrival')this.awaitingArrival=true;
           if(played && kind==='departure')this.showPracticeEnd();
           return played;
@@ -830,6 +842,7 @@
       }
 
       async loadChar() {
+        this.clearStrokeAccepted();
         if(!this.chars.length)return;
         if (this.finishing || (this.transitioning && !this.travelLoading)) return;
         this.rememberCurrent();
@@ -1075,6 +1088,7 @@
           // A resting finger must not own the stroke once the Pencil touches down.
           if(this.pointerId!=null){if(event.pointerType==='pen'&&this.activePointerType==='touch')cancelStroke();else return;}
           if(event.pointerType==='touch'&&performance.now()-(this.lastPenAt??-Infinity)<350)return;
+          this.fadeStrokeAccepted();
           event.preventDefault();sound.init();this.pointerId=event.pointerId;this.activePointerType=event.pointerType||'touch';this.isDown=true;this.drawing=[];
           this.lastSampleTime=null;this.penHadContact=event.pointerType==='pen'&&(event.buttons===1||event.pressure>0);
           this.speedPoints=[];this.armStopRequest();try{c.setPointerCapture(event.pointerId);}catch{}
@@ -1315,7 +1329,7 @@
 
       inputEnabled() {
         return this.wordDataReady!==false && this.orientationReady() && !this.preparingWord && !this.awaitingArrival && !this.transitioning && !this.loading && !this.finishing && this.strokes.length > 0 && this.sIdx < this.strokes.length &&
-          !document.hidden && !document.querySelector('.modal-overlay.open');
+          !document.hidden && !document.getElementById('manualViewer') && !document.querySelector('.modal-overlay.open');
       }
 
       askGently(kind) {
@@ -1428,9 +1442,14 @@
         this.bindBackupImport();
         const btnOpenManual=document.getElementById('btnOpenManual');
         if(btnOpenManual)btnOpenManual.onclick=()=>{
-          this.saveDraft();
-          try{sessionStorage.setItem('monjiManualReturn','1');}catch{}
-          location.href='manual.html?from=app';
+          if(document.getElementById('manualViewer'))return;
+          suspend();
+          const viewer=document.createElement('div');viewer.id='manualViewer';viewer.className='manual-viewer';viewer.setAttribute('role','dialog');viewer.setAttribute('aria-label','操作マニュアル');
+          const close=document.createElement('button');close.className='btn';close.textContent='← アプリにもどる';
+          const frame=document.createElement('iframe');frame.title='操作マニュアル';frame.src='manual.html?embedded=1';
+          const receive=event=>{if(event.source===frame.contentWindow&&event.data==='monji-close-manual')dismiss();};
+          const dismiss=()=>{window.removeEventListener('message',receive);viewer.remove();this.resize();this.render();this.updateOrientation();btnOpenManual.focus?.();};
+          close.onclick=dismiss;window.addEventListener('message',receive);viewer.append(close,frame);document.body.append(viewer);close.focus?.();
         };
         document.getElementById('btnExportPending').onclick = () => {
           this.rememberCurrent();
@@ -1567,7 +1586,7 @@
         if (!this.display?.auto || this.cIdx >= this.chars.length - 1) return;
         const index = this.cIdx;
         this.autoAdvanceTimer = setTimeout(() => {
-          if (this.cIdx === index && !document.hidden && !document.querySelector('.modal-overlay.open')) this.travelTo(index + 1);
+          if (this.cIdx === index && !document.hidden && !document.getElementById('manualViewer') && !document.querySelector('.modal-overlay.open')) this.travelTo(index + 1);
         }, 1200);
       }
 
@@ -1810,6 +1829,24 @@
         g.scrollTop=0;
       }
 
+      flashStrokeAccepted() {
+        this.clearStrokeAccepted();
+        const light=document.createElement('div');light.className='stroke-accepted-light';light.setAttribute('aria-hidden','true');
+        this.stage.append(light);this.strokeAcceptedLight=light;
+        this.strokeAcceptedTimer=setTimeout(()=>this.clearStrokeAccepted(),2000);
+      }
+
+      fadeStrokeAccepted() {
+        if(!this.strokeAcceptedLight)return;
+        clearTimeout(this.strokeAcceptedTimer);
+        this.strokeAcceptedLight.classList.add('fading');
+        this.strokeAcceptedTimer=setTimeout(()=>this.clearStrokeAccepted(),200);
+      }
+
+      clearStrokeAccepted() {
+        clearTimeout(this.strokeAcceptedTimer);this.strokeAcceptedLight?.remove();this.strokeAcceptedLight=null;
+      }
+
       checkStroke() {
         if (this.loading || this.sIdx >= this.strokes.length) return;
         const target = this.sampleStroke(this.strokes[this.sIdx], 460, 460);
@@ -1817,7 +1854,7 @@
         const normalize = pts => pts.map(p => ({ x: p.x * scale, y: p.y * scale }));
         const res = evaluateStroke(target, normalize(this.drawing), this.params[this.level]);
         if (res.pass) {
-          sound.success(); this.userStrokes[this.sIdx] = this.drawing.map(p => ({ ...p }));
+          sound.success(); this.flashStrokeAccepted(); this.userStrokes[this.sIdx] = this.drawing.map(p => ({ ...p }));
           this.skipped[this.sIdx] = false; this.drawing = []; this.sIdx++;
           this.saveDraft();
           if (this.sIdx >= this.strokes.length) this.finishChar();

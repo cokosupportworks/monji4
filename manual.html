@@ -378,7 +378,7 @@
     <header class="doc-header">
       <span class="doc-kicker">かんたん操作ガイド（先生・保護者・支援者向け）</span>
       <h1>もんじぼたる４ 操作マニュアル</h1>
-      <p class="doc-meta">対象バージョン：version 4.3.10 ／ ©️2026 ココサポートワークス</p>
+      <p class="doc-meta">対象バージョン：version 4.3.12 ／ ©️2026 ココサポートワークス</p>
     </header>
 
     <nav class="toc" aria-label="目次">
@@ -522,6 +522,7 @@
     <!-- 第3章 -->
     <section id="ch3">
       <h2>3. 作品帳（さくひんちょう）とふりかえり</h2>
+      <p><strong>「書けたら次の文字へ進む」のチェックを外した場合</strong>は、1文字を書き終えても自動では進みません。「どうぐ」を開き、「つぎの もじ」を押して次の文字へ進んでください。</p>
       <p>書き終えた文字は自動でブラウザ内に保存され、右上の <span class="ui">さくひんちょう</span> からいつでも見返せます。</p>
 
       <div class="pair">
@@ -678,7 +679,7 @@
       <p>iPhone や iPad の Safari で「もんじぼたる４」を開き、画面の共有ボタン（□に↑）→<strong>「ホーム画面に追加」</strong>を選ぶと、通常のアプリのように全画面で起動できます。</p>
       <div class="tip">
         <strong>ホーム画面のアプリからこのマニュアルを開いたときの戻り方</strong>
-        ホーム画面から起動している場合はブラウザの「戻る」ボタンが表示されませんが、このマニュアルの<strong>画面左上（およびページ最下部）にある <span class="ui ui-primary">← アプリにもどる</span> ボタン</strong>を押すと、タイトル動画をスキップしてすぐに元のアプリ画面へ戻れます。練習の途中でマニュアルを開いた場合も、直前の文字の途中からそのまま続けられます。
+        ホーム画面から起動している場合はブラウザの「戻る」ボタンが表示されませんが、このマニュアルの<strong>画面左上（およびページ最下部）にある <span class="ui ui-primary">← アプリにもどる</span> ボタン</strong>を押すと、開いていた文字選択画面や練習途中の状態へ、そのまま戻れます。練習の途中でマニュアルを開いた場合も、直前の文字の途中からそのまま続けられます。
       </div>
 
       <h3>6-2. 困ったときは（よくある質問）</h3>
@@ -708,7 +709,7 @@
 
       <footer class="footer-return">
         <a href="./index.html?return=manual" id="btnReturnBottom" class="btn-return">← アプリにもどる</a>
-        <span class="footer-copy">もんじぼたる４ 操作マニュアル（version 4.3.10）　©️2026 ココサポートワークス</span>
+        <span class="footer-copy">もんじぼたる４ 操作マニュアル（version 4.3.12）　©️2026 ココサポートワークス</span>
       </footer>
     </section>
   </main>
@@ -718,6 +719,7 @@
       'use strict';
       function returnToApp(event) {
         event.preventDefault();
+        if(window.parent!==window){window.parent.postMessage('monji-close-manual','*');return;}
         try { sessionStorage.setItem('monjiManualReturn', '1'); } catch (e) {}
         // iPhone/iPad のホーム画面追加（スタンドアロン Web アプリ）でも確実に戻れるよう直接遷移する
         window.location.replace('./index.html?return=manual');

@@ -115,12 +115,20 @@
       return { pass: false, msg: 'せんの つづきを かいてみよう' };
     return { pass: true, msg: 'かけたね' };
   }
+  function kanaPlacement(char,lines,direction){
+    if(!'ぁぃぅぇぉゃゅょっゎゕゖァィゥェォャュョッヮヵヶ'.includes(char)||!char)return {scale:1,x:0,y:0};
+    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+    for(const line of lines)for(const p of line){minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y);}
+    if(!Number.isFinite(minX))return {scale:1,x:0,y:0};
+    const scale=Math.min(1,460*.46/Math.max(maxX-minX,maxY-minY,1)),margin=460*.08;
+    return direction==='vertical'?{scale,x:460-margin-maxX*scale,y:margin-minY*scale}:{scale,x:margin-minX*scale,y:460-margin-maxY*scale};
+  }
   function pack(strokes, width, height) {
     return strokes.map(stroke => stroke.map(p => ({ x: p.x / width, y: p.y / height, t: Math.round(p.t || 0) })));
   }
   function unpack(strokes, width, height) {
     return strokes.map(stroke => stroke.map(p => ({ x: p.x * width, y: p.y * height, t: p.t || 0 })));
   }
-  root.MonjiCore = { distance, length, measuredLength, resample, evaluate, pack, unpack };
+  root.MonjiCore = { distance, length, measuredLength, resample, evaluate, kanaPlacement, pack, unpack };
   if (typeof module !== 'undefined') module.exports = root.MonjiCore;
 })(globalThis);
