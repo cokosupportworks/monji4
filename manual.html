@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+  <script>if(window.parent!==window)document.documentElement.classList.add("embedded-manual");</script>
+  <style>.embedded-manual #btnReturnTop,.embedded-manual #btnReturnBottom{display:none!important;}</style>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -378,7 +380,7 @@
     <header class="doc-header">
       <span class="doc-kicker">かんたん操作ガイド（先生・保護者・支援者向け）</span>
       <h1>もんじぼたる４ 操作マニュアル</h1>
-      <p class="doc-meta">対象バージョン：version 4.3.12 ／ ©️2026 ココサポートワークス</p>
+      <p class="doc-meta">対象バージョン：version 4.3.13 ／ ©️2026 ココサポートワークス</p>
     </header>
 
     <nav class="toc" aria-label="目次">
@@ -709,7 +711,7 @@
 
       <footer class="footer-return">
         <a href="./index.html?return=manual" id="btnReturnBottom" class="btn-return">← アプリにもどる</a>
-        <span class="footer-copy">もんじぼたる４ 操作マニュアル（version 4.3.12）　©️2026 ココサポートワークス</span>
+        <span class="footer-copy">もんじぼたる４ 操作マニュアル（version 4.3.13）　©️2026 ココサポートワークス</span>
       </footer>
     </section>
   </main>
@@ -717,6 +719,8 @@
   <script>
     (function () {
       'use strict';
+      // The app viewer already supplies its one persistent return button.
+      if(window.parent!==window)for(const id of ['btnReturnTop','btnReturnBottom'])document.getElementById(id)?.remove();
       function returnToApp(event) {
         event.preventDefault();
         if(window.parent!==window){window.parent.postMessage('monji-close-manual','*');return;}

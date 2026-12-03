@@ -155,7 +155,7 @@
     showFinale(sessions,actions){
       this.revealPrepared();this.clearFinale();this.viewport.classList.add('word-finished');
       const panel=document.createElement('section');panel.className='journey-finale';panel.setAttribute('aria-label','かきおわった でんしゃ');
-      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=4.3.12")`;}
+      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=4.3.13")`;}
       const strip=document.createElement('div');strip.className='whole-train';strip.style.setProperty('--train-count',String(this.chars.length+1));
       const art=artwork(this.display.direction);
       const engine=document.createElement('div');engine.className='whole-train-car locomotive-car';
@@ -213,10 +213,13 @@
       const width=this.viewport.clientWidth,height=this.viewport.clientHeight;if(!width||!height)return false;
       const fixed=this.display.mode==='fixed';
       const grid=fixed?fixedLayout(this.chars?.length||1,width,height,this.display.direction):null;
-      const labelWidth=this.stage.querySelector('.counter')?.offsetWidth||80;
+      const counter=this.stage.querySelector('.counter');
+      const labelWidth=counter?.offsetWidth||80;
+      const labelHeight=counter?.offsetHeight||48;
+      this.viewport.style.setProperty('--stroke-counter-height',labelHeight+'px');
       const widthLimit=this.display.direction==='vertical'?(width-2*(labelWidth+12))/1.2:(width-32)/1.2;
-      const heightLimit=(height-(this.display.direction==='vertical'?36:60))/1.4;
-      const size=fixed?grid.size:Math.max(24,Math.floor(Math.min(widthLimit,heightLimit,440)));
+      const heightLimit=(height-(this.display.direction==='vertical'?36:2*(labelHeight+16)))/1.4;
+      const size=fixed?grid.size:Math.max(8,Math.floor(Math.min(widthLimit,heightLimit,440)));
       if(fixed){
         this.track.style.gridTemplateColumns=`repeat(${grid.cols}, var(--car-size))`;
         this.track.style.gridTemplateRows=`repeat(${grid.rows}, var(--car-size))`;

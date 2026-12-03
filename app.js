@@ -1832,7 +1832,7 @@
       flashStrokeAccepted() {
         this.clearStrokeAccepted();
         const light=document.createElement('div');light.className='stroke-accepted-light';light.setAttribute('aria-hidden','true');
-        this.stage.append(light);this.strokeAcceptedLight=light;
+        this.stage.querySelector('.counter').append(light);this.strokeAcceptedLight=light;
         this.strokeAcceptedTimer=setTimeout(()=>this.clearStrokeAccepted(),2000);
       }
 
