@@ -1654,40 +1654,82 @@
           page.setAttribute('role','tabpanel');page.setAttribute('aria-labelledby',button.id);
         }
         tabs.append(words,characters);body.append(tabs,wordPage,charPage);
+        const stampVisibility=document.createElement('button');stampVisibility.id='btnToggleArchiveStamps';stampVisibility.className='btn';
+        const syncStampVisibility=()=>{document.getElementById('modalRecord').classList.toggle('archive-stamps-hidden',!!this.archiveStampsHidden);stampVisibility.textContent=this.archiveStampsHidden?'スタンプをひょうじ':'スタンプをかくす';stampVisibility.setAttribute('aria-pressed',String(!this.archiveStampsHidden));};
+        stampVisibility.onclick=()=>{this.archiveStampsHidden=!this.archiveStampsHidden;syncStampVisibility();};syncStampVisibility();tabs.append(stampVisibility);
         const grownup=document.createElement('details');grownup.className='album-grownup';
         const summary=document.createElement('summary');summary.textContent='大人の方へ';
-        const help=document.createElement('p');help.textContent='書いた文字をファイルに保存できます。以前の作品は、一つの言葉にまとめられない場合がありますが、元の文字の記録は残っています。削除する場合は、先に作品または「１もじずつ」の文字を選んでください。選んだ文字・言葉の全履歴を削除します。登録済みのお題は削除しません。';
-        const remove=document.createElement('button');remove.id='btnDeleteArchiveRecords';remove.className='btn archive-delete';remove.textContent='この文字の記録を消す';remove.disabled=true;
+        const help=document.createElement('p');help.textContent='言葉を選ぶと、その言葉の全履歴を削除できます。「１もじずつ」の「この文字の記録を消す」は、今表示している記録1件だけを削除します。同じ文字の別の日時の記録は残します。「すべての言葉」は作品帳の全記録（以前の文字単位の記録を含む）を削除します。登録済みのお題・お手本・設定は削除しません。「文字を選択して消去」では、チェック後に一覧上部の「消去」を押します。「１もじずつ」のチェックはそのカードの記録だけが対象です。タブを切り替えるとチェックは解除されます。必要な記録は、先に保存用のファイルを作ってください。';
+        const remove=document.createElement('button');remove.id='btnDeleteArchiveRecords';remove.className='btn archive-delete';remove.textContent='選択した言葉の記録を消す';remove.disabled=true;
+        const removeCharacter=document.createElement('button');removeCharacter.id='btnDeleteArchiveCharacter';removeCharacter.className='btn archive-delete';removeCharacter.textContent='この文字の記録を消す';removeCharacter.disabled=true;
+        const removeAll=document.createElement('button');removeAll.id='btnDeleteAllArchiveRecords';removeAll.className='btn archive-delete';removeAll.textContent='すべての言葉の記録を消す';removeAll.disabled=!records.length;
         const targetInfo=document.createElement('p');targetInfo.className='archive-delete-target';targetInfo.textContent='削除する文字・言葉を選んでください。';
         const deletionStatus=document.createElement('p');deletionStatus.className='archive-delete-status';deletionStatus.setAttribute('role','status');
-        let deleteTarget=null;
-        const setDeleteTarget=target=>{deleteTarget=target;remove.disabled=!target;targetInfo.textContent=target?`削除対象：${target.kind==='word'?'お題':'文字'}「${target.value}」の全履歴`:'削除する文字・言葉を選んでください。';};
-        remove.onclick=async()=>{
-          const target=deleteTarget;if(!target||remove.disabled)return;
-          const matches=records.filter(r=>target.kind==='word'?(r.word||r.char)===target.value:r.char===target.value);
+        const chooseDelete=document.createElement('button');chooseDelete.id='btnSelectArchiveDelete';chooseDelete.className='btn archive-delete';chooseDelete.textContent='文字を選択して消去';
+        const bulkBar=document.createElement('div');bulkBar.className='archive-bulk-bar';bulkBar.hidden=true;
+        const bulkCount=document.createElement('span');bulkCount.setAttribute('role','status');
+        const bulkDelete=document.createElement('button');bulkDelete.id='btnConfirmArchiveDelete';bulkDelete.className='btn archive-delete';bulkDelete.append(MonjiWords.rubyText('消去','しょうきょ'));
+        const bulkCancel=document.createElement('button');bulkCancel.className='btn';bulkCancel.textContent='やめる';
+        bulkBar.append(bulkCount,bulkDelete,bulkCancel);
+        // Deletion actions stay inside the adult-only details, including selection confirmation.
+        body.replaceChildren(note,tabs,wordPage,charPage);
+        let deleteTarget=null,deleting=false,selecting=false;const selectedCards=new Map();
+        const syncDeleteButtons=()=>{remove.hidden=deleteTarget?.kind!=='word';removeCharacter.hidden=deleteTarget?.kind!=='record';remove.disabled=deleting||deleteTarget?.kind!=='word';removeCharacter.disabled=deleting||deleteTarget?.kind!=='record';removeAll.disabled=deleting||!records.length;chooseDelete.disabled=deleting||!records.length;bulkDelete.disabled=deleting||!selectedCards.size;bulkCancel.disabled=deleting;bulkCount.textContent=`${selectedCards.size}こ えらんだよ`;};
+        const syncCheckboxes=()=>{for(const input of body.querySelectorAll('.archive-delete-checkbox')){input.hidden=!selecting;input.checked=selectedCards.has(input.dataset.key);input.disabled=deleting;}};
+        const decorateCard=(button,target)=>{
+          const wrapper=document.createElement('div');wrapper.className='archive-select-card';button.replaceWith(wrapper);
+          const check=document.createElement('input');check.type='checkbox';check.setAttribute('type','checkbox');check.className='archive-delete-checkbox';check.hidden=!selecting;check.checked=false;
+          const key=JSON.stringify(target);check.dataset.key=key;check.setAttribute('aria-label',`${globalThis.MonjiPrivateFont?.describe(target.value)||target.value}を消去対象に選択`);
+          const changed=()=>{if(deleting)return;check.checked?selectedCards.set(key,target):selectedCards.delete(key);syncDeleteButtons();};
+          check.onchange=changed;check.onclick=e=>e.stopPropagation();
+          button.addEventListener('click',e=>{if(!selecting)return;e.preventDefault();e.stopPropagation();if(!deleting){check.checked=!check.checked;changed();}},true);
+          wrapper.append(check,button);
+        };
+        const setSelecting=value=>{selecting=value;selectedCards.clear();bulkBar.hidden=!value;chooseDelete.setAttribute('aria-pressed',String(value));body.classList.toggle('archive-selecting',value);if(value)grownup.open=true;body.replaceChildren(note,tabs,...(value?[grownup,wordPage,charPage]:[wordPage,charPage,grownup]));syncCheckboxes();syncDeleteButtons();};
+        const saveStamp=async(members,kind,label)=>{
+          await this.archive.stampRecords(members.map(r=>r.id),kind,label);
+          const ids=new Set(members.map(r=>r.id)),field=kind==='word'?'wordStamp':'teacherStamp';
+          for(const record of records)if(ids.has(record.id)){record[field]=label;if(this.unsavedRecords?.[record.id])this.unsavedRecords[record.id][field]=label;}
+          MonjiWords.refreshStamps(body,records);
+        };
+        const setDeleteTarget=target=>{deleteTarget=target;syncDeleteButtons();const label=target&&(globalThis.MonjiPrivateFont?.describe(target.value)||target.value);targetInfo.textContent=target?`選択中：${target.kind==='word'?'言葉':'文字'}「${label}」${target.kind==='record'?' '+MonjiWords.childDate(target.date,true)+' の1件':'の全履歴'}`:'削除する言葉、または「１もじずつ」の文字を選んでください。';};
+        const deleteRecords=async target=>{
+          if(!target||deleting)return;
+          const matchesTarget=(r,t)=>t.kind==='word'?(r.word||r.char)===t.value:t.kind==='records'?t.ids.includes(r.id):t.kind==='record'&&r.id===t.id;
+          const matches=target.kind==='all'?records:records.filter(r=>target.kind==='bulk'?target.cards.some(t=>matchesTarget(r,t)):matchesTarget(r,target));
           if(!matches.length)return;
-          const targetLabel=globalThis.MonjiPrivateFont?.describe(target.value)||target.value;
-          if(typeof window.confirm!=='function'||!window.confirm(`「${targetLabel}」の記録${matches.length}件を削除します。作品帳の文字・言葉の両方に反映され、元に戻せません。削除しますか？`))return;
-          remove.disabled=true;
+          const targetLabel=target.kind==='all'?'作品帳のすべての記録':target.kind==='bulk'?`チェックした${target.cards.length}枚のカードに対応する記録`:`${target.kind==='word'?'言葉':'文字'}「${globalThis.MonjiPrivateFont?.describe(target.value)||target.value}」${target.kind==='record'?' '+MonjiWords.childDate(target.date,true)+' の記録':'の全記録'}`;
+          if(typeof window.confirm!=='function'||!window.confirm(`${targetLabel}${matches.length}件を削除します。作品帳の文字・言葉の両方に反映され、元に戻せません。登録済みのお題・お手本・設定は残します。削除しますか？`))return;
+          deleting=true;syncDeleteButtons();syncCheckboxes();this.replayGeneration++;this.wordAlbum?.cancelReplay();
           try{
             await this.archive.deleteRecords(matches.map(r=>r.id));
             for(const r of matches)delete this.unsavedRecords?.[r.id];
             await this.renderRecordModal();
-          }catch{deletionStatus.textContent='削除できませんでした。記録は表示したままです。もう一度お試しください。';remove.disabled=false;}
+          }catch{deletionStatus.textContent='削除できませんでした。記録は表示したままです。もう一度お試しください。';deleting=false;syncDeleteButtons();syncCheckboxes();}
         };
-        grownup.append(summary,help,targetInfo,remove,deletionStatus,backup);body.append(grownup);
+        remove.onclick=()=>!remove.disabled&&deleteRecords(deleteTarget);
+        removeCharacter.onclick=()=>!removeCharacter.disabled&&deleteRecords(deleteTarget);
+        removeAll.onclick=()=>!removeAll.disabled&&deleteRecords({kind:'all'});
+        chooseDelete.onclick=()=>{if(chooseDelete.disabled)return;setSelecting(!selecting);if(selecting&&!wordPage.hidden&&!wordPage.querySelector('.album-history-list'))this.wordAlbum.drawIndex();body.scrollTop=0;};
+        bulkCancel.onclick=()=>setSelecting(false);
+        bulkDelete.onclick=()=>!bulkDelete.disabled&&deleteRecords({kind:'bulk',cards:[...selectedCards.values()]});
+        const adultActions=document.createElement('div');adultActions.className='album-adult-actions';adultActions.append(remove,removeCharacter,chooseDelete,removeAll,backup);
+        grownup.append(summary,help,targetInfo,adultActions,bulkBar,deletionStatus);body.append(grownup);
+        grownup.ontoggle=()=>{if(!grownup.open&&selecting)setSelecting(false);};
         const select=(wordMode,record)=>{
+          selectedCards.clear();syncDeleteButtons();
           this.replayGeneration++;this.wordAlbum?.cancelReplay();
           wordPage.hidden=!wordMode;charPage.hidden=wordMode;
           words.setAttribute('aria-selected',String(wordMode));characters.setAttribute('aria-selected',String(!wordMode));
           setDeleteTarget(wordMode&&this.wordAlbum?.selectedEntry?{kind:'word',value:this.wordAlbum.selectedEntry.word}:null);
-          if(!wordMode)this.renderCharacterArchive(records,charPage,record?.id,record=>setDeleteTarget({kind:'character',value:record.char}));
+          if(!wordMode)this.renderCharacterArchive(records,charPage,record?.id,record=>setDeleteTarget({kind:'record',id:record.id,value:record.char,date:record.date}),decorateCard,{reset:()=>setSelecting(false),choose:()=>{setSelecting(true);body.scrollTop=0;},stamp:saveStamp});
+          syncCheckboxes();
         };
-        this.wordAlbum=new MonjiWords.WordAlbum(wordPage,records,record=>select(false,record),entry=>setDeleteTarget(entry?{kind:'word',value:entry.word}:null));
+        this.wordAlbum=new MonjiWords.WordAlbum(wordPage,records,record=>select(false,record),entry=>setDeleteTarget(entry?{kind:'word',value:entry.word}:null),decorateCard,{reset:()=>setSelecting(false),choose:()=>{setSelecting(true);body.scrollTop=0;},stamp:saveStamp});
         words.onclick=()=>select(true);characters.onclick=()=>select(false);select(true);
       }
 
-      renderCharacterArchive(records, container, selectedId, onSelected) {
+      renderCharacterArchive(records, container, selectedId, onSelected, onCard, historyActions={}) {
         const excludedSelection=records.some(record=>record.id===selectedId&&MonjiWords.isFullyAssisted(record));
         records=records.filter(record=>!MonjiWords.isFullyAssisted(record));
         container.replaceChildren();
@@ -1695,7 +1737,9 @@
         const list = document.createElement('div'); list.className = 'archive-list';
         const detail = document.createElement('div'); detail.className = 'archive-detail';
         container.append(list, detail);
+        const history=document.createElement('div');history.className='album-character-history';history.hidden=true;container.append(history);
         const show = record => {
+          historyActions.reset?.();history.hidden=true;list.hidden=false;detail.hidden=false;container.classList.remove('archive-history-mode');
           onSelected?.(record);
           this.replayGeneration++;
           detail.replaceChildren();
@@ -1722,8 +1766,6 @@
             });
           };
           const replay = document.createElement('button'); replay.className = 'btn btn-primary'; replay.textContent = '▶ かいたところを みる';
-          const stop = document.createElement('button'); stop.className = 'btn'; stop.textContent = '■ ぜんぶ みる';
-          stop.onclick = () => { this.replayGeneration++; draw(); };
           replay.onclick = () => {
             const token = ++this.replayGeneration, start = performance.now();
             let duration = 1;
@@ -1742,9 +1784,20 @@
             catch { this.storageStatus(false);message.dataset.kind='error';message.textContent='ほぞんが できなかったよ。おとなのひとに おしえてね。'; }
           };
           const message=document.createElement('p');message.className='album-inline-status';message.setAttribute('role','status');
-          const controls=document.createElement('div');controls.className='album-piece-controls';controls.append(replay,stop,star);
+          const controls=document.createElement('div');controls.className='album-piece-controls';controls.append(replay,star);
+          const allDates=document.createElement('button');allDates.className='btn album-show-history';allDates.textContent='ぜんぶを いちらん';
+          allDates.onclick=()=>{
+            this.replayGeneration++;history.replaceChildren();history.hidden=false;list.hidden=true;detail.hidden=true;more.hidden=true;container.classList.add('archive-history-mode');
+            const back=document.createElement('button');back.className='btn album-back';back.textContent='← おおきく みる';back.onclick=()=>{more.hidden=shown>=records.length;show(record);};
+            const heading=document.createElement('h3');heading.textContent=record.char;const bar=document.createElement('div');bar.className='album-word-heading-bar';bar.append(back,heading);history.append(bar);
+            const items=records.filter(r=>r.char===record.char).map(r=>({date:r.date,records:[r],target:{kind:'record',id:r.id,value:r.char},open:()=>{more.hidden=shown>=records.length;show(r);}}));
+            items.sort((a,b)=>b.date.localeCompare(a.date));
+            MonjiWords.historyGallery(history,items,{onCard,onChoose:historyActions.choose,onReset:historyActions.reset});
+          };controls.append(allDates);
           controls.setAttribute('role','group');controls.setAttribute('aria-label','もじの さいせい');
-          detail.append(controls,title,context,canvas,message,MonjiWords.teacherMetadata([record]));draw();
+          const ink=document.createElement('div');ink.className='album-stamped-detail';ink.append(canvas);MonjiWords.stampOverlay(ink,[record]);
+          detail.append(controls,title,context,ink,message,MonjiWords.teacherMetadata([record]));
+          if(historyActions.stamp)detail.append(MonjiWords.stampEditor([record],'character',historyActions.stamp));draw();
         };
         const displayedIds=new Set();
         const addCard=record=>{
@@ -1755,7 +1808,7 @@
           const info=document.createElement('span');info.className='album-letter-info';
           const character=document.createElement('strong');character.textContent=record.char;
           const date=document.createElement('span');date.textContent=MonjiWords.childDate(record.date);
-          info.append(character,date);button.append(thumb,info);button.onclick=()=>show(record);list.append(button);
+          info.append(character,date);button.append(MonjiWords.stampedCanvas(thumb,record),info);button.onclick=()=>show(record);list.append(button);onCard?.(button,{kind:'record',id:record.id,value:record.char});
         };
         let shown=0;const more=document.createElement('button');more.className='btn album-more';more.textContent='もっと みる';
         const appendPage=()=>{for(const record of records.slice(shown,shown+60))addCard(record);shown+=60;more.hidden=shown>=records.length;};

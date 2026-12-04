@@ -1,5 +1,5 @@
 /* Adult-only archive actions. */
-#modalRecord .album-grownup .archive-delete {display:block;margin:10px 0;color:#8c3c31;border-color:#c99181;}
+#modalRecord .album-grownup .archive-delete {display:inline-flex;margin:0;color:#8c3c31;border-color:#c99181;}
 #modalRecord .archive-delete-target,#modalRecord .archive-delete-status {font-size:13px;line-height:1.6;}
 #modalSelect .selection-extras {width:100%;}
 #modalSelect .selection-extras>summary {display:none;}

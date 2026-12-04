@@ -190,3 +190,71 @@
  #modalRecord .word-sheet {grid-template-columns:repeat(auto-fit,minmax(90px,160px));padding:8px;}
  #modalRecord .word-book-index {grid-template-columns:repeat(2,minmax(0,1fr));}
 }
+
+/* Checkboxes are siblings of card buttons, never nested interactive controls. */
+#modalRecord .archive-select-card {position:relative;min-width:0;}
+#modalRecord .archive-select-card>.word-book-entry {width:100%;height:100%;}
+#modalRecord .archive-select-card>.archive-letter-card {width:100%;}
+#modalRecord .archive-delete-checkbox {position:absolute;right:8px;top:8px;width:26px;height:26px;margin:0;z-index:3;accent-color:#4a705b;cursor:pointer;}
+#modalRecord .archive-bulk-bar {position:sticky;top:0;z-index:6;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px;background:#faf2dc;border:1px solid #d5cbb4;border-radius:10px;flex-shrink:0;}
+#modalRecord .archive-bulk-bar .btn {min-height:44px;padding:8px 16px;}
+#modalRecord .archive-selecting .archive-select-card>button {padding-right:42px;}
+#modalRecord .archive-selecting .archive-select-card:has(input:checked)>button {outline:3px solid #4a705b;outline-offset:-3px;background:#edf3df;}
+#modalRecord .archive-selecting #archiveCharPage {grid-template-columns:1fr;}
+#modalRecord .archive-selecting .archive-list {grid-template-columns:repeat(auto-fit,minmax(145px,1fr));max-height:none;}
+#modalRecord .archive-selecting .archive-detail {display:none;}
+
+#modalRecord #archiveCharPage.archive-history-mode {grid-template-columns:1fr;}
+#modalRecord .album-character-history {min-width:0;}
+#modalRecord .album-history-tools {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 16px;}
+#modalRecord .album-history-tools label {display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+#modalRecord .album-history-card {min-height:0;}
+#modalRecord .album-history-card .album-history-date {font-size:15px;letter-spacing:0;line-height:1.5;}
+#modalRecord .album-history-list {grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;}
+@media(max-width:700px){#modalRecord .album-history-list {grid-template-columns:repeat(2,minmax(0,1fr));}#modalRecord .album-history-card .album-history-date {font-size:12px;}}
+
+/* Stamp seals live in their own paper margin, outside every ink canvas. */
+#modalRecord .album-stamped-letter {display:block;position:relative;flex:1 1 0;max-width:70px;min-width:0;}
+#modalRecord .album-stamped-letter:has(.album-letter-thumb) {width:64px;flex:none;max-width:none;}
+#modalRecord .album-stamped-detail {width:min(100%,360px,max(120px,calc(100dvh - 310px)));}
+#modalRecord .album-stamped-detail .archive-canvas {display:block;width:100%;}
+#modalRecord .teacher-stamp-slot {display:block;position:static;align-self:flex-end;text-align:right;margin:10px 5px 6px;grid-column:1 / -1;}
+#modalRecord .teacher-stamp-slot:has(.teacher-stamp:empty),
+#modalRecord .word-stamp-paper:has(.teacher-stamp:empty),
+#modalRecord.archive-stamps-hidden .teacher-stamp-slot,
+#modalRecord.archive-stamps-hidden .word-stamp-paper {display:none;}
+#modalRecord .teacher-stamp {position:relative;display:inline-grid;place-items:center;box-sizing:border-box;width:148px;min-height:96px;padding:28px 7px 20px;border:5px double #a63848;border-radius:48%;outline:1px solid rgba(166,56,72,.45);outline-offset:3px;color:#a63848;background:radial-gradient(circle at 20% 35%,rgba(166,56,72,.08) 0 1px,transparent 1.5px) 0 0/7px 9px,#fffdf6;font-size:17px;font-weight:700;line-height:1.35;letter-spacing:.02em;text-align:center;transform:rotate(-4deg);pointer-events:none;}
+#modalRecord .teacher-stamp::before {content:'✿';position:absolute;top:2px;left:0;right:0;font-size:23px;line-height:1;}
+#modalRecord .teacher-stamp::after {content:'★  ★  ★';position:absolute;bottom:3px;left:0;right:0;font-size:11px;letter-spacing:.18em;}
+#modalRecord .teacher-stamp[data-tone="care"] {border-radius:14px;}
+#modalRecord .teacher-stamp[data-tone="care"]::before {content:'✎';}
+#modalRecord .teacher-stamp[data-tone="care"]::after {content:'•  •  •';}
+#modalRecord .teacher-stamp[data-tone="seen"] {border-radius:50%;}
+#modalRecord .teacher-stamp[data-tone="seen"]::before {content:'✓';}
+#modalRecord .teacher-stamp[data-tone="seen"]::after {content:'—  ✿  —';}
+#modalRecord .teacher-stamp[data-long="true"] {font-size:14px;}
+#modalRecord .teacher-stamp:empty {display:none;}
+#modalRecord .album-stamped-letter .teacher-stamp-slot {margin:5px 0 0;text-align:center;}
+#modalRecord .album-stamped-letter .teacher-stamp {width:100%;min-height:0;padding:3px 2px;border-width:3px;outline:0;border-radius:8px;font-size:9px;transform:none;}
+#modalRecord .album-stamped-letter .teacher-stamp::before,
+#modalRecord .album-stamped-letter .teacher-stamp::after {display:none;}
+#modalRecord .word-book-entry>.teacher-stamp-slot .teacher-stamp {width:112px;min-height:66px;padding:20px 4px 13px;font-size:12px;}
+#modalRecord .word-book-entry>.teacher-stamp-slot .teacher-stamp[data-long="true"] {font-size:10px;}
+#modalRecord .word-book-entry>.teacher-stamp-slot .teacher-stamp::before {font-size:17px;}
+#modalRecord .word-book-entry>.teacher-stamp-slot .teacher-stamp::after {font-size:8px;}
+#modalRecord .teacher-stamp-editor {display:block;box-sizing:border-box;width:100%;padding:10px;}
+#modalRecord .teacher-stamp-editor summary {cursor:pointer;font-size:14px;margin-bottom:8px;}
+#modalRecord .teacher-stamp-editor select {max-width:100%;margin-right:8px;}
+#modalRecord .teacher-stamp-editor [role="status"] {display:block;margin-top:6px;}
+#modalRecord #btnToggleArchiveStamps {margin-left:auto;border:1px solid #c6d5bf;border-radius:10px;font-size:14px;white-space:nowrap;}
+#modalRecord .album-adult-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+#modalRecord .album-adult-actions>.btn {width:auto;max-width:100%;min-height:44px;flex:0 1 auto;padding:8px 12px;font-size:14px;}
+#modalRecord .album-grownup>.archive-bulk-bar {position:static;margin-top:6px;padding:6px;}
+#modalRecord .archive-selecting .album-grownup {position:sticky;top:0;z-index:6;padding:8px;background:#fbf8ed;border:1px solid #d7d7c2;border-radius:10px;}
+#modalRecord .archive-selecting .album-grownup>p,
+#modalRecord .archive-selecting .album-grownup>.album-adult-actions {display:none;}
+@media(max-width:700px){
+ #modalRecord .album-stamped-letter:has(.album-letter-thumb) {width:43px;}
+ #modalRecord #btnToggleArchiveStamps {flex:0 0 auto;}
+}
+#modalRecord .album-cover-preview:has(.album-stamped-letter .teacher-stamp:not(:empty)) {height:auto;min-height:112px;}
