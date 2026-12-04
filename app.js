@@ -1243,9 +1243,12 @@
         this.archive = window.monjiArchive;
         this.display = { mode: saved.display?.mode === 'fixed' ? 'fixed' : 'flow', direction: saved.display?.direction === 'vertical' ? 'vertical' : 'horizontal',
           train: saved.display?.train !== false, reduced: saved.display?.reduced === true,
+          size: ['small','medium','large'].includes(saved.display?.size)?saved.display.size:'large',
           auto: saved.display?.auto !== false };
         document.getElementById('journey-direction').value = this.display.direction;
         document.getElementById('journey-mode').value = this.display.mode;
+        document.getElementById('journey-size').value = this.display.size;
+        document.getElementById('journey-size').disabled = this.display.mode==='fixed';
         for (const key of ['train','reduced','auto']) document.getElementById('journey-' + key).checked = this.display[key];
         this.sessions = [];
         this.unsavedRecords = {};
@@ -1562,6 +1565,8 @@
         clearTimeout(this.autoAdvanceTimer);
         this.display.direction=document.getElementById('journey-direction').value;
         this.display.mode=document.getElementById('journey-mode').value;
+        this.display.size=document.getElementById('journey-size').value;
+        document.getElementById('journey-size').disabled=this.display.mode==='fixed';
         for(const key of ['train','reduced','auto'])this.display[key]=document.getElementById('journey-'+key).checked;
         this.rememberCurrent();sound.stopScene();this.journey.beginReset();this.journey.apply(this.display);this.resize();this.render();this.saveSettings();
         this.updateOrientation();
@@ -1571,7 +1576,7 @@
         this.updateOrientation();return true;
       }
       bindJourneyEvents() {
-        for(const id of ['journey-mode','journey-direction','journey-train','journey-reduced','journey-auto'])
+        for(const id of ['journey-mode','journey-direction','journey-size','journey-train','journey-reduced','journey-auto'])
           document.getElementById(id).addEventListener('change',()=>this.applyJourneySettings());
       }
 

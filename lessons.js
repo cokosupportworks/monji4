@@ -18,6 +18,16 @@
    const get=id=>document.getElementById(id);this.word=get('customInput');this.label=get('customLabel');this.status=get('lessonStatus');
    this.save=get('btnSaveLesson');this.start=get('btnApplyCustom');this.cancel=get('btnCancelLessonEdit');
    this.list=get('savedLessonList');this.trash=get('archivedLessonList');
+   this.lockKeyboard();
+   for(const type of ['pointerdown','touchstart'])this.word.addEventListener(type,()=>this.unlockKeyboard());
+   this.word.addEventListener('click',()=>{this.unlockKeyboard();this.word.focus?.();});
+   for(const type of ['input','select','keyup','click'])this.word.addEventListener(type,()=>this.rememberInputSelection());
+   this.word.addEventListener('blur',()=>this.rememberInputSelection(true));
+   // Capture the caret before a palette button takes focus. Never focus the input here.
+   for(const type of ['pointerdown','touchstart'])document.addEventListener(type,event=>{
+    if(event.target?.closest?.('.char-card')||['btnDakuten','btnHandakuten','btnSmallKana'].includes(event.target?.closest?.('button')?.id))this.lockKeyboard();
+   },true);
+
    this.save.onclick=()=>this.saveWord({id:this.editingId,word:this.word.value,label:this.label.value},false);
    this.start.onclick=()=>{
     try{const data=normalize({word:this.word.value});if(!this.checkStartOrientation(this.start))return;if(this.options.start(data.word)===false)this.say('いまの もじが おちついてから、もういちど おしてね。');}
@@ -49,6 +59,30 @@
    };this.word.onkeydown=e=>{if(this.deletePrivate(e))return;if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();this.mode==='single'?this.start.click():this.queueStart.click();}};
    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&!document.querySelector('#orientationPopup.open')&&get('modalSelect').classList.contains('open'))get('btnCloseSelect').click();});
    this.drawQueue();this.setMode('single');this.setSource('keys');
+   if(root.ResizeObserver){this.composerObserver=new root.ResizeObserver(()=>this.queueLabelFit());const panel=document.querySelector('#modalSelect .selection-composer');if(panel)this.composerObserver.observe(panel);}
+   root.addEventListener?.('resize',()=>this.queueLabelFit());
+   document.fonts?.ready?.then(()=>this.queueLabelFit());
+  }
+  queueLabelFit(){
+   if(!root.getComputedStyle||this.labelFitFrame!=null)return;
+   this.labelFitFrame=root.requestAnimationFrame(()=>{this.labelFitFrame=null;this.fitComposerLabels();});
+  }
+  fitComposerLabels(){
+   for(const element of document.querySelectorAll('#modalSelect .selection-composer .btn'))this.fitSingleLine(element);
+   const heading=document.querySelector('#lessonQueuePanel h3');if(heading)this.fitSingleLine(heading);
+  }
+  fitSingleLine(element){
+   if(!element.clientWidth||!root.getComputedStyle)return;
+   element.style.fontSize='';
+   const preferred=parseFloat(root.getComputedStyle(element).fontSize);
+   if(!Number.isFinite(preferred)||element.scrollWidth<=element.clientWidth)return;
+   let low=.5,high=preferred;
+   // Measure the actual font and available width, including the device's font metrics.
+   for(let i=0;i<12;i++){
+    const size=(low+high)/2;element.style.fontSize=size+'px';
+    if(element.scrollWidth<=element.clientWidth)low=size;else high=size;
+   }
+   element.style.fontSize=low+'px';
   }
   deletePrivate(e){
    if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||!['Backspace','Delete'].includes(e.key))return false;
@@ -74,8 +108,21 @@
    this.mode=mode;const sequence=mode==='sequence';document.getElementById('lessonQueuePanel').hidden=!sequence;document.getElementById('btnQueueDraft').hidden=!sequence;this.start.hidden=sequence;this.queueStart.hidden=!sequence;
    document.getElementById('btnSingleMode').setAttribute('aria-pressed',String(!sequence));document.getElementById('btnSequenceMode').setAttribute('aria-pressed',String(sequence));this.syncDraft();
   }
+  rememberInputSelection(onBlur=false){
+   if(!onBlur&&document.activeElement!==this.word)return;
+   if(this.word.readOnly)return;
+   const start=this.word.selectionStart,end=this.word.selectionEnd;
+   if(Number.isInteger(start)&&Number.isInteger(end))this.paletteCaret={value:this.word.value,start,end};
+  }
+  lockKeyboard(){
+   this.rememberInputSelection();this.word.readOnly=true;this.word.setAttribute('inputmode','none');
+   if(document.activeElement===this.word)this.word.blur?.();
+  }
+  unlockKeyboard(){this.word.readOnly=false;this.word.setAttribute('inputmode','text');}
   appendCharacter(char){
-   if(this.busy)return;const value=this.word.value,start=this.word.selectionStart??value.length,end=this.word.selectionEnd??start;
+   if(this.busy)return;this.lockKeyboard();
+   const value=this.word.value,caret=this.paletteCaret?.value===value?this.paletteCaret:null;
+   const start=caret?.start??this.word.selectionStart??value.length,end=caret?.end??this.word.selectionEnd??start;
    const norm=root.MonjiText?.normalize||(s=>s.normalize('NFC')),sep=root.MonjiText?.SEP||'';
    let before=value.slice(0,start),after=value.slice(end),inserted=String(char);
    if(sep&&/^[0-9]{1,2}$/.test(inserted)){
@@ -85,12 +132,12 @@
    const next=norm(before+inserted+after);
    if(letters(next).length>20){this.say('１つの おだいは 20もじまでだよ。');return;}
    this.word.value=next;
-   const prefix=norm(before+(inserted.endsWith(sep)?inserted.slice(0,-1):inserted));
-   this.word.setSelectionRange?.(prefix.length,prefix.length);this.syncDraft();
+   const prefix=norm(before+(sep&&inserted.endsWith(sep)?inserted.slice(0,-1):inserted));
+   this.paletteCaret={value:next,start:prefix.length,end:prefix.length};this.syncDraft();
    try{normalize({word:this.word.value});this.say('');}catch(error){this.say(error.childMessage||'');}
   }
   modifyLast(kind){
-   if(this.busy)return;
+   if(this.busy)return;this.lockKeyboard();
    const chars=letters((root.MonjiText?.normalize||(s=>s.normalize('NFC')))(this.word.value)),last=chars.at(-1);
    if(!last){this.say('さきに もじを えらんでね。');return;}
    const plain=last.normalize('NFD')[0];let next;
@@ -104,7 +151,7 @@
    if(!next){this.say('この もじは かえられないよ。ほかの もじを えらんでね。');return;}
    chars[chars.length-1]=next;this.word.value=root.MonjiText?.join?root.MonjiText.join(chars):chars.join('');this.syncDraft();this.say('');
   }
-  choose(record){if(this.busy)return;this.selectedLessonId=record.id;this.updateSelection();this.editingId=null;this.cancel.hidden=true;this.save.textContent='このおだいをとうろくする';this.word.value=record.word;this.label.value='';this.syncDraft();this.say('おだいに いれたよ。たしかめてから「はじめる」を おしてね。');}
+  choose(record){if(this.busy)return;this.lockKeyboard();this.selectedLessonId=record.id;this.updateSelection();this.editingId=null;this.cancel.hidden=true;this.save.textContent='このおだいをとうろくする';this.word.value=record.word;this.label.value='';this.syncDraft();this.say('おだいに いれたよ。たしかめてから「はじめる」を おしてね。');}
   syncDraft(){
    const chars=letters((root.MonjiText?.normalize||(s=>s.normalize('NFC')))(this.word.value));
    const word=root.MonjiText?.join?root.MonjiText.join(chars):chars.join('');
@@ -118,7 +165,7 @@
    const count=this.queue.length+(this.word.value.trim()?1:0);
    this.queueStart.disabled=this.busy||count===0||count>20||!!this.word.value.trim()&&!valid;
    this.queueStart.textContent=count?count+'この おだいで はじめる':'ならべた おだいで はじめる';
-   this.renderQueue();
+   this.renderQueue();this.queueLabelFit();
   }
   addQueue(word){if(this.queue.length>=20){this.say('おだいは 20こまで ならべられるよ。');return false;}this.queue.push(word);this.drawQueue();return true;}
   drawQueue(){this.syncDraft();}
@@ -149,6 +196,7 @@
   say(text){this.status.textContent=text;}
   lock(busy){this.busy=busy;for(const button of [this.save,this.start,this.cancel])button.disabled=busy;for(const button of this.list.querySelectorAll('.saved-lesson-choice'))button.disabled=busy;this.syncDraft();}
   clearEditor(){
+   this.paletteCaret=null;this.lockKeyboard();
    this.editingId=null;this.word.value='';this.label.value='';this.cancel.hidden=true;
    this.save.textContent='このおだいをとうろくする';this.syncDraft();
   }

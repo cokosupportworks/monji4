@@ -92,12 +92,13 @@
         const art=document.createElement('img');art.className='journey-art';art.alt='';art.draggable=false;
         const canvas=document.createElement('canvas');canvas.width=canvas.height=400;canvas.className='journey-preview';
         const ink=document.createElement('canvas');ink.width=ink.height=400;ink.className='journey-ink';
+        const counter=document.createElement('div');counter.className='counter preview-counter';counter.setAttribute('aria-hidden','true');
         const label=document.createElement('button');label.type='button';label.className='cell-label';
         label.onclick=()=>this.onSelect?.(Number(car.dataset.index),null);
         const driver=document.createElement('div');driver.className='cab-driver';driver.setAttribute('aria-hidden','true');
         const sprite=document.createElement('div');sprite.className='hotaruko-sprite';driver.append(sprite);
-        car.append(rail,art,canvas,ink,label,driver);this.track.append(car);
-        return {car,rail,art,canvas,ink,label,driver};
+        car.append(rail,art,canvas,ink,label,driver,counter);this.track.append(car);
+        return {car,rail,art,canvas,ink,label,driver,counter};
       });
       this.focus(index);
     }
@@ -155,7 +156,7 @@
     showFinale(sessions,actions){
       this.revealPrepared();this.clearFinale();this.viewport.classList.add('word-finished');
       const panel=document.createElement('section');panel.className='journey-finale';panel.setAttribute('aria-label','かきおわった でんしゃ');
-      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=4.3.13")`;}
+      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=4.3.19")`;}
       const strip=document.createElement('div');strip.className='whole-train';strip.style.setProperty('--train-count',String(this.chars.length+1));
       const art=artwork(this.display.direction);
       const engine=document.createElement('div');engine.className='whole-train-car locomotive-car';
@@ -217,17 +218,34 @@
       const labelWidth=counter?.offsetWidth||80;
       const labelHeight=counter?.offsetHeight||48;
       this.viewport.style.setProperty('--stroke-counter-height',labelHeight+'px');
-      const widthLimit=this.display.direction==='vertical'?(width-2*(labelWidth+12))/1.2:(width-32)/1.2;
-      const heightLimit=(height-(this.display.direction==='vertical'?36:2*(labelHeight+16)))/1.4;
-      const size=fixed?grid.size:Math.max(8,Math.floor(Math.min(widthLimit,heightLimit,440)));
+      const horizontal=this.display.direction==='horizontal';
+      const grounded=horizontal&&this.display.train&&!fixed;
+      const widthLimit=horizontal?(width-32)/1.2:(width-2*(labelWidth+12))/1.2;
+      const heightLimit=grounded?(height-28)/1.27875:(height-(horizontal?2*(labelHeight+16):36))/1.4;
+      const fittedCarSize=fixed?grid.size:Math.max(8,Math.floor(Math.min(widthLimit,heightLimit,grounded?Infinity:440)));
+      const compactVertical=!fixed&&!horizontal&&['small','medium'].includes(this.display.size);
+      const carSize=Math.max(8,Math.floor(fittedCarSize*(compactVertical?.85:1)));
+      const sizeRatio=fixed?1:({small:160/440,medium:280/440,large:1}[this.display.size]||1);
+      const practiceSize=Math.max(8,Math.floor(carSize*sizeRatio));
+      this.stepRatio=horizontal?1.22:1.5;
+      this.viewport.style.setProperty('--practice-size',practiceSize+'px');
+      this.viewport.style.setProperty('--practice-inset',(carSize-practiceSize)/2+'px');
+      if(grounded){
+        // SVG wheel bottom incl. stroke: -.2 + (511+30+2.5)/400 = 1.15875.
+        const railContact=height-20,carTop=railContact-carSize*1.15875;
+        this.viewport.style.setProperty('--track-center-y',(carTop+carSize/2)+'px');
+        this.viewport.style.setProperty('--rail-top',(height-30)+'px');
+      }else{
+        this.viewport.style.setProperty('--track-center-y','');this.viewport.style.setProperty('--rail-top','');
+      }
       if(fixed){
         this.track.style.gridTemplateColumns=`repeat(${grid.cols}, var(--car-size))`;
         this.track.style.gridTemplateRows=`repeat(${grid.rows}, var(--car-size))`;
       }else{this.track.style.gridTemplateColumns='';this.track.style.gridTemplateRows='';}
-      this.note.textContent=fixed&&size<120?'ますが ちいさいね。おとなのひとと せっていを かえてね。':'';
-      this.viewport.classList.toggle('small-cells',size<120);
-      if(size===this.size)return false;
-      this.size=size;this.viewport.style.setProperty('--car-size',size+'px');return true;
+      this.note.textContent=fixed&&practiceSize<120?'ますが ちいさいね。おとなのひとと せっていを かえてね。':'';
+      this.viewport.classList.toggle('small-cells',practiceSize<120);
+      const changed=carSize!==this.size||practiceSize!==this.practiceSize;
+      this.size=carSize;this.practiceSize=practiceSize;this.viewport.style.setProperty('--car-size',carSize+'px');return changed;
     }
     setModelVisibility(visible){this.viewport.classList.toggle('models-hidden',!visible);}
     async refresh(chars,index,sessions,loader,sample){
@@ -267,6 +285,7 @@
       const model=card.canvas.getContext('2d'),ink=card.ink.getContext('2d');
       model.clearRect(0,0,400,400);ink.clearRect(0,0,400,400);
       card.car.classList.toggle('completed-car',!!saved?.complete);
+      if(card.counter){const total=paths.length||saved?.template?.paths?.length||0;card.counter.hidden=!total;card.counter.textContent=total?`${saved?.complete?total:Math.min(total,(saved?.strokeIndex||0)+1)} / ${total} かく`:'';}
       const stroke=(ctx,points,color)=>{
         if(!points.length)return;ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle=color;
         ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(const p of points.slice(1))ctx.lineTo(p.x,p.y);ctx.stroke();
@@ -329,7 +348,7 @@
       if(reduced||Math.abs(delta)!==1||!this.track.animate)return;
       const animation=this.track.animate([
         {transform:motion(this.display.direction,0)},
-        {transform:motion(this.display.direction,-delta*this.size*1.5)}
+        {transform:motion(this.display.direction,-delta*this.size*(this.stepRatio||1.5))}
       ],{duration:850,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
       this.animation=animation;const stopSound=onStart?.(850);
       try{await animation.finished;}catch{}finally{stopSound?.();animation.cancel?.();if(this.animation===animation)this.animation=null;}

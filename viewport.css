@@ -58,3 +58,28 @@ main {flex:1 1 0;min-height:0;max-height:100%;grid-template-rows:minmax(0,1fr);}
 .journey .counter span,.journey[data-mode="fixed"] .counter span{font-size:26px;}
 .journey[data-direction="horizontal"] .counter{top:calc(var(--car-size)*-.2 - var(--stroke-counter-height,48px) - 8px);}
 @media(max-width:700px){.journey .counter,.journey[data-direction="vertical"] .counter{font-size:20px;}.journey .counter span,.journey[data-direction="vertical"] .counter span{font-size:22px;}}
+
+/* Car artwork and writing square have independent dimensions. */
+.journey .stage{position:absolute;left:50%;top:50%;width:var(--practice-size,var(--car-size));height:var(--practice-size,var(--car-size));transform:translate(-50%,-50%);}
+.journey-preview,.journey-ink{inset:auto;left:50%;top:50%;width:var(--practice-size,var(--car-size));height:var(--practice-size,var(--car-size));transform:translate(-50%,-50%);}
+.journey-track,.station-marker{top:var(--track-center-y,50%);}
+.station-marker{width:calc(var(--practice-size,var(--car-size)) + 8px);height:calc(var(--practice-size,var(--car-size)) + 8px);}
+.journey[data-direction="horizontal"] .journey-track{gap:calc(var(--car-size)*.22);}
+.journey[data-direction="horizontal"]>.journey-rail{top:var(--rail-top,calc(50% + var(--car-size)*.66));}
+.journey .counter{--counter-inset:var(--practice-inset,0px);}
+.journey .preview-counter{--counter-inset:0px;}
+.journey[data-direction="horizontal"] .counter{left:50%;right:auto;top:calc(var(--car-size)*-.12 - var(--counter-inset));transform:translateX(-50%);}
+.journey[data-direction="vertical"] .counter{left:50%;right:auto;top:calc(var(--car-size)*-.17 - var(--counter-inset));transform:translateX(-50%);}
+.current-car>.preview-counter,.locomotive-car>.preview-counter{display:none!important;}
+.journey[data-direction="horizontal"] .locomotive-car>.journey-art{top:calc(var(--car-size)*-.18125);}
+.journey[data-direction="horizontal"] .locomotive-car>.cab-driver{top:9.875%;}
+
+/* The station outline used to paint above the transformed train track. */
+.journey-track{z-index:9;}
+.journey .counter{z-index:30;background:#fffef8;}
+
+/* Keep each command intact; fit its text to the real available width. */
+#modalSelect .selection-composer .btn{white-space:nowrap;min-width:0;max-width:100%;line-height:1.35;}
+#modalSelect #lessonQueuePanel .queue-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;}
+#modalSelect #lessonQueuePanel .queue-header h3{white-space:nowrap;min-width:0;line-height:1.35;}
+#modalSelect #lessonQueuePanel .queue-header .btn{white-space:nowrap;min-width:0;padding-inline:6px;}
