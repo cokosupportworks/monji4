@@ -1743,7 +1743,8 @@
           };
           const message=document.createElement('p');message.className='album-inline-status';message.setAttribute('role','status');
           const controls=document.createElement('div');controls.className='album-piece-controls';controls.append(replay,stop,star);
-          detail.append(title,context,MonjiWords.teacherMetadata([record]),canvas,controls,message);draw();
+          controls.setAttribute('role','group');controls.setAttribute('aria-label','もじの さいせい');
+          detail.append(controls,title,context,canvas,message,MonjiWords.teacherMetadata([record]));draw();
         };
         const displayedIds=new Set();
         const addCard=record=>{

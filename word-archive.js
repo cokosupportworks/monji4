@@ -123,7 +123,8 @@
    this.selectedEntry=entry;this.onSelection?.(entry);
    this.cancelReplay();this.container.replaceChildren();
    const back=document.createElement('button');back.className='btn album-back';back.textContent='← ことばを えらぶ';back.onclick=()=>this.drawIndex();
-   const heading=document.createElement('h3');heading.className='album-word-heading';heading.textContent=entry.word;this.container.append(back,heading);
+   const heading=document.createElement('h3');heading.className='album-word-heading';heading.textContent=entry.word;
+   const headingBar=document.createElement('div');headingBar.className='album-word-heading-bar';headingBar.append(back,heading);this.container.append(headingBar);
    if(entry.attempts.length){
     const picker=document.createElement('label');picker.className='word-attempts';
     const prompt=document.createElement('span');prompt.textContent='いつの さくひん？';
@@ -185,7 +186,8 @@
     };requestAnimationFrame(frame);
    };
    const hint=document.createElement('p');hint.className='word-book-hint';hint.textContent='もじを おすと、おおきく みられるよ。うすい はいいろの せんは、おてつだいの おてほんだよ。';
-   controls.append(replay,stop);this.container.append(status,sheet,controls,hint,teacherMetadata(attempt.slots,true));
+   controls.setAttribute('role','group');controls.setAttribute('aria-label','ことばの さいせい');
+   controls.append(replay,stop);this.container.append(controls,status,sheet,hint,teacherMetadata(attempt.slots,true));
   }
  }
  root.MonjiWords={teacherSummary,teacherMetadata,isFullyAssisted,groupWords,paintRecord,WordAlbum,rubyText,childDate};
