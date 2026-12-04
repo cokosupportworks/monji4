@@ -10,22 +10,28 @@
   <link rel="icon" href="apple-touch-icon.png">
   <style>
     :root {
-      --bg: #f7f9f5;
+      --bg: #f1f5f0;
       --paper: #ffffff;
-      --ink: #1f2933;
-      --muted: #4b5563;
-      --accent: #2f5d43;
-      --accent-soft: #edf5ef;
-      --accent-border: #c5dacb;
-      --warn-bg: #fff8eb;
-      --warn-border: #e6c687;
-      --line: #d8e2da;
+      --ink: #1e293b;
+      --muted: #52606d;
+      --accent: #24523a;
+      --accent-mid: #346b4e;
+      --accent-soft: #eef6f0;
+      --accent-tint: #f7faf7;
+      --accent-border: #bfd6c6;
+      --gold-bg: #fff9eb;
+      --gold-border: #e5be67;
+      --gold-ink: #7c4a03;
+      --blue-soft: #eef6ff;
+      --blue-border: #9ec5fe;
+      --line: #d6e1d9;
+      --shadow: 0 4px 18px rgba(25, 55, 39, 0.06);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      padding: 0 0 40px;
+      padding: 0 0 36px;
       background: var(--bg);
       color: var(--ink);
       font-family: "BIZ UDGothic", "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
@@ -34,7 +40,7 @@
       -webkit-text-size-adjust: 100%;
     }
 
-    /* Webアプリ（iPhone/iPadホーム画面追加）でも確実にアプリへ戻れる固定バー */
+    /* 上部固定ナビバー（Webアプリ単体起動時にも確実にアプリへ戻れる） */
     .topbar {
       position: sticky;
       top: 0;
@@ -43,7 +49,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+      padding: max(8px, env(safe-area-inset-top)) 16px 8px;
       background: rgba(255, 255, 255, 0.96);
       border-bottom: 1px solid var(--line);
       backdrop-filter: blur(8px);
@@ -52,7 +58,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 14px;
+      padding: 7px 15px;
       border-radius: 999px;
       background: var(--accent);
       color: #ffffff;
@@ -63,10 +69,11 @@
       white-space: nowrap;
       border: none;
       cursor: pointer;
+      box-shadow: 0 2px 6px rgba(36, 82, 58, 0.18);
     }
     .btn-return:hover, .btn-return:focus-visible {
-      background: #234733;
-      outline: 2px solid #84b397;
+      background: #1b3f2c;
+      outline: 2px solid #86b99c;
       outline-offset: 2px;
     }
     .topbar-title {
@@ -83,7 +90,7 @@
       gap: 8px;
     }
     .btn-print {
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 8px;
       background: #ffffff;
       color: var(--accent);
@@ -93,50 +100,126 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-print:hover { background: var(--accent-soft); }
 
     .page {
-      max-width: 860px;
+      max-width: 880px;
       margin: 14px auto 0;
-      padding: 20px 24px 28px;
+      padding: 0 0 26px;
       background: var(--paper);
       border: 1px solid var(--line);
-      border-radius: 14px;
-      box-shadow: 0 2px 10px rgba(31, 41, 51, 0.04);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
     }
 
-    .doc-header {
-      border-bottom: 2px solid var(--accent);
-      padding-bottom: 10px;
-      margin-bottom: 14px;
+    /* 表紙ヒーローバナー */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 20px 26px 18px;
+      background: linear-gradient(135deg, #214c36 0%, #2f6448 68%, #3c7757 100%);
+      color: #ffffff;
     }
-    .doc-kicker {
+    .hero-kicker {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 4px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #f0f9f3;
       font-size: 9pt;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .hero h1 {
+      margin: 0 0 4px;
+      font-size: 18pt;
+      line-height: 1.25;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+    .hero-sub {
+      margin: 0 0 8px;
+      font-size: 10pt;
+      color: #e2f1e7;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin: 0;
+      font-size: 9pt;
+      color: #d2e7da;
+    }
+    .hero-character {
+      width: 86px;
+      height: 86px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 5px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-character img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .content {
+      padding: 18px 26px 4px;
+    }
+
+    /* はじめての方の3ステップ */
+    .quick-flow {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 0 14px;
+    }
+    .quick-card {
+      background: var(--accent-tint);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .quick-num {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 8.5pt;
       font-weight: 700;
       margin-bottom: 4px;
     }
-    h1 {
-      margin: 2px 0 4px;
-      font-size: 17pt;
-      line-height: 1.3;
+    .quick-card strong {
+      display: block;
+      font-size: 10pt;
       color: var(--accent);
+      margin-bottom: 2px;
     }
-    .doc-meta {
+    .quick-card p {
       margin: 0;
+      font-size: 9.2pt;
+      line-height: 1.4;
       color: var(--muted);
-      font-size: 9.5pt;
     }
 
+    /* 目次 */
     .toc {
-      background: var(--accent-soft);
+      background: #ffffff;
       border: 1px solid var(--accent-border);
+      border-top: 3px solid var(--accent);
       border-radius: 10px;
       padding: 10px 14px;
-      margin: 12px 0 18px;
+      margin: 0 0 12px;
     }
     .toc-title {
       font-weight: 700;
@@ -146,71 +229,113 @@
     }
     .toc ol {
       margin: 0;
-      padding-left: 1.4em;
+      padding: 0;
+      list-style: none;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 3px 16px;
+      gap: 4px 16px;
     }
+    .toc li { margin: 0; }
     .toc a {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 3px 6px;
+      border-radius: 6px;
       color: var(--ink);
       text-decoration: none;
+      font-size: 9.8pt;
     }
     .toc a:hover {
+      background: var(--accent-soft);
       color: var(--accent);
-      text-decoration: underline;
+    }
+    .toc-num {
+      display: inline-block;
+      min-width: 22px;
+      text-align: center;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 8.8pt;
+      font-weight: 700;
     }
 
-    section {
-      margin-top: 18px;
-      padding-top: 12px;
+    .capture-note {
+      margin: 0 0 14px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: #f8faf8;
+      border: 1px solid var(--line);
+      font-size: 9.2pt;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    /* 章セクション */
+    section.chapter {
+      margin-top: 20px;
+      padding-top: 14px;
       border-top: 1px solid var(--line);
     }
-    section:first-of-type {
+    section.chapter:first-of-type {
       margin-top: 10px;
       border-top: none;
       padding-top: 0;
     }
 
     h2 {
-      margin: 0 0 8px;
-      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 10px;
+      padding: 6px 12px;
       font-size: 12.5pt;
-      line-height: 1.35;
+      line-height: 1.3;
       color: var(--accent);
-      background: var(--accent-soft);
-      border-left: 4px solid var(--accent);
-      border-radius: 0 6px 6px 0;
+      background: linear-gradient(90deg, var(--accent-soft) 0%, #f9fcf9 100%);
+      border-left: 5px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+    }
+    .ch-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 9.5pt;
+      font-weight: 700;
+      flex-shrink: 0;
     }
     h3 {
-      margin: 12px 0 5px;
+      margin: 14px 0 6px;
+      padding: 0 0 3px 8px;
       font-size: 11pt;
       line-height: 1.35;
-      color: #234733;
-      border-bottom: 1px dashed var(--accent-border);
-      padding-bottom: 2px;
+      color: #1f4833;
+      border-left: 3px solid var(--accent-mid);
+      border-bottom: 1px solid var(--line);
     }
-    p {
-      margin: 0 0 7px;
-    }
-    ul, ol {
-      margin: 0 0 8px;
-      padding-left: 1.4em;
-    }
-    li {
-      margin-bottom: 3px;
-    }
+    p { margin: 0 0 7px; }
+    ul, ol { margin: 0 0 8px; padding-left: 1.4em; }
+    li { margin-bottom: 3px; }
 
-    /* UIボタンの表記バッジ */
+    /* アプリ内ボタン表記 */
     .ui {
       display: inline-block;
       padding: 0 6px;
       margin: 0 1px;
-      border: 1px solid #b6c8bc;
+      border: 1px solid #b5cabd;
       border-radius: 5px;
-      background: #f4f8f5;
-      color: #1f3b2c;
+      background: #f4f9f5;
+      color: #1e3d2d;
       font-weight: 700;
-      font-size: 9.5pt;
+      font-size: 9.4pt;
       line-height: 1.4;
       white-space: nowrap;
     }
@@ -219,37 +344,66 @@
       border-color: var(--accent);
       color: #ffffff;
     }
+    code {
+      font-family: "BIZ UDGothic", monospace;
+      background: #f1f5f2;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 9.5pt;
+    }
 
-    /* コールアウト */
-    .tip, .note {
+    /* コールアウト枠 */
+    .callout {
       margin: 8px 0 10px;
-      padding: 8px 11px;
+      padding: 8px 12px;
       border-radius: 8px;
-      font-size: 10pt;
+      font-size: 9.8pt;
       line-height: 1.45;
+      break-inside: avoid;
     }
-    .tip {
+    .callout-tip {
       background: var(--accent-soft);
-      border-left: 3px solid var(--accent);
+      border: 1px solid var(--accent-border);
+      border-left: 4px solid var(--accent);
     }
-    .note {
-      background: var(--warn-bg);
-      border-left: 3px solid var(--warn-border);
+    .callout-warn {
+      background: var(--gold-bg);
+      border: 1px solid #eed69c;
+      border-left: 4px solid var(--gold-border);
     }
-    .tip strong, .note strong {
-      display: block;
-      margin-bottom: 2px;
+    .callout-info {
+      background: var(--blue-soft);
+      border: 1px solid #cde0fd;
+      border-left: 4px solid var(--blue-border);
+    }
+    .callout-head {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 8.8pt;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .callout-tip .callout-head { background: var(--accent); color: #ffffff; }
+    .callout-warn .callout-head { background: #b4690e; color: #ffffff; }
+    .callout-info .callout-head { background: #1d5fb8; color: #ffffff; }
+    .callout-title {
+      font-weight: 700;
+      margin-left: 6px;
       color: var(--accent);
     }
-    .note strong { color: #854d0e; }
+    .callout-warn .callout-title { color: var(--gold-ink); }
+    .callout-info .callout-title { color: #1a4b8c; }
+    .callout p:last-child { margin-bottom: 0; }
 
-    /* テーブル */
+    /* テーブル（ゼブラストライプで視認性向上） */
     table {
       width: 100%;
       border-collapse: collapse;
       margin: 6px 0 10px;
-      font-size: 9.8pt;
-      line-height: 1.4;
+      font-size: 9.7pt;
+      line-height: 1.42;
+      border: 1px solid var(--accent-border);
     }
     th, td {
       border: 1px solid var(--line);
@@ -257,20 +411,24 @@
       text-align: left;
       vertical-align: top;
     }
-    th {
-      background: var(--accent-soft);
-      color: var(--accent);
+    thead th {
+      background: var(--accent);
+      color: #ffffff;
       font-weight: 700;
       white-space: nowrap;
+      border-color: var(--accent);
+    }
+    tbody tr:nth-child(even) {
+      background: var(--accent-tint);
     }
 
-    /* 画像レイアウト：全体説明以外はページの1/3以下のサイズに収める */
+    /* 画像：全体図以外はページの1/3以下のサイズに厳格制御 */
     figure {
       margin: 8px 0 10px;
-      padding: 6px;
-      background: #fafcf9;
+      padding: 7px;
+      background: #fafcfa;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 9px;
       text-align: center;
       break-inside: avoid;
     }
@@ -279,58 +437,97 @@
       margin: 0 auto;
       max-width: 100%;
       height: auto;
-      border-radius: 4px;
-      border: 1px solid #e2e8e4;
+      border-radius: 5px;
+      border: 1px solid #dce5de;
+      background: #ffffff;
     }
-    /* 画面全体の説明用 */
-    figure.fig-full img {
-      max-height: 400px;
-    }
-    /* 部分説明用（A4ページの1/3以下＝約75mm相当に厳格制限） */
-    figure.fig-compact img {
-      max-height: 225px;
-      width: auto;
-    }
+    figure.fig-full img { max-height: 390px; }
+    figure.fig-compact img { max-height: 220px; width: auto; }
+    figure.fig-wide img { max-height: 155px; width: auto; }
     figcaption {
       margin-top: 5px;
-      font-size: 9pt;
-      line-height: 1.35;
+      font-size: 8.9pt;
+      line-height: 1.38;
       color: var(--muted);
+      text-align: left;
+      padding: 0 2px;
+    }
+    .fig-num {
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 4px;
     }
 
-    /* テキスト＋画像の横並び（余白を活かしコンパクトに見やすく） */
+    /* カラム配置 */
     .split {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
       gap: 12px;
       align-items: start;
       margin: 6px 0 10px;
     }
-    .split figure {
-      margin: 0;
-    }
+    .split figure { margin: 0; }
+
     .pair {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin: 6px 0 10px;
     }
-    .pair figure {
-      margin: 0;
-    }
-    .pair figure.fig-compact img {
-      max-height: 205px;
-    }
+    .pair figure { margin: 0; }
+    .pair figure.fig-compact img { max-height: 205px; }
 
+    /* ステップカード（自作文字手順） */
+    .step-card {
+      margin: 8px 0 10px;
+      padding: 10px 12px;
+      background: #fcfefc;
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      break-inside: avoid;
+    }
+    .step-card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
     .step-badge {
       display: inline-block;
-      padding: 1px 7px;
+      padding: 2px 9px;
       border-radius: 999px;
       background: var(--accent);
       color: #ffffff;
       font-size: 9pt;
       font-weight: 700;
-      margin-right: 5px;
+      white-space: nowrap;
+    }
+    .step-card-head strong {
+      font-size: 10.3pt;
+      color: var(--accent);
+    }
+    .step-card .split { margin: 0; }
+
+    /* 配慮ガイドの2列カード */
+    .care-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 6px 0 10px;
+    }
+    .care-item {
+      background: var(--accent-tint);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 9.6pt;
+      line-height: 1.42;
+      break-inside: avoid;
+    }
+    .care-item strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 2px;
     }
 
     .footer-return {
@@ -349,21 +546,31 @@
     }
 
     @media (max-width: 680px) {
-      .page { margin: 8px; padding: 14px 14px 20px; }
-      .toc ol, .split, .pair { grid-template-columns: 1fr; }
+      .page { margin: 8px; border-radius: 12px; }
+      .hero { grid-template-columns: 1fr; padding: 16px; }
+      .hero-character { width: 68px; height: 68px; }
+      .content { padding: 14px; }
+      .quick-flow, .toc ol, .split, .pair, .care-grid { grid-template-columns: 1fr; }
       .btn-print { display: none; }
     }
 
     @media print {
-      @page { size: A4 portrait; margin: 14mm 14mm 15mm; }
+      @page { size: A4 portrait; margin: 13mm 13mm 14mm; }
       body { background: #ffffff; padding: 0; font-size: 10.5pt; line-height: 1.45; }
       .topbar, .footer-return .btn-return { display: none !important; }
-      .page { max-width: none; margin: 0; padding: 0; border: none; box-shadow: none; }
-      figure.fig-compact img { max-height: 70mm; }
-      .pair figure.fig-compact img { max-height: 62mm; }
-      figure.fig-full img { max-height: 110mm; }
+      .page { max-width: none; margin: 0; padding: 0; border: none; box-shadow: none; border-radius: 0; }
+      .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; border-radius: 8px; }
+      .content { padding: 12px 2px 0; }
+      h2, thead th, .step-badge, .quick-num, .ch-num, .callout, .quick-card, .care-item {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      figure.fig-full img { max-height: 108mm; }
+      figure.fig-compact img { max-height: 66mm; }
+      figure.fig-wide img { max-height: 46mm; }
+      .pair figure.fig-compact img { max-height: 60mm; }
       h2, h3 { break-after: avoid; }
-      figure, table, .tip, .note { break-inside: avoid; }
+      figure, table, .callout, .step-card, .quick-card, .care-item { break-inside: avoid; }
     }
   </style>
 </head>
@@ -377,379 +584,472 @@
   </nav>
 
   <main class="page">
-    <header class="doc-header">
-      <span class="doc-kicker">かんたん操作ガイド（先生・保護者・支援者向け）</span>
-      <h1>もんじぼたる４ 操作マニュアル</h1>
-      <p class="doc-meta">対象バージョン：version 4.3.19 ／ 2026年12月4日改訂 ／ ©️2026 ココサポートワークス</p>
+    <header class="hero">
+      <div>
+        <span class="hero-kicker">かんたん操作ガイド（先生・保護者・支援者向け）</span>
+        <h1>もんじぼたる４ 操作マニュアル</h1>
+        <p class="hero-sub">お手本が点滅する「ほたるモード」と電車の旅で、楽しく書字を練習する学習アプリ</p>
+        <p class="hero-meta">
+          <span>対象バージョン：version 4.3.19</span>
+          <span>2026年12月4日改訂</span>
+          <span>© 2026 ココサポートワークス</span>
+        </p>
+      </div>
+      <div class="hero-character" aria-hidden="true">
+        <img src="assets/hotaruko/coach-guide.png" alt="">
+      </div>
     </header>
 
-    <nav class="toc" aria-label="目次">
-      <p class="toc-title">目次</p>
-      <ol>
-        <li><a href="#ch1">もんじぼたる４とは？（画面の見かた）</a></li>
-        <li><a href="#ch2">基本の使い方（文字を選んで練習する）</a></li>
-        <li><a href="#ch3">作品帳（さくひんちょう）とふりかえり</a></li>
-        <li><a href="#ch4">子どもに合わせた「設定」の活用法</a></li>
-        <li><a href="#ch5">名前・異体字と「自作文字・お手本」の作り方</a></li>
-        <li><a href="#ch6">iPhone・iPad での活用と困ったときは</a></li>
-      </ol>
-    </nav>
-
-    <p class="note">画面写真は公開版4.3.19を、iPad相当の横画面（1180×820）・縦画面（820×1180）で操作して撮影しました。実際のiPadの機種や表示設定によって、余白や文字の大きさは多少異なります。</p>
-    <!-- 第1章 -->
-    <section id="ch1">
-      <h2>1. もんじぼたる４とは？（画面の見かた）</h2>
-      <p>「もんじぼたる４」は、ひらがな・カタカナ・小学校1〜2年生の漢字・数字・名前や異体字を、iPad や iPhone、パソコンの画面上で手書き練習できる学習アプリです。お手本がホタルの光のように点滅して消える<strong>「ほたるモード」</strong>により、なぞり書きに頼りすぎず「文字の形を頭の中に思い浮かべて書く」練習に使えます。</p>
-      <ul>
-        <li><strong>電車の旅とほたるこちゃん</strong>：1文字書くごとに車両が進み、運転士の「ほたるこちゃん」がやさしい言葉と音声で応援してくれます。</li>
-        <li><strong>ブラウザだけで手軽に使える</strong>：専用アプリのインストールは不要で、Safari や Chrome などのブラウザからすぐに使えます。名前・異体字（75字＋字形選択）や自作文字のお手本はアプリ内に保持されるため、外部から取得せずに表示できます（その他の一般的な文字は初回表示時にインターネットから書き順データを取得し、以降はブラウザ内に一時保存されます）。</li>
-        <li><strong>名前・異体字と自作文字に対応</strong>：「髙」「﨑」「濵」などの名前の字を置き換えずに練習でき、キーボードで打てない新しい文字も手書きで登録できます。</li>
-      </ul>
-
-      <figure class="fig-full">
-        <img src="assets/manual/01-main-overview.png" alt="もんじぼたる４のメイン練習画面全体">
-        <figcaption>図1：iPad相当の横画面での練習。画数は車両上部に重なり、列車の車輪が線路に接する配置です。</figcaption>
-      </figure>
-
-      <table>
-        <thead>
-          <tr><th>画面の場所</th><th>名称と役割</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>画面右上（4つのボタン）</td>
-            <td>
-              <span class="ui">さくひんちょう</span> 書いた履歴を見る ／
-              <span class="ui ui-primary">もじを えらぶ</span> 練習する文字や言葉を作る ／
-              <span class="ui">どうぐ</span> お手本再生や1画戻すなどの補助 ／
-              <span class="ui">⚙（設定）</span> ほたるモードや判定・お手本登録などを調整
-            </td>
-          </tr>
-          <tr>
-            <td>画面左上（マスと数字）</td>
-            <td>今お題の何文字目を書いているか（例：<code>いま 1/2</code>）と進み具合を表示します。マスを押すとその文字へ移動できます。</td>
-          </tr>
-          <tr>
-            <td>中央の練習枠（車両）</td>
-            <td><strong>赤い丸</strong>＝書き始めの位置、<strong>青い数字</strong>＝画数、<strong>水色の点線と矢印</strong>＝今書く1画の形と向きを表します。書き終えた画は濃い紺色で残ります。</td>
-          </tr>
-          <tr>
-            <td>画面下部（ほたるこちゃん）</td>
-            <td>状況に応じたヒントや励ましを表示します。最下部中央に現在のバージョン番号が表示されます。</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- 第2章 -->
-    <section id="ch2">
-      <h2>2. 基本の使い方（文字を選んで練習する）</h2>
-
-      <h3>2-1. 練習する文字や言葉を選ぶ（もじを えらぶ）</h3>
-      <div class="split">
-        <div>
-          <p>画面右上の <span class="ui ui-primary">もじを えらぶ</span> を押すと、文字選択画面が開きます。</p>
-          <ol>
-            <li>左側のタブ（<strong>ひらがな・かたかな・１年生のかん字・２年生のかん字・すうじ・名前・異体字</strong>）から文字を押して追加します。</li>
-            <li>ひらがな・カタカナでは <span class="ui">゛ てんてん</span> <span class="ui">゜ まる</span> <span class="ui">ゃっ ちいさく</span> で直前の文字を変えられます。</li>
-            <li>右側の「いま つくっている おだい」欄を直接タップすると、端末のキーボードから入力・編集できます（1つのお題は最大20マス）。入力欄には説明用の文字を置いていません。左側の文字ボタンだけを押してお題を作るときは、キーボードを開かずに追加します。入力欄の中ではカーソル移動、文字の選択、Backspace・Deleteによる削除ができ、一覧から入れた文字も編集できます。</li>
-            <li><span class="ui">このおだいをとうろくする</span> を押すと、次回から「とうろくした おだい」タブですぐ呼び出せます。</li>
-            <li>準備ができたら <span class="ui ui-primary">この おだいで はじめる</span> を押します。</li>
-          </ol>
+    <div class="content">
+      <div class="quick-flow" aria-label="はじめて使う方の3ステップ">
+        <div class="quick-card">
+          <span class="quick-num">STEP 1</span>
+          <strong>もじを えらぶ</strong>
+          <p>文字ボタンやキーボードから練習したい1文字・言葉を作ります。</p>
         </div>
-        <figure class="fig-compact">
-          <img src="assets/manual/02-select-modal.png" alt="もじを えらぶ画面">
-          <figcaption>図2：文字を選んでお題を作る画面</figcaption>
-        </figure>
-      </div>
-
-      <p>数字のボタンは0〜60です。入力欄からは99まで入力でき、二桁の「12」などは1マスに入ります。数字ボタンを「1」「2」と別々に押した場合は2マスとして並びます。3桁以上の数字は入力できません。</p>
-      <h3>2-2. 複数のお題を続けて練習する（れんぞく おだい）</h3>
-      <div class="split">
-        <div>
-          <p>文字選択画面の右上にある <span class="ui">れんぞく おだい</span> を選ぶと、最大20個までお題を順番に並べられます。</p>
-          <ol>
-            <li>1つ目のお題を入力し、<span class="ui">この おだいを ならべて、つぎを つくる</span> を押します。</li>
-            <li>2つ目以降も同様に追加します。「おだいの じゅんばん」欄の <span class="ui">まえへ</span> <span class="ui">あとへ</span> <span class="ui">はずす</span> で順番を調整できます。</li>
-            <li><span class="ui ui-primary">○この おだいで はじめる</span> を押すと、並べた順に練習を始めます。1つのお題の全文字を書き終えたら、完成画面の「しゅっぱつ・つぎのおだい」を押して次のお題へ進みます。</li>
-          </ol>
+        <div class="quick-card">
+          <span class="quick-num">STEP 2</span>
+          <strong>1画ずつ書く</strong>
+          <p>赤い始点とほたるのお手本を手がかりに書き、青い点灯で合格を確認します。</p>
         </div>
-        <figure class="fig-compact">
-          <img src="assets/manual/03-sequence-mode.png" alt="れんぞく おだいの設定欄">
-          <figcaption>図3：「れんぞく おだい」で2つのお題を並べた状態</figcaption>
-        </figure>
-      </div>
-
-      <figure class="fig-compact"><img src="assets/manual/19-select-portrait.png" alt="iPad相当の縦画面で、連続お題の登録・並べ替えを操作する欄"><figcaption>図4：縦画面でも操作ボタンと「おだいの じゅんばん」は1行表示。文字が収まりにくい場合は表示幅に合わせて文字サイズが調整されます。</figcaption></figure>
-      <h3>2-3. 練習中に使える「どうぐ」ウィンドウ</h3>
-      <div class="split">
-        <div>
-          <p>練習中に右上の <span class="ui">どうぐ</span> を押すと、画面右上に小さな道具ウィンドウが開きます。<strong>背景を暗くしないため、開いたまま文字を書き続けられます。</strong></p>
-          <ul>
-            <li>上端の細いバーをドラッグ（指でなぞる）すると、邪魔にならない場所へ自由に動かせます。</li>
-            <li>閉じるには、もう一度ヘッダーの <span class="ui">どうぐ</span> を押します（キーボードでは <code>Esc</code> キーでも閉じられます）。</li>
-          </ul>
+        <div class="quick-card">
+          <span class="quick-num">STEP 3</span>
+          <strong>さくひんちょうで見る</strong>
+          <p>書いた筆跡の再生や、記録時の設定条件を振り返り・指導に活かせます。</p>
         </div>
-        <figure class="fig-compact">
-          <img src="assets/manual/04-tools-palette.png" alt="れんしゅうの どうぐウィンドウ">
-          <figcaption>図5：開いたまま練習できる小型の「どうぐ」ウィンドウ</figcaption>
-        </figure>
       </div>
 
-      <table>
-        <thead>
-          <tr><th>ボタン</th><th>はたらき</th><th>ボタン</th><th>はたらき</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><span class="ui">▶️ おてほん</span></td><td>今書く1画の書き順アニメーションを再生</td><td><span class="ui">📍 はじめの しるし</span></td><td>赤い始点・画数番号・方向矢印の表示切替</td></tr>
-          <tr><td><span class="ui">↩️ ひとつ もどす</span></td><td>直前の1画を取り消して書き直す</td><td><span class="ui">⬅️ まえの もじ</span></td><td>1つ前の文字（車両）へ戻る</td></tr>
-          <tr><td><span class="ui">🔄 はじめから</span></td><td>今書いている文字を1画目からやり直す</td><td><span class="ui">➡️ つぎの もじ</span></td><td>次の文字（車両）へ進む</td></tr>
-          <tr><td><span class="ui">ますめ</span></td><td>十字の補助線（ますめ）の表示切替</td><td><span class="ui">⏩ おてつだい</span></td><td>難しい1画をお手本通りに進める（記録には残る）</td></tr>
-        </tbody>
-      </table>
+      <nav class="toc" aria-label="目次">
+        <p class="toc-title">目次（読みたい章をクリックして移動できます）</p>
+        <ol>
+          <li><a href="#ch1"><span class="toc-num">01</span>もんじぼたる４とは？（画面の見かた）</a></li>
+          <li><a href="#ch2"><span class="toc-num">02</span>基本の使い方（文字選択・どうぐ・合格確認）</a></li>
+          <li><a href="#ch3"><span class="toc-num">03</span>作品帳（さくひんちょう）とふりかえり</a></li>
+          <li><a href="#ch4"><span class="toc-num">04</span>子どもに合わせた「設定」とサイズの活用法</a></li>
+          <li><a href="#ch5"><span class="toc-num">05</span>名前・異体字と「自作文字・お手本」の作り方</a></li>
+          <li><a href="#ch6"><span class="toc-num">06</span>iPhone・iPad での活用と困ったときは</a></li>
+        </ol>
+      </nav>
 
-      <h3>2-4. ぜんぶ書き終わったときの完成画面</h3>
-      <div class="split">
-        <div>
-          <p>お題のすべての文字を書き終えると、駅に到着した完成画面が表示されます。駅の風景は練習の積み重ね（5文字ごと）に合わせて7種類の駅へ変化します。</p>
-          <ul>
-            <li><span class="ui">もういっかい</span>：同じお題をもう一度練習します。</li>
-            <li><span class="ui ui-primary">しゅっぱつ・もじをえらぶ</span>（連続お題では <span class="ui ui-primary">しゅっぱつ・つぎのおだい</span>）：電車が発車し、次のお題選びまたは次のお題へ進みます。</li>
-          </ul>
+      <p class="capture-note">本マニュアルの画面写真は、公開版 version 4.3.19 を iPad 相当の横画面（1180×820）・縦画面（820×1180）で実際に操作して撮影しています。端末の機種や画面設定により、余白や文字の大きさは多少異なります。</p>
+
+      <!-- 第1章 -->
+      <section class="chapter" id="ch1">
+        <h2><span class="ch-num">01</span>もんじぼたる４とは？（画面の見かた）</h2>
+        <p>「もんじぼたる４」は、ひらがな・カタカナ・小学校1〜2年生の漢字・数字・名前や異体字を、iPad や iPhone、パソコンの画面上で手書き練習できる学習アプリです。お手本がホタルの光のように点滅して消える<strong>「ほたるモード」</strong>により、なぞり書きに頼りすぎず「文字の形を頭の中に思い浮かべて書く」練習に使えます。</p>
+        <ul>
+          <li><strong>電車の旅とほたるこちゃん</strong>：1文字書くごとに車両が進み、運転士の「ほたるこちゃん」がやさしい言葉と音声で応援してくれます。</li>
+          <li><strong>ブラウザだけで手軽に使える</strong>：専用アプリのインストールは不要で、Safari や Chrome などのブラウザからすぐに使えます。名前・異体字（75字＋字形選択）や自作文字のお手本はアプリ内に保持されるため、外部から取得せずに表示できます（その他の一般的な文字は初回表示時にインターネットから書き順データを取得し、以降はブラウザ内に一時保存されます）。</li>
+          <li><strong>名前・異体字と自作文字に対応</strong>：「髙」「﨑」「濵」などの名前の字を置き換えずに練習でき、キーボードで打てない新しい文字も手書きで登録できます。</li>
+        </ul>
+
+        <figure class="fig-full">
+          <img src="assets/manual/01-main-overview.png" alt="もんじぼたる４のメイン練習画面全体">
+          <figcaption><span class="fig-num">図1</span>iPad相当の横画面での練習画面全体。画数は車両上部に重なり、列車の車輪が線路に接する配置です。</figcaption>
+        </figure>
+
+        <table>
+          <thead>
+            <tr><th>画面の場所</th><th>名称と役割</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>画面右上（4つのボタン）</strong></td>
+              <td>
+                <span class="ui">さくひんちょう</span> 書いた履歴を見る ／
+                <span class="ui ui-primary">もじを えらぶ</span> 練習する文字や言葉を作る ／
+                <span class="ui">どうぐ</span> お手本再生や1画戻すなどの補助 ／
+                <span class="ui">⚙（設定）</span> ほたるモード・判定・サイズ・お手本登録などを調整
+              </td>
+            </tr>
+            <tr>
+              <td><strong>画面左上（マスと数字）</strong></td>
+              <td>今お題の何文字目を書いているか（例：<code>いま 1/2</code>）と進み具合を表示します。マスを押すとその文字へ移動できます。</td>
+            </tr>
+            <tr>
+              <td><strong>中央の練習枠（車両）</strong></td>
+              <td><strong>赤い丸</strong>＝書き始めの位置、<strong>青い数字</strong>＝画数、<strong>水色の点線と矢印</strong>＝今書く1画の形と向きを表します。書き終えた画は濃い紺色で残り、車両上部に「◯／◯かく」を表示します。</td>
+            </tr>
+            <tr>
+              <td><strong>画面下部（ほたるこちゃん）</strong></td>
+              <td>状況に応じたヒントや励ましを表示します。最下部中央に現在のバージョン番号が表示されます。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 第2章 -->
+      <section class="chapter" id="ch2">
+        <h2><span class="ch-num">02</span>基本の使い方（文字選択・どうぐ・合格確認）</h2>
+
+        <h3>2-1. 練習する文字や言葉を選ぶ（もじを えらぶ）</h3>
+        <div class="split">
+          <div>
+            <p>画面右上の <span class="ui ui-primary">もじを えらぶ</span> を押すと、文字選択画面が開きます。</p>
+            <ol>
+              <li>左側の6つのタブ（<strong>ひらがな・かたかな・１年生のかん字・２年生のかん字・すうじ・名前・異体字</strong>）から文字を押して追加します。</li>
+              <li>ひらがな・カタカナでは <span class="ui">゛ てんてん</span> <span class="ui">゜ まる</span> <span class="ui">ゃっ ちいさく</span> で直前の文字を変えられます。</li>
+              <li>右側の「いま つくっている おだい」欄を直接タップすると、端末のキーボードから入力・編集できます（最大20マス）。左側の文字ボタンだけで作るときは、ソフトウェアキーボードを開かずに追加できます。</li>
+              <li><span class="ui">このおだいをとうろくする</span> を押すと、次回から「とうろくした おだい」タブですぐ呼び出せます。</li>
+              <li>準備ができたら <span class="ui ui-primary">この おだいで はじめる</span> を押します。</li>
+            </ol>
+          </div>
+          <figure class="fig-compact">
+            <img src="assets/manual/02-select-modal.png" alt="もじを えらぶ画面">
+            <figcaption><span class="fig-num">図2</span>文字を選んでお題を作る画面（横画面）</figcaption>
+          </figure>
         </div>
-        <figure class="fig-compact">
-          <img src="assets/manual/05-finale-station.png" alt="お題完成画面">
-          <figcaption>図6：お題を書き終えたときの駅と列車の完成画面</figcaption>
-        </figure>
-      </div>
-    </section>
 
-    <section id="stroke-feedback">
-      <h3>2-5. 1画ごとの合格を確かめる</h3>
-      <p>1画が合格すると確認音が鳴り、車両上部の「◯／◯かく」の小枠が<strong>2秒間、青く点灯</strong>します。最後の1画でも同じ確認ができます。青くなるのは画数の小枠だけで、書くマス全体の色は変えません。</p>
-      <p>次の画は点灯中でもすぐに書き始められます。書き始めると点灯は0.2秒で消えます。2秒待つ必要はありません。お手本が消えている間や音が聞き取りにくい環境では、この小枠を手がかりにしてください。</p>
-      <p>複数の文字を練習しているとき、文字の入れ替わりには短い列車の音が鳴ります。これは1画合格の確認音とは別です。「書けたら次の文字へ進む」を外している場合は、1文字完成後に「どうぐ」→「つぎの もじ」で進みます。</p>
-      <figure class="fig-compact"><img src="assets/manual/18-stroke-feedback.png" alt="1画合格時に画数の小枠だけが青く点灯している画面"><figcaption>図7：合格を知らせる青い点灯。マス内ではなく、上部の画数の小枠に注目します。</figcaption></figure>
-    </section>
-
-    <!-- 第3章 -->
-    <section id="ch3">
-      <h2>3. 作品帳（さくひんちょう）とふりかえり</h2>
-      <p><strong>「書けたら次の文字へ進む」のチェックを外した場合</strong>は、1文字を書き終えても自動では進みません。「どうぐ」を開き、「つぎの もじ」を押して次の文字へ進んでください。</p>
-      <p>書き終えた文字は自動でブラウザ内に保存され、右上の <span class="ui">さくひんちょう</span> からいつでも見返せます。</p>
-
-      <div class="pair">
-        <figure class="fig-compact">
-          <img src="assets/manual/06-album-words.png" alt="作品帳 ことば・ぶんタブ">
-          <figcaption>図8：「ことば・ぶん」タブ（言葉ごとの一覧）</figcaption>
-        </figure>
-        <figure class="fig-compact">
-          <img src="assets/manual/07-album-char.png" alt="作品帳 １もじずつタブ">
-          <figcaption>図9：「１もじずつ」タブ（筆跡と記録時の設定条件）</figcaption>
-        </figure>
-      </div>
-
-      <ul>
-        <li><strong>ことば・ぶん</strong>：練習した言葉ごとにまとまって表示されます。カードを押すと、その言葉を並べて振り返れます。</li>
-        <li><strong>１もじずつ</strong>：1文字ごとの筆跡を大きく表示し、<span class="ui ui-primary">▶ かいたところを みる</span> で実際に書いた順番・スピードを再生できます。<span class="ui">☆ おきにいりに する</span> で目印も付けられます。</li>
-        <li><strong>教師向け・記録時の設定</strong>：その文字を書いたときの「判定の厳しさ」「ほたるモードの秒数」「縦書き/横書き」「使用したお手本の版」などが自動で記録されるため、指導の経過把握や評価に役立ちます。</li>
-        <li><strong>大人の方へ（削除・ファイル保存）</strong>：画面下の「▶ 大人の方へ」を開くと、選んだ言葉・文字の履歴削除や、<span class="ui">保存用のファイルを作る</span>（<code>monjibotaru4-handwriting.json</code> の書き出し）が行えます。</li>
-      </ul>
-    </section>
-
-    <!-- 第4章 -->
-    <section id="ch4">
-      <h2>4. 子どもに合わせた「設定」の活用法</h2>
-      <p>画面右上の歯車ボタン <span class="ui">⚙</span> を押すと、子どもの実態に合わせて細かな調整ができる「設定」ウィンドウが開きます。</p>
-
-      <figure class="fig-compact">
-        <img src="assets/manual/08-settings-modal.png" alt="設定ウィンドウ全体">
-        <figcaption>図10：設定ウィンドウ（ほたるモード・判定・電車・声かけ・お手本登録・操作マニュアル・復元）</figcaption>
-      </figure>
-
-      <table>
-        <thead>
-          <tr><th>設定グループ</th><th>主な項目とおすすめの活用法</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>ほたるモード</strong></td>
-            <td>チェックを入れると未記入のお手本が点滅・消灯します。「見えている時間」「消えている時間」をスライダーで調整できます。<br><strong>「はじめだけ見本を表示する」</strong>をONにすると、最初の1回だけ見本が消えた後は自力で書く高度な記憶練習になります。</td>
-          </tr>
-          <tr>
-            <td><strong>判定の厳しさ</strong></td>
-            <td><span class="ui ui-primary">げきあま</span>（初期値：位置や大きさ・向きを問わず大まかな形で合格）、<span class="ui">やさしい</span>、<span class="ui">ふつう</span>、<span class="ui">しっかり</span> の4段階。<br>「やさしい」以上では「線のブレ許容幅」「塗りつぶし・書き殴り検知」も細かく調整できます。まずは <strong>げきあま</strong> で書く楽しさを育てるのがおすすめです。</td>
-          </tr>
-          <tr>
-            <td><strong>文字の列と電車</strong></td>
-            <td>「１文字ずつ流れる」または「全文字を固定表示して書く」、および「横書き」「縦書き」を切り替えられます。視覚的な刺激を減らしたい場合は「車両と線路を表示する」のチェックを外したり、「移動のアニメーションを控える」をONにします。</td>
-          </tr>
-          <tr><td><strong>なぞり書きのサイズ</strong></td><td>「小さい・ふつう・大きい」から選びます。選択は縦書き・横書きで共通です。横書きは車両サイズを維持して、中央のマス・お手本・筆跡だけが変わります。縦書きの「ふつう」「小さい」は共通のひとまわり小さい列車・レール幅となり、その中のマスの大きさが別々に変わります。レールは縦画面の上端から下端まで表示します。</td></tr>
-          <tr><td><strong>全文字固定時のサイズ</strong></td><td>「全文字を固定表示して書く」では、サイズの選択欄は操作できません。縦書き・横書きとも文字数と画面に合わせてマス・車両を自動調整します。「１文字ずつ流れる」に戻すと、それまで選んでいたサイズが再び使われます。</td></tr>
-          <tr>
-            <td><strong>ほたるこちゃんの おねがい</strong></td>
-            <td>書くのが速すぎるときや、ペンをつけたまま止まったときに穏やかに声をかけます（手を離して考えている間は催促せず、同じ声かけも15秒以上あける配慮設計です）。音声OFFにもできます。</td>
-          </tr>
-          <tr>
-            <td><strong>お手本線の濃さ</strong></td>
-            <td>10%〜100%で調整できます。なぞりへの依存を少しずつ減らしたいときに薄くして活用します。</td>
-          </tr>
-          <tr>
-            <td><strong>操作マニュアルを開く</strong></td>
-            <td>この操作マニュアルをいつでもアプリ内から開けます。</td>
-          </tr>
-          <tr>
-            <td><strong>データの書き出し・復元</strong></td>
-            <td><span class="ui">練習中の筆跡を書き出す</span> で途中データを保存でき、「保存したJSONファイルから復元」で作品帳・練習途中ファイルを別の端末へ安全に移行できます（既存記録は消さず追加のみ行います）。</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="note">
-        <strong>データ保存に関する大切なご注意</strong>
-        作品帳・登録したお題・自作お手本はすべて「今お使いのブラウザ内」に保存されます。端末の買い替えやブラウザの履歴消去を行う前に、必ず作品帳の「保存用のファイルを作る」およびお手本画面の「登録したお手本を書き出す」で JSON ファイルを保存してください。
-      </div>
-    </section>
-
-    <section id="practice-size-guide">
-      <h3>4-1. 練習サイズと表示方式を選ぶ手順</h3>
-      <ol><li>画面右上の歯車から「設定」を開きます。</li><li>「文字の列と電車」の「表示方式」を「１文字ずつ流れる」にします。</li><li>「なぞり書きのサイズ」で「小さい・ふつう・大きい」を選び、設定を閉じて確かめます。画面の広さに合わせて収まる範囲で表示されるため、選択は固定の実寸を保証するものではありません。</li></ol>
-      <figure class="fig-compact"><img src="assets/manual/13-size-control.png" alt="設定の表示方式となぞり書きのサイズを選ぶ箇所"><figcaption>図11：表示方式とサイズの設定箇所。</figcaption></figure>
-      <div class="split"><figure class="fig-compact"><img src="assets/manual/14-horizontal-small.png" alt="横画面で車両を維持しマスを小さくした練習"><figcaption>図12：横画面の「小さい」。車両を縮めず、中央のマスだけを小さくします。</figcaption></figure><figure class="fig-compact"><img src="assets/manual/15-vertical-medium.png" alt="縦画面でふつうサイズを選んだ練習"><figcaption>図13：縦画面の「ふつう」。画数は車両上部に重なり、列車・レール幅は「小さい」と共通です。</figcaption></figure></div>
-      <p>全文字固定ではサイズ選択欄が薄く表示されます。これは不具合ではありません。自動調整でマスが小さすぎる場合は、お題を短く分けるか、流れる表示へ切り替えてください。</p>
-      <div class="split"><figure class="fig-compact"><img src="assets/manual/16-fixed-settings.png" alt="全文字固定中に無効になるサイズ選択欄"><figcaption>図14：全文字固定中の設定。サイズは自動調整です。</figcaption></figure><figure class="fig-compact"><img src="assets/manual/17-fixed-practice.png" alt="複数の文字が画面内に固定表示された練習"><figcaption>図15：文字数と画面に合わせて並ぶ全文字固定の例。</figcaption></figure></div>
-      <h3>4-2. 学習での使い分けと配慮</h3>
-      <ul><li><strong>書き始める楽しさを優先する場合：</strong>まずはなじみのある1〜2文字、判定「げきあま」、ほたるモードOFFで試します。大きいマスが書きやすいとは限らないため、腕の動かしやすさや姿勢を見て選びます。</li><li><strong>お手本を見ながら書く段階から進める場合：</strong>最初はお手本を表示したままにし、慣れてきたら「見えている時間」を長めにして短い消灯から試します。初期値の1.5秒表示・3秒消灯に合わせる必要はありません。</li><li><strong>全体の見通しがあると安心する場合：</strong>全文字固定を試します。文字数が多いと自動で小さくなるので、名前や言葉を短く区切ることも有効です。1文字に集中したい場合は流れる表示を試します。</li><li><strong>文字の切り替わりを自分で決めたい場合：</strong>「書けたら次の文字へ進む」を外し、「どうぐ」→「つぎの もじ」で進みます。教師が意味や読みを一緒に確かめる時間にも使えます。</li><li><strong>音や動きが気になる場合：</strong>音量や声かけの設定、移動のアニメーションを控える設定を調整します。1画合格は画数の青い点灯でも確かめられます。</li><li><strong>記録を比べる場合：</strong>お題・判定・手がかり・サイズなどの条件を一緒に確認します。必要ならサイズなどの条件を授業の記録にも書き留め、合格した回数だけで、読み書きの力や自力で覚えた程度を判断しないでください。すべての画を「おてつだい」で進めた文字は「１もじずつ」の履歴には入りません。</li></ul>
-    </section>
-
-    <!-- 第5章 -->
-    <section id="ch5">
-      <h2>5. 名前・異体字と「自作文字・お手本」の作り方</h2>
-      <p>「もんじぼたる４」では、「髙」「﨑」「濵」「𠮷」「辻（一点しんにょう）」「落（草冠が離れた形）」など名前によく使われる異体字を標準同梱しています。さらに、<strong>標準にない異体字や、キーボードで入力できないオリジナルの文字（自作文字）</strong>を先生や保護者が手書きで作成し、普段の文字と同じように練習させることができます。</p>
-
-      <h3>実践ガイド：新しい文字「ほたるの字」を自作して練習するまで</h3>
-      <p>ここでは例として、キーボードで入力できない6画の新しい文字<strong>「ほたるの字」</strong>を作成し、お題に組み込んで実際に練習するまでの手順を示します。</p>
-
-      <div class="split">
-        <div>
-          <p><span class="step-badge">手順1</span><strong>お手本作成画面を開いて1画ずつ書く</strong></p>
-          <ol>
-            <li>画面右上の <span class="ui">⚙（設定）</span> → <span class="ui">名前・異体字のお手本を登録</span> を押します。</li>
-            <li>新しく作る場合は <span class="ui">新しく作る</span> を押します。</li>
-            <li>キーボードで打てない自作文字を作る場合は、<strong>「登録する文字」は空欄のまま</strong>にします（既存の漢字のお手本を差し替えたい場合は、その1文字を入力します）。</li>
-            <li>「お手本の名前」に分かりやすい名前（例：<code>ほたるの字</code>）を入れます（空欄なら「つくった文字1」のように自動で付きます）。</li>
-            <li>下の枠の中に、<strong>正しい書き順で1画ずつ</strong>書きます。間違えたら <span class="ui">1画戻す</span> や <span class="ui">書き直す</span> で直せます。</li>
-            <li><span class="ui">筆順を再生</span> で字形と書き順を確認し、<span class="ui ui-primary">このお手本を保存して使う</span> を押します。</li>
-          </ol>
+        <div class="callout callout-info">
+          <span class="callout-head">すうじの入力ルール</span><span class="callout-title">2桁の数字を1マスにまとめる／1桁ずつ分ける</span>
+          <p>「すうじ」タブのボタンは <strong>0〜60</strong> です。<strong>10〜60 のボタン</strong>を押した場合や、入力欄へキーボードで <strong>2桁の数（00〜99）</strong>を入力した場合は、1マスに2桁をまとめて練習します。一方、<strong>「1」→「4」のように1桁ボタンを続けて押した場合</strong>は、これまで通り1マスずつ分けて並びます。キーボードで3桁以上を入力すると「すうじは９９までにしてください」と表示されます。</p>
         </div>
-        <figure class="fig-compact">
-          <img src="assets/manual/09-custom-step1-draw.png" alt="自作文字ほたるの字を1画ずつ書いている画面">
-          <figcaption>図16：登録する文字は空欄のまま6画の「ほたるの字」を書いた状態</figcaption>
-        </figure>
-      </div>
 
-      <div class="split">
-        <div>
-          <p><span class="step-badge">手順2</span><strong>登録一覧で確認する（編集・削除・別iPad移行）</strong></p>
-          <ul>
-            <li>保存すると右側の「使用するお手本」一覧に、書いた字形のプレビュー付きで <strong>（ほたるの字）のお手本</strong> が追加されます。</li>
-            <li>後から直したいときは <span class="ui">ほたるの字を編集</span>、不要になったときは <span class="ui">この文字・お手本を削除</span> を押します（削除しても、過去の作品帳や登録済みお題の表示は保持されます）。</li>
-            <li>他の iPad でも同じ自作文字を使いたい場合は、一覧の下にある <span class="ui">登録したお手本を書き出す</span> でファイル（<code>monjibotaru4-templates.json</code>）を作り、別の iPad の「お手本ファイルを取り込む」から読み込みます。</li>
-          </ul>
+        <h3>2-2. 複数のお題を続けて練習する（れんぞく おだい）</h3>
+        <div class="split">
+          <div>
+            <p>文字選択画面の右上にある <span class="ui">れんぞく おだい</span> を選ぶと、最大20個までお題を順番に並べられます。</p>
+            <ol>
+              <li>1つ目のお題を入力し、<span class="ui">この おだいを ならべて、つぎを つくる</span> を押します。</li>
+              <li>2つ目以降も同様に追加します。「おだいの じゅんばん」欄の <span class="ui">まえへ</span> <span class="ui">あとへ</span> <span class="ui">はずす</span> で順番を調整できます。</li>
+              <li><span class="ui ui-primary">○この おだいで はじめる</span> を押すと並べた順に練習を始めます。1つ終えたら完成画面の <span class="ui ui-primary">しゅっぱつ・つぎのおだい</span> を押して次へ進みます。</li>
+            </ol>
+            <p>縦画面でも、右側の操作ボタンと「おだいの じゅんばん」は折り返さず1行で収まるよう文字サイズが自動調整されます。</p>
+          </div>
+          <div class="pair">
+            <figure class="fig-compact">
+              <img src="assets/manual/03-sequence-mode.png" alt="れんぞく おだいの設定欄">
+              <figcaption><span class="fig-num">図3</span>「れんぞく おだい」で2つ並べた状態</figcaption>
+            </figure>
+            <figure class="fig-compact">
+              <img src="assets/manual/19-select-portrait.png" alt="iPad相当の縦画面で、連続お題の登録・並べ替えを操作する欄">
+              <figcaption><span class="fig-num">図4</span>縦画面でもボタンと順番欄は1行表示</figcaption>
+            </figure>
+          </div>
         </div>
-        <figure class="fig-compact">
-          <img src="assets/manual/10-custom-step2-saved.png" alt="使用するお手本一覧にほたるの字が登録された画面">
-          <figcaption>図17：「使用するお手本」一覧へ登録された状態</figcaption>
-        </figure>
-      </div>
 
-      <div class="split">
-        <div>
-          <p><span class="step-badge">手順3</span><strong>「もじを えらぶ」から自作文字をお題に入れる</strong></p>
-          <ol>
-            <li>お手本画面と設定画面を閉じ、<span class="ui ui-primary">もじを えらぶ</span> を押します。</li>
-            <li><span class="ui ui-primary">名前・異体字</span> タブを開くと、一覧の中に先ほど作った<strong>「ほたるの字」のボタン</strong>が追加されています。</li>
-            <li>通常の文字（例：「あ」）と混ぜて押すと、右側の「いま つくっている おだい」欄に通常の文字と同じ大きさで入ります。</li>
-            <li>お題ができたら <span class="ui ui-primary">この おだいで はじめる</span> を押します。</li>
-          </ol>
+        <h3>2-3. 練習中に使える「どうぐ」ウィンドウ</h3>
+        <div class="split">
+          <div>
+            <p>練習中に右上の <span class="ui">どうぐ</span> を押すと、画面右上に小さな道具ウィンドウが開きます。<strong>背景を暗くしないため、開いたまま文字を書き続けられます。</strong></p>
+            <ul>
+              <li>上端の細いバーをドラッグ（指でなぞる）すると、邪魔にならない場所へ自由に動かせます。</li>
+              <li>閉じるには、もう一度ヘッダーの <span class="ui">どうぐ</span> を押します（キーボードでは <code>Esc</code> キーでも閉じられます）。</li>
+            </ul>
+          </div>
+          <figure class="fig-wide">
+            <img src="assets/manual/04-tools-palette.png" alt="れんしゅうの どうぐウィンドウ">
+            <figcaption><span class="fig-num">図5</span>開いたまま練習できる小型の「どうぐ」ウィンドウ</figcaption>
+          </figure>
         </div>
-        <figure class="fig-compact">
-          <img src="assets/manual/11-custom-step3-palette.png" alt="名前・異体字タブに自作文字ボタンが追加され、お題欄に入った画面">
-          <figcaption>図18：「名前・異体字」一覧に追加された自作文字ボタンと、お題欄への入力例</figcaption>
-        </figure>
-      </div>
 
-      <div class="split">
-        <div>
-          <p><span class="step-badge">手順4</span><strong>通常の文字と同じように練習する</strong></p>
-          <p>お題を始めると、自作した「ほたるの字」でも<strong>赤い始点・画数番号・運筆方向の矢印・ほたるモード・筆跡判定</strong>がすべて通常の文字とまったく同じように動作します。</p>
-          <p>書き終えた結果は作品帳にもそのまま記録され、筆跡再生もできます。後からお手本を編集しても、すでに保存された過去の作品帳の筆跡やお手本が勝手に変わることはありません。</p>
+        <table>
+          <thead>
+            <tr><th>ボタン</th><th>はたらき</th><th>ボタン</th><th>はたらき</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="ui">▶️ おてほん</span></td><td>今書く1画の書き順アニメーションを再生</td><td><span class="ui">📍 はじめの しるし</span></td><td>赤い始点・画数番号・方向矢印の表示切替</td></tr>
+            <tr><td><span class="ui">↩️ ひとつ もどす</span></td><td>直前の1画を取り消して書き直す</td><td><span class="ui">⬅️ まえの もじ</span></td><td>1つ前の文字（車両）へ戻る</td></tr>
+            <tr><td><span class="ui">🔄 はじめから</span></td><td>今書いている文字を1画目からやり直す</td><td><span class="ui">➡️ つぎの もじ</span></td><td>次の文字（車両）へ進む</td></tr>
+            <tr><td><span class="ui">ますめ</span></td><td>十字の補助線（ますめ）の表示切替</td><td><span class="ui">⏩ おてつだい</span></td><td>難しい1画をお手本通りに進める（記録には残る）</td></tr>
+          </tbody>
+        </table>
+
+        <h3>2-4. 1画ごとの合格確認と、次の文字への進み方</h3>
+        <div class="split">
+          <div>
+            <p>1画が合格すると確認音が鳴り、車両上部の「◯／◯かく」の小枠だけが<strong>2秒間、青く点灯</strong>します（書くマス全体の色は変えません）。お手本が消えている間や、音が聞き取りにくい環境でも合格を確認できます。</p>
+            <ul>
+              <li>次の画は点灯中でもすぐに書き始められます（書き始めると0.2秒で点灯が消えるため、2秒待つ必要はありません）。</li>
+              <li>設定の<strong>「書けたら次の文字へ進む」を外している場合</strong>は、1文字完成しても自動では進みません。<span class="ui">どうぐ</span> → <span class="ui">➡️ つぎの もじ</span> を押して次へ進んでください。</li>
+            </ul>
+          </div>
+          <figure class="fig-compact">
+            <img src="assets/manual/18-stroke-feedback.png" alt="1画合格時に画数の小枠だけが青く点灯している画面">
+            <figcaption><span class="fig-num">図6</span>合格を知らせる青い点灯（上部の画数小枠のみが点灯）</figcaption>
+          </figure>
         </div>
+
+        <h3>2-5. ぜんぶ書き終わったときの完成画面</h3>
+        <div class="split">
+          <div>
+            <p>お題のすべての文字を書き終えると、駅に到着した完成画面が表示されます。駅の風景は練習の積み重ね（5文字ごと）に合わせて7種類の駅へ変化します。</p>
+            <ul>
+              <li><span class="ui">もういっかい</span>：同じお題をもう一度練習します。</li>
+              <li><span class="ui ui-primary">しゅっぱつ・もじをえらぶ</span>（連続お題では <span class="ui ui-primary">しゅっぱつ・つぎのおだい</span>）：電車が発車し、次のお題選びまたは次のお題へ進みます。</li>
+            </ul>
+          </div>
+          <figure class="fig-compact">
+            <img src="assets/manual/05-finale-station.png" alt="お題完成画面">
+            <figcaption><span class="fig-num">図7</span>お題を書き終えたときの駅と列車の完成画面</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 第3章 -->
+      <section class="chapter" id="ch3">
+        <h2><span class="ch-num">03</span>作品帳（さくひんちょう）とふりかえり</h2>
+        <p>書き終えた文字は自動でブラウザ内に保存され、右上の <span class="ui">さくひんちょう</span> からいつでも見返せます。</p>
+
+        <div class="pair">
+          <figure class="fig-compact">
+            <img src="assets/manual/06-album-words.png" alt="作品帳 ことば・ぶんタブ">
+            <figcaption><span class="fig-num">図8</span>「ことば・ぶん」タブ（言葉ごとの一覧）</figcaption>
+          </figure>
+          <figure class="fig-compact">
+            <img src="assets/manual/07-album-char.png" alt="作品帳 １もじずつタブ">
+            <figcaption><span class="fig-num">図9</span>「１もじずつ」タブ（筆跡と記録時の設定条件）</figcaption>
+          </figure>
+        </div>
+
+        <ul>
+          <li><strong>ことば・ぶん</strong>：練習した言葉ごとにまとまって表示されます。カードを押すと、その言葉を並べて振り返れます。</li>
+          <li><strong>１もじずつ</strong>：1文字ごとの筆跡を大きく表示し、<span class="ui ui-primary">▶ かいたところを みる</span> で実際に書いた順番・スピードを再生できます。<span class="ui">☆ おきにいりに する</span> で目印も付けられます（すべての画を「おてつだい」で進めた文字は入りません）。</li>
+          <li><strong>教師向け・記録時の設定</strong>：その文字を書いたときの「判定の厳しさ」「ほたるモードの秒数」「縦書き／横書き」「使用したお手本の版」などが自動記録されるため、指導の経過把握や評価に役立ちます。</li>
+          <li><strong>大人の方へ（削除・ファイル保存）</strong>：画面下の「▶ 大人の方へ」を開くと、選んだ言葉・文字の履歴削除や、<span class="ui">保存用のファイルを作る</span>（<code>monjibotaru4-handwriting.json</code> の書き出し）が行えます。</li>
+        </ul>
+      </section>
+
+      <!-- 第4章 -->
+      <section class="chapter" id="ch4">
+        <h2><span class="ch-num">04</span>子どもに合わせた「設定」とサイズの活用法</h2>
+        <p>画面右上の歯車ボタン <span class="ui">⚙</span> を押すと、子どもの実態に合わせて細かな調整ができる「設定」ウィンドウが開きます。</p>
+
         <figure class="fig-compact">
-          <img src="assets/manual/12-custom-step4-practice.png" alt="自作文字ほたるの字を実際に練習している画面">
-          <figcaption>図19：自作文字「ほたるの字」の練習画面（1画目を書き終え、2画目を練習中）</figcaption>
+          <img src="assets/manual/08-settings-modal.png" alt="設定ウィンドウ全体">
+          <figcaption><span class="fig-num">図10</span>設定ウィンドウ（ほたるモード・判定・電車とサイズ・声かけ・お手本登録・操作マニュアル・復元）</figcaption>
         </figure>
-      </div>
 
-      <div class="tip">
-        <strong>自作文字を別の端末へ移すときのポイント</strong>
-        自作文字は「もんじぼたる４」専用の文字データです。他のメモアプリへ文字だけをコピー＆ペーストしても字形は移りません。別端末へ移すときは、必ずお手本画面の「登録したお手本を書き出す」または作品帳のバックアップ JSON をご使用ください。
-      </div>
-    </section>
+        <table>
+          <thead>
+            <tr><th>設定グループ</th><th>主な項目とおすすめの活用法</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ほたるモード</strong></td>
+              <td>チェックを入れると未記入のお手本が点滅・消灯します。「見えている時間」「消えている時間」をスライダーで調整できます。<br><strong>「はじめだけ見本を表示する」</strong>をONにすると、最初の1回だけ見本が消えた後は自力で書く記憶練習になります。</td>
+            </tr>
+            <tr>
+              <td><strong>判定の厳しさ</strong></td>
+              <td><span class="ui ui-primary">げきあま</span>（初期値：位置・大きさ・向きを問わず大まかな形で合格）、<span class="ui">やさしい</span>、<span class="ui">ふつう</span>、<span class="ui">しっかり</span> の4段階。「やさしい」以上では「線のブレ許容幅」「塗りつぶし・書き殴り検知」も調整できます。</td>
+            </tr>
+            <tr>
+              <td><strong>文字の列と電車</strong></td>
+              <td>「１文字ずつ流れる」または「全文字を固定表示して書く」、および「横書き」「縦書き」を切り替えられます。「車両と線路を表示する」「書けたら次の文字へ進む」「移動のアニメーションを控える」もここで設定します。</td>
+            </tr>
+            <tr>
+              <td><strong>なぞり書きのサイズ</strong></td>
+              <td>「小さい・ふつう・大きい」から選びます（縦横共通）。横書きは車両サイズを維持して中央のマス・お手本・筆跡だけが変わります。縦書きの「ふつう」「小さい」は共通の85%車両・レール幅になり、中のマスが別々に変わります。</td>
+            </tr>
+            <tr>
+              <td><strong>全文字固定時のサイズ</strong></td>
+              <td>「全文字を固定表示して書く」を選んでいる間はサイズ欄は操作不可となり、文字数と画面に合わせて自動調整します。「１文字ずつ流れる」に戻すと以前の選択サイズを使います。</td>
+            </tr>
+            <tr>
+              <td><strong>ほたるこちゃんの おねがい</strong></td>
+              <td>書くのが速すぎるときや、ペンをつけたまま止まったときに穏やかに声をかけます（手を離して考えている間は催促せず、同じ声かけも15秒以上あける配慮設計です）。音声OFFにもできます。</td>
+            </tr>
+            <tr>
+              <td><strong>お手本線の濃さ</strong></td>
+              <td>10%〜100%で調整できます。なぞりへの依存を少しずつ減らしたいときに薄くして活用します。</td>
+            </tr>
+            <tr>
+              <td><strong>操作マニュアルを開く</strong></td>
+              <td>この操作マニュアルをいつでもアプリ内から開けます。</td>
+            </tr>
+            <tr>
+              <td><strong>データの書き出し・復元</strong></td>
+              <td><span class="ui">練習中の筆跡を書き出す</span> で途中データを保存でき、「保存したJSONファイルから復元」で作品帳・練習途中ファイルを別端末へ安全に移行できます（既存記録は消さず追加のみ）。</td>
+            </tr>
+          </tbody>
+        </table>
 
-    <!-- 第6章 -->
-    <section id="ch6">
-      <h2>6. iPhone・iPad での活用と困ったときは</h2>
+        <h3>4-1. 練習サイズと「全文字固定」の使い分け</h3>
+        <div class="split">
+          <div>
+            <ol>
+              <li>設定の「文字の列と電車」で「表示方式」を<strong>「１文字ずつ流れる」</strong>にします。</li>
+              <li><strong>「なぞり書きのサイズ」</strong>で「小さい・ふつう・大きい」を選び、設定を閉じて書きやすさを確かめます（画面に収まる最大寸法に対する倍率で決まります）。</li>
+              <li>「全文字を固定表示して書く」を選ぶと、サイズ選択欄は薄くなり操作不可になりますが不具合ではありません。文字数と画面に合わせて自動で収まります。</li>
+            </ol>
+          </div>
+          <figure class="fig-compact">
+            <img src="assets/manual/13-size-control.png" alt="設定の表示方式となぞり書きのサイズを選ぶ箇所">
+            <figcaption><span class="fig-num">図11</span>表示方式となぞり書きのサイズ設定</figcaption>
+          </figure>
+        </div>
 
-      <h3>6-1. ホーム画面に追加して「アプリ」として使う</h3>
-      <p>iPhone や iPad の Safari で「もんじぼたる４」を開き、画面の共有ボタン（□に↑）→<strong>「ホーム画面に追加」</strong>を選ぶと、通常のアプリのように全画面で起動できます。</p>
-      <div class="tip">
-        <strong>ホーム画面のアプリからこのマニュアルを開いたときの戻り方</strong>
-        設定の「操作マニュアルを開く」を押すと、アプリ内にマニュアルが重なって表示されます。<strong>外側の画面左上に常時表示される「← アプリにもどる」ボタン1つ</strong>を押すと、文字選択や練習途中の状態を保って戻れます。タイトル動画からやり直す操作ではありません。アプリ外でHTML版マニュアルだけを開いた場合の戻るボタンとは表示が異なります。
+        <div class="pair">
+          <figure class="fig-compact">
+            <img src="assets/manual/14-horizontal-small.png" alt="横画面で車両を維持しマスを小さくした練習">
+            <figcaption><span class="fig-num">図12</span>横画面「小さい」：車両はそのまま、中央のマスだけを縮小</figcaption>
+          </figure>
+          <figure class="fig-compact">
+            <img src="assets/manual/15-vertical-medium.png" alt="縦画面でふつうサイズを選んだ練習">
+            <figcaption><span class="fig-num">図13</span>縦画面「ふつう」：画数は車両上部に重なり、85%幅の列車で表示</figcaption>
+          </figure>
+        </div>
 
-      </div>
+        <div class="pair">
+          <figure class="fig-compact">
+            <img src="assets/manual/16-fixed-settings.png" alt="全文字固定中に無効になるサイズ選択欄">
+            <figcaption><span class="fig-num">図14</span>全文字固定中の設定（サイズ選択は自動で無効表示）</figcaption>
+          </figure>
+          <figure class="fig-compact">
+            <img src="assets/manual/17-fixed-practice.png" alt="複数の文字が画面内に固定表示された練習">
+            <figcaption><span class="fig-num">図15</span>全文字固定の例（文字数と画面に合わせて自動配置）</figcaption>
+          </figure>
+        </div>
 
-      <figure class="fig-compact"><img src="assets/manual/20-manual-return.png" alt="アプリ内マニュアル外側の戻るボタン1つ"><figcaption>図20：アプリ内マニュアルの戻るボタン。本文を下へスクロールしていても外側の左上から戻れます。</figcaption></figure>
-      <h3>6-2. 困ったときは（よくある質問）</h3>
-      <table>
-        <thead>
-          <tr><th>困ったこと</th><th>確認・解決方法</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>画面に「がめんの むきを かえてね」と出る</td>
-            <td>横書きのお題は横向き、縦書きのお題は縦向きで練習する設計です。端末の向きを変えるか、案内内の「たてがき／よこがきに かえて つづける」ボタンを押してください。</td>
-          </tr>
-          <tr>
-            <td>音やほたるこちゃんの声が出ない</td>
-            <td>端末の消音スイッチ（マナーモード）がONになっていないか、音量が下がっていないか確認してください。また、設定の「おねがいを音声でも伝える」がONかも確認してください。</td>
-          </tr>
-          <tr>
-            <td>Apple Pencil で書いているときに手が当たって誤反応する</td>
-            <td>本アプリはペン入力中の手のひら接触を防ぐ仕組みを備えています。ペン先が画面に触れた直後の指の接触は無視されます。</td>
-          </tr>
-          <tr>
-            <td>お手本が開けない（「ひらけなかったよ」と出る）</td>
-            <td>名前・異体字（標準同梱）や自作文字以外の一般的な文字は、初回表示時にインターネットから書き順データを取得します。インターネットに接続されているか確認して「もういちど ひらく」を押してください。未対応の漢字は、設定のお手本登録から手書きで登録できます。</td>
-          </tr>
-        </tbody>
-      </table>
+        <h3>4-2. 指導・支援での使い分けポイント</h3>
+        <div class="care-grid">
+          <div class="care-item"><strong>書き始める楽しさを優先したいとき</strong>まずはなじみのある1〜2文字、判定「げきあま」、ほたるモードOFFから試します。大きいマスが必ずしも書きやすいとは限らないため、腕の動かしやすさや姿勢を見てサイズを選びます。</div>
+          <div class="care-item"><strong>お手本ありから記憶書字へ進めるとき</strong>最初はお手本を表示したままにし、慣れてきたら「見えている時間」を長めにして短い消灯から試します。初期値の1.5秒／3.0秒に無理に合わせる必要はありません。</div>
+          <div class="care-item"><strong>全体の見通しがあると安心するとき</strong>「全文字固定」を試します。文字数が多いと自動で小さくなるため、名前や言葉を短く区切る工夫も有効です。1文字に集中したい場合は「流れる表示」を使います。</div>
+          <div class="care-item"><strong>自分のペースで次へ進みたいとき</strong>「書けたら次の文字へ進む」を外し、「どうぐ」→「つぎの もじ」で進みます。教師が文字の意味や読みを一緒に確かめる時間にも使えます。</div>
+          <div class="care-item"><strong>音や動きの刺激が気になるとき</strong>声かけ音声OFFや「移動のアニメーションを控える」を調整します。1画合格は画数小枠の青い点灯でも視覚的に確認できます。</div>
+          <div class="care-item"><strong>作品帳の記録を比べるとき</strong>お題・判定・ほたる設定・サイズなどの条件もあわせて確認し、合格回数だけで読み書きの力や定着度を判断しないようにします。</div>
+        </div>
 
-      <footer class="footer-return">
-        <a href="./index.html?return=manual" id="btnReturnBottom" class="btn-return">← アプリにもどる</a>
-        <span class="footer-copy">もんじぼたる４ 操作マニュアル（version 4.3.19）　©️2026 ココサポートワークス</span>
-      </footer>
-    </section>
+        <div class="callout callout-warn">
+          <span class="callout-head">ご注意</span><span class="callout-title">データ保存とバックアップについて</span>
+          <p>作品帳・登録したお題・自作お手本はすべて「今お使いのブラウザ内」に保存されます。端末の買い替えやブラウザの履歴消去を行う前に、必ず作品帳の「保存用のファイルを作る」およびお手本画面の「登録したお手本を書き出す」で JSON ファイルを保存してください。</p>
+        </div>
+      </section>
+
+      <!-- 第5章 -->
+      <section class="chapter" id="ch5">
+        <h2><span class="ch-num">05</span>名前・異体字と「自作文字・お手本」の作り方</h2>
+        <p>「もんじぼたる４」では、「髙」「﨑」「濵」「𠮷」「辻（一点しんにょう）」「落（草冠が離れた形）」など名前によく使われる異体字を標準同梱しています。さらに、<strong>標準にない異体字や、キーボードで入力できないオリジナルの文字（自作文字）</strong>を先生や保護者が手書きで作成し、普段の文字と同じように練習させることができます。</p>
+
+        <h3>実践ガイド：新しい文字「ほたるの字」を自作して練習するまで</h3>
+        <p>例として、キーボードで入力できない6画の新しい文字<strong>「ほたるの字」</strong>を作成し、お題に組み込んで実際に練習するまでの手順を示します。</p>
+
+        <div class="step-card">
+          <div class="step-card-head"><span class="step-badge">手順 1</span><strong>お手本作成画面を開いて1画ずつ書く</strong></div>
+          <div class="split">
+            <ol>
+              <li>右上の <span class="ui">⚙（設定）</span> → <span class="ui">名前・異体字のお手本を登録</span> → <span class="ui">新しく作る</span> を押します。</li>
+              <li>キーボードで打てない自作文字を作る場合は、<strong>「登録する文字」は空欄のまま</strong>にします（既存の漢字のお手本を差し替えたい場合は、その1文字を入力します）。</li>
+              <li>「お手本の名前」に分かりやすい名前（例：<code>ほたるの字</code>）を入れます（空欄なら「つくった文字1」のように自動で付きます）。</li>
+              <li>下の枠に<strong>正しい書き順で1画ずつ</strong>書きます（<span class="ui">1画戻す</span> <span class="ui">書き直す</span> で修正可能）。</li>
+              <li><span class="ui">筆順を再生</span> で確認し、<span class="ui ui-primary">このお手本を保存して使う</span> を押します。</li>
+            </ol>
+            <figure class="fig-compact">
+              <img src="assets/manual/09-custom-step1-draw.png" alt="自作文字ほたるの字を1画ずつ書いている画面">
+              <figcaption><span class="fig-num">図16</span>文字欄を空欄のまま6画の「ほたるの字」を書いた状態</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-card-head"><span class="step-badge">手順 2</span><strong>登録一覧で確認する（編集・個別削除・別iPadへ移行）</strong></div>
+          <div class="split">
+            <ul>
+              <li>保存すると右側の「使用するお手本」一覧に、書いた字形のプレビュー付きで <strong>（ほたるの字）のお手本</strong> が追加されます。</li>
+              <li>後から直したいときは <span class="ui">ほたるの字を編集</span>、不要になったときは <span class="ui">この文字・お手本を削除</span> を押します（削除しても、過去の作品帳や登録済みお題の表示は保持されます）。</li>
+              <li>他の iPad でも使いたい場合は <span class="ui">登録したお手本を書き出す</span> でファイル（<code>monjibotaru4-templates.json</code>）を作り、別端末の「お手本ファイルを取り込む」から読み込みます。</li>
+            </ul>
+            <figure class="fig-wide">
+              <img src="assets/manual/10-custom-step2-saved.png" alt="使用するお手本一覧にほたるの字が登録された画面">
+              <figcaption><span class="fig-num">図17</span>「使用するお手本」一覧へ登録された状態</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-card-head"><span class="step-badge">手順 3</span><strong>「もじを えらぶ」から自作文字をお題に入れる</strong></div>
+          <div class="split">
+            <ol>
+              <li>お手本画面と設定画面を閉じ、<span class="ui ui-primary">もじを えらぶ</span> を押します。</li>
+              <li><span class="ui ui-primary">名前・異体字</span> タブを開くと、一覧の中に先ほど作った<strong>「ほたるの字」のボタン</strong>が追加されています。</li>
+              <li>通常の文字（例：「あ」）と混ぜて押すと、右側の「いま つくっている おだい」欄に通常の文字と同じ大きさで入ります。</li>
+              <li>お題ができたら <span class="ui ui-primary">この おだいで はじめる</span> を押します。</li>
+            </ol>
+            <figure class="fig-compact">
+              <img src="assets/manual/11-custom-step3-palette.png" alt="名前・異体字タブに自作文字ボタンが追加され、お題欄に入った画面">
+              <figcaption><span class="fig-num">図18</span>「名前・異体字」一覧の自作文字ボタンと、お題欄への入力例</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-card-head"><span class="step-badge">手順 4</span><strong>通常の文字と同じように練習・記録する</strong></div>
+          <div class="split">
+            <div>
+              <p>お題を始めると、自作した「ほたるの字」でも<strong>赤い始点・画数番号・運筆方向の矢印・ほたるモード・1画合格の青い点灯・筆跡判定</strong>がすべて通常の文字とまったく同じように動作します。</p>
+              <p>書き終えた結果は作品帳にもそのまま記録され、筆跡再生もできます。後からお手本を編集しても、すでに保存された過去の作品帳の筆跡やお手本が勝手に変わることはありません。</p>
+            </div>
+            <figure class="fig-compact">
+              <img src="assets/manual/12-custom-step4-practice.png" alt="自作文字ほたるの字を実際に練習している画面">
+              <figcaption><span class="fig-num">図19</span>自作文字「ほたるの字」の練習画面（1画目を終え、2画目を練習中）</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="callout callout-tip">
+          <span class="callout-head">ポイント</span><span class="callout-title">自作文字を別の端末へ移すときは JSON を使用</span>
+          <p>自作文字は「もんじぼたる４」専用の文字データです。他のメモアプリへ文字だけをコピー＆ペーストしても字形は移りません。別端末へ移すときは、必ずお手本画面の「登録したお手本を書き出す」または作品帳のバックアップ JSON をご使用ください。</p>
+        </div>
+      </section>
+
+      <!-- 第6章 -->
+      <section class="chapter" id="ch6">
+        <h2><span class="ch-num">06</span>iPhone・iPad での活用と困ったときは</h2>
+
+        <h3>6-1. ホーム画面に追加して「アプリ」として使う</h3>
+        <p>iPhone や iPad の Safari で「もんじぼたる４」を開き、画面の共有ボタン（□に↑）→<strong>「ホーム画面に追加」</strong>を選ぶと、通常のアプリのように全画面で起動できます。</p>
+        <div class="callout callout-tip">
+          <span class="callout-head">ポイント</span><span class="callout-title">ホーム画面のアプリからマニュアルを開いたときの戻り方</span>
+          <p>設定の <span class="ui">操作マニュアルを開く</span> を押すと、アプリ内にマニュアルが重なって表示されます。<strong>外側の画面左上に常時表示される <span class="ui">← アプリにもどる</span> ボタン1つ</strong>を押すと、文字選択や練習途中の状態を保ったまま戻れます（タイトル動画からやり直す操作ではありません）。HTML版マニュアル単体で開いた場合は、ページ上部・下部の緑色の戻るボタンからアプリへ戻れます。</p>
+        </div>
+
+        <figure class="fig-wide">
+          <img src="assets/manual/20-manual-return.png" alt="アプリ内マニュアル外側の戻るボタン1つ">
+          <figcaption><span class="fig-num">図20</span>アプリ内マニュアルの戻るボタン。本文を下へスクロールしていても外側の左上から戻れます。</figcaption>
+        </figure>
+
+        <h3>6-2. 困ったときは（よくある質問）</h3>
+        <table>
+          <thead>
+            <tr><th>困ったこと</th><th>確認・解決方法</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>画面に「がめんの むきを かえてね」と出る</strong></td>
+              <td>横書きのお題は横向き、縦書きのお題は縦向きで練習する設計です。端末の向きを変えるか、案内内の「たてがき／よこがきに かえて つづける」ボタンを押してください。</td>
+            </tr>
+            <tr>
+              <td><strong>音やほたるこちゃんの声が出ない</strong></td>
+              <td>端末の消音スイッチ（マナーモード）がONになっていないか、音量が下がっていないか確認してください。設定の「おねがいを音声でも伝える」がONかも確認してください。</td>
+            </tr>
+            <tr>
+              <td><strong>Apple Pencil で書いているときに手が当たる</strong></td>
+              <td>本アプリはペン入力中の手のひら接触を防ぐ仕組みを備えています。ペン先が画面に触れた直後の指の接触は無視されます。</td>
+            </tr>
+            <tr>
+              <td><strong>お手本が開けない（「ひらけなかったよ」と出る）</strong></td>
+              <td>名前・異体字（標準同梱）や自作文字以外の一般的な文字は、初回表示時にインターネットから書き順データを取得します。通信環境を確認して「もういちど ひらく」を押すか、未対応の漢字は設定のお手本登録から手書きで登録してください。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <footer class="footer-return">
+          <a href="./index.html?return=manual" id="btnReturnBottom" class="btn-return">← アプリにもどる</a>
+          <span class="footer-copy">もんじぼたる４ 操作マニュアル（version 4.3.19）　©️2026 ココサポートワークス</span>
+        </footer>
+      </section>
+    </div>
   </main>
 
   <script>
     (function () {
       'use strict';
       // The app viewer already supplies its one persistent return button.
-      if(window.parent!==window)for(const id of ['btnReturnTop','btnReturnBottom'])document.getElementById(id)?.remove();
+      if (window.parent !== window) for (const id of ['btnReturnTop', 'btnReturnBottom']) document.getElementById(id)?.remove();
       function returnToApp(event) {
         event.preventDefault();
-        if(window.parent!==window){window.parent.postMessage('monji-close-manual','*');return;}
+        if (window.parent !== window) { window.parent.postMessage('monji-close-manual', '*'); return; }
         try { sessionStorage.setItem('monjiManualReturn', '1'); } catch (e) {}
         // iPhone/iPad のホーム画面追加（スタンドアロン Web アプリ）でも確実に戻れるよう直接遷移する
         window.location.replace('./index.html?return=manual');
