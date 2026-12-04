@@ -1,0 +1,150 @@
+{
+  "sourceVersion": "4.3.19",
+  "viewports": {
+    "landscape": [
+      1180,
+      820
+    ],
+    "portrait": [
+      820,
+      1180
+    ]
+  },
+  "images": [
+    {
+      "file": "01-main-overview.png",
+      "action": "現行版で撮影し直し",
+      "status": "再撮影済み",
+      "previousSha256": "a86e7e2a4fb7754a776f21ee68abe3f629c9228650f877df660162fba46bc013",
+      "sha256": "4d1beb0148670632b26fceaba15837c68591f60765ce948fc094614ed39d5b2c"
+    },
+    {
+      "file": "02-select-modal.png",
+      "action": "現行版で撮影し直し",
+      "status": "再撮影済み",
+      "previousSha256": "e323aa8ad22502ace96e8264e434d21b6b449ca99776348d0d3a25841c2ece02",
+      "sha256": "a3fa4d94f59bbecb66c4a1f8f985fa2b34731a3e674e18db5cfaa23e6751cd98"
+    },
+    {
+      "file": "03-sequence-mode.png",
+      "action": "現行版で撮影し直し",
+      "status": "再撮影済み",
+      "previousSha256": "208be686e117656c6975bf860f6f8915b7a27d06204b40e83ec0001d97b23a8b",
+      "sha256": "cd1778d88dbda3976a97028fa9d2a0e755cda646f41a53e5fed150a0d050d2e6"
+    },
+    {
+      "file": "04-tools-palette.png",
+      "action": "現行版で撮影し直し",
+      "status": "再撮影済み",
+      "previousSha256": "d335dc190de0a0aa60b6b4395209c98a8d4121d074e8d665f036fc33bc48bdc9",
+      "sha256": "8fd221230fc9414dc1d17313924c6a93a31741c76c4be504196f4a4fefe94981"
+    },
+    {
+      "file": "05-finale-station.png",
+      "action": "現行版で撮影し直し",
+      "status": "再撮影済み",
+      "previousSha256": "f03c63e173ed8d52e05163dd42e55ffa236498b7b85fdc2801c218db18fd6985",
+      "sha256": "a9dd0418e7bbd4cdad23e1797f120afa74b81959f9a25074919070734c037f3b"
+    },
+    {
+      "file": "06-album-words.png",
+      "action": "現行版で撮影し直し",
+      "status": "再撮影済み",
+      "previousSha256": "c149ecc8caa0e498b6e34551b0db067099cd44a8654220e782f1ade257d250bc",
+      "sha256": "81db47f0b39566995e2064f5bdbf4f961022c2e33901b9b437aa469a47b94fe3"
+    },
+    {
+      "file": "07-album-char.png",
+      "action": "現行版で撮影し直し",
+      "status": "再撮影済み",
+      "previousSha256": "bd65b7670cdb3dd1490327cc249f78a0fb7fdd08e5174810c6902d58694a2e9a",
+      "sha256": "8b1c0ec0f24df194fd511a8a2aaaf44f139cf19a338f59469c2949ce31933b54"
+    },
+    {
+      "file": "08-settings-modal.png",
+      "action": "現行版で撮影し直し",
+      "status": "再撮影済み",
+      "previousSha256": "789cefe302e50b3c9aa726c9ed4ef2cb833a09973fd0a7ed7a4285288acd49be",
+      "sha256": "6139681b5fb3a1ed61568a086b428f35a349b29522053241de1836666363316c"
+    },
+    {
+      "file": "09-custom-step1-draw.png",
+      "action": "現行版で撮影し直し",
+      "status": "再撮影済み",
+      "previousSha256": "9916074f0732555d9c0c680f12c7da07b993557efd37ba06961a28a3349aff0a",
+      "sha256": "22bee202791ff88f70062ac5cc32eec836847b1df67c9fdf6c88f027df34a9bf"
+    },
+    {
+      "file": "10-custom-step2-saved.png",
+      "action": "現行版で撮影し直し",
+      "status": "再撮影済み",
+      "previousSha256": "ea31201a345857741c01f9cd31bc0e34d1fabf58dc908d803fab9417e1e93009",
+      "sha256": "08f7ff0674bd24c1127c85ba193f23140b66915a71f239f728a2282c7c711095"
+    },
+    {
+      "file": "11-custom-step3-palette.png",
+      "action": "現行版で撮影し直し",
+      "status": "再撮影済み",
+      "previousSha256": "35ce84af36608128a95aca92ce1203447d380c12e53cc47f1041937243e4db2d",
+      "sha256": "24ff39e77f2ecdcbf0f8bdeb3642284e3dfb1e46065b180d656f451b78bd5aef"
+    },
+    {
+      "file": "12-custom-step4-practice.png",
+      "action": "現行版で撮影し直し",
+      "status": "再撮影済み",
+      "previousSha256": "0dd00adec0a60735fd62fc9bd25b08411bffd55d8c0e4787b2bfd51b52981627",
+      "sha256": "a77a1592acace367139bf6e7bdd8b4e1c13b27ffc7a790e770aee8bee6d32cdd"
+    },
+    {
+      "file": "13-size-control.png",
+      "action": "新規撮影",
+      "status": "新規撮影済み",
+      "sha256": "19aaccfa1ff1fca8c827cb70ef78002f2f8e02f9549700eb82515f891fe04e7c"
+    },
+    {
+      "file": "14-horizontal-small.png",
+      "action": "新規撮影",
+      "status": "新規撮影済み",
+      "sha256": "052122f607ad0c8c1b4139fc662d26b24223ec19c7f077dec8f76d5409c58ec0"
+    },
+    {
+      "file": "15-vertical-medium.png",
+      "action": "新規撮影",
+      "status": "新規撮影済み",
+      "sha256": "950b09d0870666bf1e7872a13711a8c5857915a7f27a008d7866ffbbce02ab9a"
+    },
+    {
+      "file": "16-fixed-settings.png",
+      "action": "新規撮影",
+      "status": "新規撮影済み",
+      "sha256": "aa2d2660eefd734e38f2248aa8c52dc67d4f44c0d29b7d584291ff40f690ebdd"
+    },
+    {
+      "file": "17-fixed-practice.png",
+      "action": "新規撮影",
+      "status": "新規撮影済み",
+      "sha256": "cce9dcd69e63e51aaebcb3af559a5b89db48e765afc30a044bf5e03a523ff67b"
+    },
+    {
+      "file": "18-stroke-feedback.png",
+      "action": "新規撮影",
+      "status": "新規撮影済み",
+      "sha256": "bbc7f94561e7f9b7030e41552cbca4ef6cf99a9923caf32c4ef6ae13c82727de"
+    },
+    {
+      "file": "19-select-portrait.png",
+      "action": "新規撮影",
+      "status": "新規撮影済み",
+      "sha256": "f707fd1dd7f5a09e3fad1d797547752df935eecf0b4630626e31b17e5644740d"
+    },
+    {
+      "file": "20-manual-return.png",
+      "action": "新規撮影",
+      "status": "新規撮影済み",
+      "sha256": "962e93bdbedbfe473642ad326217f37a20239919bd63ea67724ac0bbedfda9d7"
+    }
+  ],
+  "source": "https://cokosupportworks.github.io/monji4/",
+  "capturedOn": "2026-12-04",
+  "method": "ブラウザーのiPad相当ビューポート。実機撮影ではありません。"
+}
