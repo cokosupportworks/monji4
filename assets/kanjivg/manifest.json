@@ -1,149 +1,569 @@
 {
-  "snapshot": "2026-11-15",
+  "snapshot": "9b39713b8901dbd8ac7fc69d27935168e3e44553",
   "entries": [
     {
-      "char": "ひ",
-      "file": "03072.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/03072.svg",
-      "sha256": "971ad9d36adae9db86899cddeec4295cea33f9993e58d561e5532fe31f4d608c",
-      "strokes": 1,
-      "pathCharacters": 228
+      "char": "濱",
+      "file": "06ff1.svg",
+      "sha256": "1be66b3302cef6ad568ba9e9dbf22925b01e355fbe2f325a3d6889269e370e90",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/06ff1.svg"
     },
     {
-      "char": "ぬ",
-      "file": "0306c.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/0306c.svg",
-      "sha256": "6156f4b03d21fd26ba1d9b5c07135b5e5c1badb0f58714054e3e5928997b780e",
-      "strokes": 2,
-      "pathCharacters": 360
+      "char": "邊",
+      "file": "0908a.svg",
+      "sha256": "f48297bbbfc113d33c5efbdffa313589b73fe50bf0c88bc97517f337bbfd3e33",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0908a.svg"
     },
     {
-      "char": "め",
-      "file": "03081.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/03081.svg",
-      "sha256": "c4d6568ee1f0f7429a2c35a85ab39d392f3d87f87f27158446e4859ad1d60008",
-      "strokes": 2,
-      "pathCharacters": 276
+      "char": "邉",
+      "file": "09089.svg",
+      "sha256": "b57d112a6c56653fea5051b7bd665fba1172086ba6756ee42581b37127b00a8b",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/09089.svg"
     },
     {
-      "char": "ね",
-      "file": "0306d.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/0306d.svg",
-      "sha256": "9e02a0fe50febb753c7e9c0880f07c9f61384c0057fb2dc814c96cb760379a6a",
-      "strokes": 2,
-      "pathCharacters": 418
+      "char": "齋",
+      "file": "09f4b.svg",
+      "sha256": "f4316a9080cd57f04a5bd2aa7b8d9040b749186c167f351d48e4c33cd88e3b97",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/09f4b.svg"
     },
     {
-      "char": "あ",
-      "file": "03042.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/03042.svg",
-      "sha256": "3553cd24cba506dffe12e1214f231fc129c2535f719c1bdc86a9fb651aa9ec9b",
-      "strokes": 3,
-      "pathCharacters": 410
+      "char": "齊",
+      "file": "09f4a.svg",
+      "sha256": "40eda5013403ef03ab816da0577dff9ee02602de76c20db66b8a929d356a52b5",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/09f4a.svg"
     },
     {
-      "char": "む",
-      "file": "03080.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/03080.svg",
-      "sha256": "d8dbf8e3e4b0e6483f23f1686a3f97c06fa751d04cc5c01e53e377ca82540d96",
-      "strokes": 3,
-      "pathCharacters": 436
+      "char": "德",
+      "file": "05fb7.svg",
+      "sha256": "c2702dca3943aa2526ccb37cf776375e247d08345bd9199be08d36ffe5618de1",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/05fb7.svg"
     },
     {
-      "char": "の",
-      "file": "0306e.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/0306e.svg",
-      "sha256": "85a190a35b6b8e4f79de6b313b468de8cdb8d1e3e13d404838f462f7888ad2c0",
-      "strokes": 1,
-      "pathCharacters": 169
+      "char": "塚",
+      "file": "0fa10.svg",
+      "sha256": "291d1d90cab2b0eca511328652b454dfe3766158f05212bb3e70c63d67a97bfe",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa10.svg"
     },
     {
-      "char": "ゆ",
-      "file": "03086.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/03086.svg",
-      "sha256": "ef191769f548cf2027254d4b9d8875de2f577395f3404dad87fee1da0022c6f8",
-      "strokes": 2,
-      "pathCharacters": 288
+      "char": "神",
+      "file": "0fa19.svg",
+      "sha256": "26bd445326cd628999eff2896e1d152b50f6ca140672a53cbe7d92568e73b0cb",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa19.svg"
     },
     {
-      "char": "る",
-      "file": "0308b.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/0308b.svg",
-      "sha256": "3b0208d49dc36f45b9666c46205795087730dfa68a7af6e03d724e4e368eebad",
-      "strokes": 1,
-      "pathCharacters": 246
+      "char": "福",
+      "file": "0fa1b.svg",
+      "sha256": "bb271b8a3db6870c74bbc27c6ae9ace0fafa187fc17b9ca1c3ae03336b202b58",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa1b.svg"
     },
     {
-      "char": "ろ",
-      "file": "0308d.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/0308d.svg",
-      "sha256": "64a5727daa97a371852e28096ad5e07125a4a00e4459ef43a989563f15bc7736",
-      "strokes": 1,
-      "pathCharacters": 218
+      "char": "羽",
+      "file": "0fa1e.svg",
+      "sha256": "fa624a27acd9f23c34ef0fe66ed00609159fa1530190bb85d299f398d3d2cb5a",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa1e.svg"
     },
     {
-      "char": "を",
-      "file": "03092.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/03092.svg",
-      "sha256": "fe468e6b465a4531276bf16ef579f5921f3b31d8dc74f145c797a1bc37521d1b",
-      "strokes": 3,
-      "pathCharacters": 366
+      "char": "祥",
+      "file": "0fa1a.svg",
+      "sha256": "a9d8221b61b5a64caa4c2c638e7b8fce37d1aadea0a011561f6fe93838d37142",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa1a.svg"
     },
     {
-      "char": "ん",
-      "file": "03093.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/03093.svg",
-      "sha256": "f38abbba5be2567e8cb36c0417727f1fd368ac3c90764471c09856b0057a66c3",
-      "strokes": 1,
-      "pathCharacters": 153
+      "char": "晴",
+      "file": "0fa12.svg",
+      "sha256": "b15cbf0058d7f7842a4e1f5fbc445444143c35d6fe651eba866f6490c530b1df",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa12.svg"
     },
     {
-      "char": "シ",
-      "file": "030b7.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/030b7.svg",
-      "sha256": "777a0eef4d858337a43e30a78ee09f265080cb3f33975b6e23148849027b1769",
-      "strokes": 3,
-      "pathCharacters": 155
+      "char": "橫",
+      "file": "06a6b.svg",
+      "sha256": "2d4f98586977e945cfd46440f8525f5e84afaceb18b15bead44e13390e4b3c30",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/06a6b.svg"
     },
     {
-      "char": "ソ",
-      "file": "030bd.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/030bd.svg",
-      "sha256": "f225b489929dc7483b07b7cc8f6138c02d41afda88f693ece9119b8ccb84c13e",
-      "strokes": 2,
-      "pathCharacters": 111
+      "char": "黑",
+      "file": "09ed1.svg",
+      "sha256": "3172096ad4b9c9b3d4f08a8d216da04fb74bcb988a4f739abfdabb50496d3878",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/09ed1.svg"
     },
     {
-      "char": "ツ",
-      "file": "030c4.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/030c4.svg",
-      "sha256": "161c7a7be52dc62a9db1d99002a827e4c71a2ff9272c969ecb60995c1044a9fc",
-      "strokes": 3,
-      "pathCharacters": 147
+      "char": "嶋",
+      "file": "05d8b.svg",
+      "sha256": "71138d8e9b12673cc81dd4591fd24e1f3a2e4813b992e965d8f9ff47f00b69e4",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/05d8b.svg"
     },
     {
-      "char": "ヌ",
-      "file": "030cc.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/030cc.svg",
-      "sha256": "15cb49d3112264fa744549e51afa45537f9782ab4c980adba5593e544de4ecf0",
-      "strokes": 2,
-      "pathCharacters": 176
+      "char": "嶌",
+      "file": "05d8c.svg",
+      "sha256": "d0ee7bb5fd0441563496eb35e23dd4efb0a26019e0d6899a91d9e95a84ab3326",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/05d8c.svg"
     },
     {
-      "char": "メ",
-      "file": "030e1.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/030e1.svg",
-      "sha256": "c2e0dd96e95b558a5c6004163c43f75023ea07f8b6f6263d068bb30ef860f166",
-      "strokes": 2,
-      "pathCharacters": 117
+      "char": "都",
+      "file": "0fa26.svg",
+      "sha256": "4768da2d7d9e08e4caa46fd18303339aabd30e947ab4d022755b7be48c30cd98",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa26.svg"
     },
     {
-      "char": "鬱",
-      "file": "09b31.svg",
-      "source": "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/09b31.svg",
-      "sha256": "76548e8abfe4e43cbcd4b1fc38c463df362639dcd247577231f3feda3964c831",
-      "strokes": 29,
-      "pathCharacters": 2115
+      "char": "飯",
+      "file": "0fa2a.svg",
+      "sha256": "04e019f73283dd4fd1a6377d73ad9d0f3079a33ec4d8dd9456460a8d5e1d2509",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa2a.svg"
+    },
+    {
+      "char": "冨",
+      "file": "051a8.svg",
+      "sha256": "8ccd3ac651d08b04393fe02d43c9f1c2b97c8fd76cc505393de094459cf50a17",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/051a8.svg"
+    },
+    {
+      "char": "眞",
+      "file": "0771e.svg",
+      "sha256": "1faf28236fb1da0c5f0a403759fa360ae75009c721d9869d5429a22aa9b814cb",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0771e.svg"
+    },
+    {
+      "char": "廣",
+      "file": "05ee3.svg",
+      "sha256": "c16317334690c3ab0e8713bebb9604a344a4595c93296785b2f0962e5a16daef",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/05ee3.svg"
+    },
+    {
+      "char": "瀨",
+      "file": "07028.svg",
+      "sha256": "e5d81d854b64299c9340d5d6c7b90d8428ec250d578e9a9d678d5c4f382fc41f",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/07028.svg"
+    },
+    {
+      "char": "澤",
+      "file": "06fa4.svg",
+      "sha256": "12397866b6eec70564bc385a57a9e8172eae4197e53b1813d063b8af6b216cc2",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/06fa4.svg"
+    },
+    {
+      "char": "龍",
+      "file": "09f8d.svg",
+      "sha256": "fa7bab4f27718f042f5fc2c29257b6632103cd9549a10f74010c55f77ba01246",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/09f8d.svg"
+    },
+    {
+      "char": "猪",
+      "file": "0fa16.svg",
+      "sha256": "b220509b148262b93d895f754633339b03ad79e8781983f92d8f63f915dc44ae",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa16.svg"
+    },
+    {
+      "char": "槇",
+      "file": "069c7.svg",
+      "sha256": "66daf0b60de5b6d1ff2a51f704306b3a87ae57f2aa00c47bbfe89f1b62ed07e4",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/069c7.svg"
+    },
+    {
+      "char": "禰",
+      "file": "079b0.svg",
+      "sha256": "3e2fb589d8a08152051a49e8c765ecc95de4d60ae0d9daf9484c135105bc070b",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/079b0.svg"
+    },
+    {
+      "char": "邨",
+      "file": "090a8.svg",
+      "sha256": "37cdad717263e74547e098a55def7864f1412c7f6ad7b0c85b000a3e0f57c407",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/090a8.svg"
+    },
+    {
+      "char": "關",
+      "file": "095dc.svg",
+      "sha256": "0fbc52d03ce8fdd9e864c54fa18862439dacf9b3e0cd5f3937bd7c78dc53acb7",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/095dc.svg"
+    },
+    {
+      "char": "國",
+      "file": "0570b.svg",
+      "sha256": "07c952dd23251b4a59608dcb3abac51422b4a90dc55cef3bb584733c89a6aa62",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0570b.svg"
+    },
+    {
+      "char": "榮",
+      "file": "069ae.svg",
+      "sha256": "1eef5ef1847747a8c4b92bd7395a60de4522a0699877852ffb99d9b3ccce3a26",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/069ae.svg"
+    },
+    {
+      "char": "壽",
+      "file": "058fd.svg",
+      "sha256": "b7797a06734b9baaaaa370c230e30c6ab6beafd806c6aebafd346b77e4c98383",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/058fd.svg"
+    },
+    {
+      "char": "實",
+      "file": "05be6.svg",
+      "sha256": "287aa17ed90d6f2cd52a073d06de974b1b7f511c7107189f9d9054c8ee67cbd1",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/05be6.svg"
+    },
+    {
+      "char": "惠",
+      "file": "060e0.svg",
+      "sha256": "a2ba48f5f4867a199871417a0f6ebdab1ff891416b0b5ae492d27eb430e8af57",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/060e0.svg"
+    },
+    {
+      "char": "靑",
+      "file": "09751.svg",
+      "sha256": "b962151ad9d78e5b5e31a8b030559c6baeaaee279c6270722654cf3eeffe51b8",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/09751.svg"
+    },
+    {
+      "char": "藪",
+      "file": "085ea.svg",
+      "sha256": "0a0239743b2e241e31d6df739e5cb2463a8ff97399c659292e66092a5e358e3d",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/085ea.svg"
+    },
+    {
+      "char": "籔",
+      "file": "07c54.svg",
+      "sha256": "0671c7c50cbefbff9f61b0eda8e49bbefc235fc9e2751608195fa391e09a1e97",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/07c54.svg"
+    },
+    {
+      "char": "渕",
+      "file": "06e15.svg",
+      "sha256": "01b23002baafceb3f4bb8c7952faa6e24b5886e17f9fa6f5065b5dca5eda8e17",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/06e15.svg"
+    },
+    {
+      "char": "淵",
+      "file": "06df5.svg",
+      "sha256": "9ae287d2742add4557a9c2f730cde89d59aa2929a5b2fb777c8fd838a69d611f",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/06df5.svg"
+    },
+    {
+      "char": "渊",
+      "file": "06e0a.svg",
+      "sha256": "1010b7a918cfedb6b1c8148203579b2112748705acf7ecd7b67e9410095f70ba",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/06e0a.svg"
+    },
+    {
+      "char": "薗",
+      "file": "08597.svg",
+      "sha256": "aa547873afad849d17d44a070c2ec5a2c8d1a63ef3517715adf56e0b62b5fd7c",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/08597.svg"
+    },
+    {
+      "char": "萬",
+      "file": "0842c.svg",
+      "sha256": "79a28b1928b38b410e5b46f6d619f6a192d5cbfab69559c55557ed6f56a6aee6",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0842c.svg"
+    },
+    {
+      "char": "龜",
+      "file": "09f9c.svg",
+      "sha256": "7d3d1ccf07509649fea4e7a296b4eb4b5c46139592dba9154de207d64ee09261",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/09f9c.svg"
+    },
+    {
+      "char": "櫻",
+      "file": "06afb.svg",
+      "sha256": "16cd720121320f16670f18ceb20bebe389caa746a1edf2a2b02fbb5a9b10991c",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/06afb.svg"
+    },
+    {
+      "char": "海",
+      "file": "0fa45.svg",
+      "sha256": "7932f8fd85708faa9d1564f57682ebcb7efd4e92e7c7459d931d97f1dc5aa8c8",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa45.svg"
+    },
+    {
+      "char": "渚",
+      "file": "0fa46.svg",
+      "sha256": "9e78d5c7fc3da17da33505f3d4892bcd788557b764d884dca70138fab84b12ba",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa46.svg"
+    },
+    {
+      "char": "琢",
+      "file": "0fa4a.svg",
+      "sha256": "848505e9dcedd8aaa5757c8abd7353812be5bdc68bea1aa623122291211d6ab7",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa4a.svg"
+    },
+    {
+      "char": "祐",
+      "file": "0fa4f.svg",
+      "sha256": "29e78af7118b730af4dd403abef21aa17057d45f2c7b88f43b032d3b95347239",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa4f.svg"
+    },
+    {
+      "char": "禎",
+      "file": "0fa53.svg",
+      "sha256": "d00fa5c7e9180c900f7b5b2c3259a037a95a846a9acc39ad171e31bd02dd50e0",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa53.svg"
+    },
+    {
+      "char": "謁",
+      "file": "0fa62.svg",
+      "sha256": "5b53d5be3147f7b5de2d8ace4ffbc2e95b86e5a72902502d156c4c6c2a94b53e",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa62.svg"
+    },
+    {
+      "char": "謹",
+      "file": "0fa63.svg",
+      "sha256": "7b04b6c8ac64bf1fb3ed0ebb955ee4720b819d92f2838735e2425a201cdf5837",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa63.svg"
+    },
+    {
+      "char": "逸",
+      "file": "0fa67.svg",
+      "sha256": "c17b0fe60fd3db10b2a6721e623aac1f2586a0a3ad2c3b3f63543069f2e91b40",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa67.svg"
+    },
+    {
+      "char": "繁",
+      "file": "0fa59.svg",
+      "sha256": "1f909c1ee20e78e5a00d313faf38a9f862c91972efe499cd8887a2ca73ac943a",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa59.svg"
+    },
+    {
+      "char": "梅",
+      "file": "0fa44.svg",
+      "sha256": "9506f0493ae7cffa5f12432a17e47021883a6a59ac92a39f0f4ee6160c8c5dd7",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa44.svg"
+    },
+    {
+      "char": "朗",
+      "file": "0f929.svg",
+      "sha256": "9b3584bcbe14ed062e0bde396670d0aa1f8c6f5c17fd6036c79df88ab5a6925f",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0f929.svg"
+    },
+    {
+      "char": "隆",
+      "file": "0f9dc.svg",
+      "sha256": "000c7c09b17ede6b556d97a9a9745c05213172615f3c16f58e67aa955fe3a3f5",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0f9dc.svg"
+    },
+    {
+      "char": "靖",
+      "file": "0fa1c.svg",
+      "sha256": "05db25597e270be4b08e985abab198ae27bc3be5f892d4feb4d852e163950041",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa1c.svg"
+    },
+    {
+      "char": "精",
+      "file": "0fa1d.svg",
+      "sha256": "363e24eb23f77c3a93a49f24af1538499b9042770101918182ecda90cc7c9581",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa1d.svg"
+    },
+    {
+      "char": "諸",
+      "file": "0fa22.svg",
+      "sha256": "296979f643bb45d40d60a42dd76bc0022ba1fd328b08ddd242f0caec446de226",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa22.svg"
+    },
+    {
+      "char": "侮",
+      "file": "0fa30.svg",
+      "sha256": "9f944a91ae5cabf122933bd04448f4bd02530769bcb4bf70725337c246b7cfb7",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0fa30.svg"
+    },
+    {
+      "char": "弓",
+      "file": "05f13.svg",
+      "sha256": "60e0a530406cdb96125bf4133d401084e7bb8afdba9c3853b6dddb5c87c099fc",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/05f13.svg"
+    },
+    {
+      "char": "剪",
+      "file": "0526a.svg",
+      "sha256": "14458c5158e4c16943dc39358893c0c0c63058d26196eb095bbf1127842558ab",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0526a.svg"
+    },
+    {
+      "char": "木",
+      "file": "06728.svg",
+      "sha256": "8ad9a1fa18fe9d0910db9686e7b05f11784650b46aec4795ac67696cc5197acd",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/06728.svg"
+    },
+    {
+      "char": "谷",
+      "file": "08c37.svg",
+      "sha256": "4f659b85612cdf9bda86cecb672a9fe72b8c6b2df139d7c35df5f005c8bfe516",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/08c37.svg"
+    },
+    {
+      "char": "斗",
+      "file": "06597.svg",
+      "sha256": "4361a8e3e1581fdfd76adb354f2cace9193f226197dc0a8a78020fe6b68c77ec",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/06597.svg"
+    },
+    {
+      "char": "反",
+      "file": "053cd.svg",
+      "sha256": "e9e9aa17fce92a23421083c0c9af2e29564adec8cf313259aff234bcad5ec049",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/053cd.svg"
+    },
+    {
+      "char": "逸",
+      "file": "09038.svg",
+      "sha256": "d966989e2221fb98fa73347474811467232e2a7a9bd17b1998b6fc541d046c7b",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/09038.svg"
+    },
+    {
+      "char": "草",
+      "file": "08349.svg",
+      "sha256": "f3be8d3fb89b407a595ef4d669fd43cae5092d46f9f0aaf2eb9e5751621a4d79",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/08349.svg"
+    },
+    {
+      "char": "配",
+      "file": "0914d.svg",
+      "sha256": "f929faba8f81eb50a467a98cb6bec24e9e1fb3c362921912f2bb15b97bd42d72",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0914d.svg"
+    },
+    {
+      "char": "吉",
+      "file": "05409.svg",
+      "sha256": "8522bbd44ecf8c08fcd5d8d1c6703ab5583c1030f5c82327a9f72059ddda179c",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/05409.svg"
+    },
+    {
+      "char": "土",
+      "file": "0571f.svg",
+      "sha256": "6f0d45e15f06fe5e9a0748d852d3c5a3c88b26852e1afc04c721424cd6547ea7",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0571f.svg"
+    },
+    {
+      "char": "挙",
+      "file": "06319.svg",
+      "sha256": "e9fdc2fa8f5926a57bde98bb4c0194ecc697c2b253331066d35ed0ffd8934a80",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/06319.svg"
+    },
+    {
+      "char": "辻󠄀",
+      "file": "08fbb-Hyougai.svg",
+      "sha256": "76888c9a65f85aef16988865e964dd006918e044ab4b33d73aaa61e5298a7840",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/08fbb-Hyougai.svg",
+      "label": "辻（いってんつじ）"
+    },
+    {
+      "char": "辻",
+      "file": "08fbb.svg",
+      "sha256": "cbf4cbcd00bf49c7c719e3895e4ba2df2ab853a14f1d0e493d3aa5fef398c65a",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/08fbb.svg"
+    },
+    {
+      "char": "角",
+      "file": "089d2.svg",
+      "sha256": "a5c8a08d1f92beb60eb487adef685b54abca7ca57caed5ac999a5d816c9161c4",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/089d2.svg"
+    },
+    {
+      "char": "重",
+      "file": "091cd.svg",
+      "sha256": "3297224b234e7565384fad12a9839b21ce767df5e7907c4b968fce9bae06d32f",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/091cd.svg"
+    },
+    {
+      "char": "落",
+      "file": "0843d.svg",
+      "sha256": "9161a29076b4884d88170e0243a5751416e62a1d9bd0d884ca43a8bf9fea4862",
+      "source": "https://github.com/KanjiVG/kanjivg/blob/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji/0843d.svg"
     }
+  ],
+  "curated": [
+    "髙",
+    "﨑",
+    "濵",
+    "𠮷",
+    "栁",
+    "桒",
+    "彅",
+    "圡",
+    "﨏",
+    "蓜",
+    "﨔",
+    "濱",
+    "邊",
+    "邉",
+    "齋",
+    "齊",
+    "德",
+    "塚",
+    "神",
+    "福",
+    "羽",
+    "祥",
+    "晴",
+    "橫",
+    "黑",
+    "嶋",
+    "嶌",
+    "都",
+    "飯",
+    "冨",
+    "眞",
+    "廣",
+    "瀨",
+    "澤",
+    "龍",
+    "猪",
+    "槇",
+    "禰",
+    "邨",
+    "關",
+    "國",
+    "榮",
+    "壽",
+    "實",
+    "惠",
+    "靑",
+    "藪",
+    "籔",
+    "渕",
+    "淵",
+    "渊",
+    "薗",
+    "萬",
+    "龜",
+    "櫻",
+    "海",
+    "渚",
+    "琢",
+    "祐",
+    "禎",
+    "謁",
+    "謹",
+    "逸",
+    "繁",
+    "梅",
+    "朗",
+    "隆",
+    "靖",
+    "精",
+    "礼",
+    "﨡",
+    "諸",
+    "﨧",
+    "﨨",
+    "鶴",
+    "郞",
+    "隷",
+    "侮",
+    "辻󠄀"
+  ],
+  "missingSource": [
+    "髙",
+    "﨑",
+    "濵",
+    "𠮷",
+    "栁",
+    "桒",
+    "彅",
+    "圡",
+    "﨏",
+    "蓜",
+    "﨔",
+    "礼",
+    "﨡",
+    "﨧",
+    "﨨",
+    "鶴",
+    "郞",
+    "隷"
   ]
 }
