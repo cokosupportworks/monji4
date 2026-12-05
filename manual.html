@@ -532,7 +532,7 @@
         <h1>もんじぼたる４ 操作マニュアル</h1>
         <p class="hero-sub">「ほたるモード」と電車の旅、教師スタンプで書字の成長を支える学習アプリ</p>
         <p class="hero-meta">
-          <span>対象バージョン：version 4.4.6</span>
+          <span>対象バージョン：version 4.4.9</span>
           <span>2026年12月6日改訂</span>
           <span>© 2026 ココサポートワークス</span>
         </p>
@@ -573,7 +573,7 @@
         </ol>
       </nav>
 
-      <p class="capture-note">本マニュアルの画面写真は、公開版 version 4.4.6 を iPad 相当の横画面（1180×820）・縦画面（820×1180）で実際に操作して撮影しています。端末の機種や画面設定により、余白や文字の大きさは多少異なります。</p>
+      <p class="capture-note">本マニュアルの画面写真は、公開版 version 4.4.9 を iPad 相当の横画面（1180×820）・縦画面（820×1180）で実際に操作して撮影しています。端末の機種や画面設定により、余白や文字の大きさは多少異なります。</p>
 
       <!-- 第1章 -->
       <section class="chapter" id="ch1">
@@ -605,8 +605,8 @@
               </td>
             </tr>
             <tr>
-              <td><strong>画面左上（マスと数字）</strong></td>
-              <td>今お題の何文字目を書いているか（例：<code>いま 1/2</code>）と進み具合を表示します。練習中にマスを押すとその文字へ移動できます（完成列車表示後は誤操作防止のため移動しません）。</td>
+              <td><strong>進捗マス（左上／左端）</strong></td>
+              <td>今お題の何文字目を書いているか（例：<code>いま 1/2</code>）と進み具合を表示します。<strong>横書きでは画面左上、縦書きでは画面左端の縦列</strong>に並び、練習中にマスを押すとその文字へ移動できます（完成列車表示後は誤操作防止のため移動しません）。</td>
             </tr>
             <tr>
               <td><strong>中央の練習枠（車両）</strong></td>
@@ -629,15 +629,15 @@
           <div>
             <p>画面右上の <span class="ui ui-primary">もじを えらぶ</span> を押すと、全画面の文字選択ウィンドウが開きます。左側のタブで3つの選び方を切り替えられ、<strong>開始したときのタブを記憶して次回も同じタブから開けます。</strong></p>
             <ol>
-              <li><span class="ui ui-primary">もじを おす</span> タブの6種類（ひらがな・かたかな・１年生のかん字・２年生のかん字・すうじ・名前・異体字）から押して追加します（文字ボタンだけではキーボードを開かず追加できます）。</li>
-              <li>右側の「いま つくっている おだい」欄を直接タップすると、端末のキーボードから入力・編集できます（最大20マス）。</li>
-              <li>よく使うお題は <span class="ui">おだいブックにセーブする</span> で保存できます。</li>
+              <li><span class="ui ui-primary">もじを おす</span> タブの6種類（ひらがな・かたかな・１年生のかん字・２年生のかん字・すうじ・名前・異体字）や、共通の<strong>長音・句読点ボタン（<span class="ui">ー</span> <span class="ui">、</span> <span class="ui">。</span>）</strong>から押して追加します（文字ボタンだけではキーボードを開かず追加できます）。</li>
+              <li>長音（ー）と句読点（、・。）はアプリ内に同梱されており通信不要で使えます。<strong>縦書き・横書きに合わせて向きや位置のお手本・判定が自動で切り替わります</strong>（例：「ー」は横書きで横線、縦書きで縦線）。</li>
+              <li>右側の「いま つくっている おだい」欄を直接タップすると、端末のキーボードから入力・編集できます（最大20マス）。よく使うお題は <span class="ui">おだいブックにセーブする</span> で保存できます。</li>
               <li>準備ができたら右下の柔らかいピンク色の <span class="ui ui-pink">この おだいで はじめる</span> を押します。</li>
             </ol>
           </div>
           <figure class="fig-compact">
             <img src="assets/manual/02-select-modal.png" alt="もじを えらぶ画面">
-            <figcaption><span class="fig-num">図2</span>全画面の文字選択画面（ピンクの開始ボタンと「おだいブックにセーブする」）</figcaption>
+            <figcaption><span class="fig-num">図2</span>全画面の文字選択画面（共通の長音・句読点ボタン、おだいブックにセーブする、ピンクの開始ボタン）</figcaption>
           </figure>
         </div>
 
@@ -765,7 +765,7 @@
         <ol>
           <li>作品帳で<strong>「ことば・ぶん」</strong>（選んだ日時の練習1回が対象）または<strong>「１もじずつ」</strong>（表示中の記録1件が対象）の画面を開きます。</li>
           <li>筆跡の下にある<strong>「▼ 教師のスタンプ」</strong>を開き、デザイン（「小学生向け（かわいい）」または「中学生以上向け」）と13種類からスタンプを選びます（横にプレビューが表示されます）。</li>
-          <li><span class="ui">このスタンプを押す</span> を押すと保存されます。筆跡や日時・お気に入りは変わらず、筆跡に重ならない専用の余白へ配置されます。</li>
+          <li><span class="ui">このスタンプを押す</span> を押すと保存されます。スタンプは独立したレイヤーで配置されるため、<strong>スタンプの有無や「かくす／ひょうじ」を切り替えても、カードの余白や筆跡・用紙サイズは変わりません。</strong></li>
           <li>画面右上の <span class="ui">スタンプをかくす</span>／<span class="ui">スタンプをひょうじ</span> を押すと、保存データを消さずに一時的にスタンプの表示を切り替えられます。</li>
         </ol>
 
@@ -777,16 +777,17 @@
         <div class="pair">
           <figure class="fig-compact">
             <img src="assets/manual/23-stamp-word-detail.png" alt="言葉の拡大画面に文字スタンプと単語スタンプと教師のスタンプ欄が表示された画面">
-            <figcaption><span class="fig-num">図12</span>言葉の拡大画面：各文字の下と用紙右下にスタンプを表示。上部の「▶ かいたところを みる」はスクロール時も追従します。</figcaption>
+            <figcaption><span class="fig-num">図12</span>言葉の拡大画面：記録時の書字方向で表示され、各文字の下と用紙右下にスタンプを配置。上部の「▶ かいたところを みる」はスクロール時も追従します。</figcaption>
           </figure>
           <figure class="fig-compact">
-            <img src="assets/manual/07-album-char.png" alt="１もじずつ画面の左リスト右上スタンプと筆跡右下脇のスタンプと教師のスタンプ選択欄">
-            <figcaption><span class="fig-num">図13</span>「１もじずつ」画面：左リストのカード右上と筆跡枠の右下脇にスタンプを表示。下の「教師のスタンプ」から押せます。</figcaption>
+            <img src="assets/manual/07-album-char.png" alt="１もじずつ画面の左リスト右上スタンプと筆跡右下脇のスタンプと方向ラベル">
+            <figcaption><span class="fig-num">図13</span>「１もじずつ」画面：句読点・小書き仮名・長音など方向依存の文字には「たて」「よこ」ラベルが付き、カード右上と筆跡右下にスタンプを表示します。</figcaption>
           </figure>
         </div>
 
         <h3>3-2. 過去の筆跡を並べて比べる・記録を整理する</h3>
         <ul>
+          <li><strong>記録時の書字方向と「たて／よこ」ラベル</strong>：作品帳は記録したときの縦書き／横書きに従って表示し、小さい文字も他の文字と同じマス寸法で元の筆跡座標を変えずに再現します。小書き仮名・長音・句読点など向きに依存する文字の1文字表示には「たて」「よこ」ラベルが付きます。</li>
           <li><strong>▶ かいたところを みる（筆跡再生）</strong>：筆跡の上部に常時表示されるため、長い言葉でもスクロールせずにすぐ書いた順番・スピードを再生できます。</li>
           <li><strong>ぜんぶを いちらん（日時別一覧と日付絞り込み）</strong>：同じ言葉・同じ文字の過去の筆跡を日時付きで並べて成長を比べられます。「ひづけで えらぶ」で日付の絞り込みもできます。</li>
           <li><strong>教師向け・記録時の設定</strong>：筆跡の下に、判定レベル・ほたるモード秒数・縦横・お手本の版などが自動記録されます。</li>
@@ -873,8 +874,8 @@
             <figcaption><span class="fig-num">図16</span>横画面「小さい」：車両はそのまま、中央のマスだけを縮小</figcaption>
           </figure>
           <figure class="fig-compact">
-            <img src="assets/manual/15-vertical-medium.png" alt="縦画面でふつうサイズを選んだ練習">
-            <figcaption><span class="fig-num">図17</span>縦画面「ふつう」：画数は車両上部に重なり、85%幅の列車で表示</figcaption>
+            <img src="assets/manual/15-vertical-medium.png" alt="縦画面でふつうサイズを選び、左端に縦列進捗と縦長音が表示された練習">
+            <figcaption><span class="fig-num">図17</span>縦画面「ふつう」：左端に縦列の進捗マスを配置し、長音「ー」も自動で縦線表示になります</figcaption>
           </figure>
         </div>
 
@@ -1021,7 +1022,7 @@
 
         <footer class="footer-return">
           <a href="./index.html?return=manual" id="btnReturnBottom" class="btn-return">← アプリにもどる</a>
-          <span class="footer-copy">もんじぼたる４ 操作マニュアル（version 4.4.6）　©️2026 ココサポートワークス</span>
+          <span class="footer-copy">もんじぼたる４ 操作マニュアル（version 4.4.9）　©️2026 ココサポートワークス</span>
         </footer>
       </section>
     </div>
