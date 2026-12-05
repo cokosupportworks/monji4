@@ -272,6 +272,8 @@
 
       async loadSource(ch) {
         if (this.cache.has(ch)) return this.cache.get(ch);
+        const symbols={'ー':['M20,54.5 L89,54.5'],'、':['M40,38 Q48,44 52,54'],'。':['M55,38 C35,38 35,62 55,62 C75,62 75,38 55,38']};
+        if(symbols[ch]){this.cache.set(ch,symbols[ch]);return symbols[ch];}
         const bundled = globalThis.MonjiBundledStrokes?.characters?.[ch];
         if (Array.isArray(bundled) && bundled.length) {
           const paths = bundled.slice(); this.cache.set(ch, paths); return paths;
@@ -364,12 +366,12 @@
 
     const placedGlyphs=new WeakMap();
     function sampleCharacterPath(d,w,h,char,paths,direction){
-      if(!char||!'ぁぃぅぇぉゃゅょっゎゕゖァィゥェォャュョッヮヵヶ'.includes(char)||!paths)return samplePath(d,w,h);
+      if(!MonjiCore.directionSensitive(char)||!paths)return samplePath(d,w,h);
       if(!placedGlyphs.has(paths))placedGlyphs.set(paths,new Map());
       const cache=placedGlyphs.get(paths),key=char+'|'+direction;
       if(!cache.has(key)){
-        const transform=MonjiCore.kanaPlacement(char,paths.map(path=>samplePath(path,460,460)),direction),lines=new Map();
-        for(const path of paths)lines.set(path,samplePath(path,460,460).map(p=>({x:p.x*transform.scale+transform.x,y:p.y*transform.scale+transform.y})));
+        const placed=MonjiCore.placeGlyphLines(char,paths.map(path=>samplePath(path,460,460)),direction),lines=new Map();
+        paths.forEach((path,i)=>lines.set(path,placed[i]));
         cache.set(key,{lines,sizes:new Map()});
       }
       const glyph=cache.get(key);if(w===460&&h===460)return glyph.lines.get(d)||[];
@@ -800,6 +802,10 @@
 
       renderPills() {
         const container = document.getElementById('wordPills');
+        const vertical=this.display.direction==='vertical',rail=document.getElementById('verticalProgress'),home=document.querySelector('.word-overview');
+        document.body?.classList.toggle('vertical-progress',vertical&&this.chars.length>0);
+        if(rail&&home){const parent=vertical?rail:home;if(container.parentNode!==parent)parent.append(container);rail.hidden=!vertical||!this.chars.length;}
+
         if(!this.chars.length){container.replaceChildren();document.getElementById('wordProgress').textContent='';return;}
         const key = this.practiceId + ':' + this.word;
         const reuse = container.dataset.practice === key && container.children.length === this.chars.length;
@@ -1592,7 +1598,7 @@
         this.display.size=document.getElementById('journey-size').value;
         document.getElementById('journey-size').disabled=this.display.mode==='fixed';
         for(const key of ['train','reduced','auto'])this.display[key]=document.getElementById('journey-'+key).checked;
-        this.rememberCurrent();sound.stopScene();this.journey.beginReset();this.journey.apply(this.display);this.resize();this.render();this.saveSettings();
+        this.rememberCurrent();sound.stopScene();this.journey.beginReset();this.journey.apply(this.display);this.renderPills();this.resize();this.render();this.saveSettings();
         this.updateOrientation();
         await this.journey.refresh(this.chars,this.cIdx,this.sessions,this.practiceLoader||loader,sampleCharacterPath);
         if(this.departedPractice===this.practiceId)this.showPracticeEnd();
@@ -1786,7 +1792,7 @@
           const letter=document.createElement('h3');letter.textContent=record.char;
           const date=document.createElement('span');date.textContent=MonjiWords.childDate(record.date,true);
           const badge=document.createElement('span');badge.className='album-piece-badge';badge.textContent=record.assisted?'おてつだいと いっしょ':'';badge.hidden=!record.assisted;
-          title.append(letter,date,badge);
+          title.append(letter,date,badge);MonjiWords.directionLabel(title,record);
           const context=document.createElement('p');context.className='album-piece-context';
           const promptText=record.word||record.char;
           context.textContent=(Number.isInteger(record.index)?`おだい「${promptText}」の ${record.index+1}もじめ`:`おだい「${promptText}」`)+` ／ ${record.settings?.hotaru?'ほたるで れんしゅう':'おてほんと れんしゅう'}`;
@@ -1846,7 +1852,7 @@
           const info=document.createElement('span');info.className='album-letter-info';
           const character=document.createElement('strong');character.textContent=record.char;
           const date=document.createElement('span');date.textContent=MonjiWords.childDate(record.date);
-          info.append(character,date);button.append(MonjiWords.stampedCanvas(thumb,record,false),info);MonjiWords.stampOverlay(button,[record]);button.onclick=()=>show(record);list.append(button);onCard?.(button,{kind:'record',id:record.id,value:record.char});
+          info.append(character,date);MonjiWords.directionLabel(info,record);button.append(MonjiWords.stampedCanvas(thumb,record,false),info);MonjiWords.stampOverlay(button,[record]);button.onclick=()=>show(record);list.append(button);onCard?.(button,{kind:'record',id:record.id,value:record.char});
         };
         let shown=0;const more=document.createElement('button');more.className='btn album-more';more.textContent='もっと みる';
         const appendPage=()=>{for(const record of records.slice(shown,shown+60))addCard(record);shown+=60;more.hidden=shown>=records.length;};
@@ -1896,6 +1902,9 @@
         g.replaceChildren();
         const kana=tab==='hiragana'||tab==='katakana';g.dataset.layout=kana?'kana':tab==='numbers'?'numbers':'kanji';
         document.getElementById('kanaModifiers').hidden=!kana;
+        const symbols=document.getElementById('commonSymbols');
+        if(symbols&&!symbols.children.length)for(const ch of ['ー','、','。']){const button=document.createElement('button');button.type='button';button.className='btn';button.textContent=ch;button.setAttribute('aria-label',({'ー':'のばす おと','、':'てん','。':'まる'})[ch]+'を おだいに いれる');button.onclick=()=>this.lessonLibrary.appendCharacter(ch);symbols.append(button);}
+
         const key=(ch,variant=null)=>{
           const style=variant?.id?variant:null;
           if(!ch){const gap=document.createElement('span');gap.className='kana-gap';gap.setAttribute('aria-hidden','true');g.append(gap);return;}

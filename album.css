@@ -221,20 +221,15 @@
 #modalRecord.archive-stamps-hidden .teacher-stamp-slot {display:none;}
 #modalRecord .word-book-entry>.teacher-stamp-slot {position:absolute;right:10px;top:88px;width:calc(100% - 24px);height:42px;pointer-events:none;}
 #modalRecord .word-book-entry>.teacher-stamp-slot img {width:42px;height:42px;}
-#modalRecord .word-book-entry:has(>.teacher-stamp-slot:not([hidden])) .album-cover-preview {height:112px;min-height:112px;padding-bottom:38px;align-items:flex-start;}
-#modalRecord .word-book-entry:has(>.teacher-stamp-slot:not([hidden])) canvas.album-cover-canvas {max-height:64px;object-fit:contain;}
 #modalRecord .archive-letter-card {position:relative;}
-#modalRecord .archive-letter-card:has(>.teacher-stamp-slot:not([hidden])) {padding-right:48px;}
 #modalRecord .archive-letter-card>.teacher-stamp-slot {position:absolute;right:5px;top:5px;width:36px;height:36px;}
 #modalRecord .archive-letter-card>.teacher-stamp-slot img {width:36px;height:36px;}
 #modalRecord .album-stamped-detail {position:relative;width:min(100%,360px,max(120px,calc(100dvh - 310px)));}
 #modalRecord .album-stamped-detail .archive-canvas {display:block;width:100%;}
-#modalRecord .album-stamped-detail:has(>.teacher-stamp-slot:not([hidden])) {width:min(100%,450px,max(210px,calc(100dvh - 220px)));}
-#modalRecord .album-stamped-detail:has(>.teacher-stamp-slot:not([hidden])) .archive-canvas {width:calc(100% - 90px);}
 #modalRecord .album-stamped-detail>.teacher-stamp-slot {position:absolute;right:0;bottom:8px;width:84px;height:84px;}
-#modalRecord .word-sheet:has(>.teacher-stamp-slot:not([hidden])) {padding-bottom:100px;}
 #modalRecord .word-sheet>.teacher-stamp-slot {position:absolute;right:10px;bottom:8px;height:84px;width:calc(100% - 20px);}
-#modalRecord .word-sheet-tile>.teacher-stamp-slot {height:44px;}
+#modalRecord .word-sheet-tile {position:relative;}
+#modalRecord .word-sheet-tile>.teacher-stamp-slot {position:absolute;right:5px;bottom:5px;width:44px;height:44px;}
 #modalRecord .word-sheet-tile>.teacher-stamp-slot img {width:44px;height:44px;}
 #modalRecord .teacher-stamp-editor {display:block;box-sizing:border-box;width:100%;padding:10px;}
 #modalRecord .teacher-stamp-editor summary {cursor:pointer;font-size:14px;margin-bottom:8px;}
@@ -256,9 +251,7 @@
 
 @media(max-width:700px){
  #modalRecord .word-book-entry>.teacher-stamp-slot {top:80px;}
- #modalRecord .album-stamped-detail:has(>.teacher-stamp-slot:not([hidden])) {width:min(100%,360px);}
- #modalRecord .album-stamped-detail:has(>.teacher-stamp-slot:not([hidden])) .archive-canvas {width:100%;}
- #modalRecord .album-stamped-detail>.teacher-stamp-slot {position:static;width:100%;height:72px;}
+ #modalRecord .album-stamped-detail>.teacher-stamp-slot {position:absolute;right:8px;bottom:8px;width:72px;height:72px;}
  #modalRecord .album-stamped-detail>.teacher-stamp-slot img {width:72px;height:72px;}
 }
 
@@ -273,7 +266,7 @@
 #modalRecord .teacher-stamp-slot {direction:ltr;}
 #modalRecord .word-sheet>.teacher-stamp-slot {left:auto;right:10px;justify-content:flex-end;}
 #modalRecord .word-sheet[data-direction="vertical"] {grid-auto-columns:minmax(0,184px);}
-#modalRecord .word-sheet[data-direction="vertical"] .word-sheet-tile {max-width:none;padding:5px 53px 5px 5px;}
+#modalRecord .word-sheet[data-direction="vertical"] .word-sheet-tile {max-width:none;padding:5px;}
 #modalRecord .word-sheet[data-direction="vertical"] .word-sheet-tile>.teacher-stamp-slot {position:absolute;right:5px;top:calc(50% - 22px);width:44px;height:44px;}
 @media(max-width:700px){
  #modalRecord .archive-list {grid-template-columns:repeat(2,minmax(0,1fr));}

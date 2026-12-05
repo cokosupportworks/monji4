@@ -115,6 +115,19 @@
       return { pass: false, msg: 'せんの つづきを かいてみよう' };
     return { pass: true, msg: 'かけたね' };
   }
+  const directionSensitive=char=>!!char&&'ぁぃぅぇぉゃゅょっゎゕゖァィゥェォャュョッヮヵヶー、。'.includes(char);
+  function placeGlyphLines(char,lines,direction){
+    if(char==='ー')return lines.map(line=>line.map(p=>direction==='vertical'?{...p,x:460-p.y,y:p.x}:{...p}));
+    if(char==='、'||char==='。'){
+      const points=lines.flat(),xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+      if(!points.length)return lines;
+      const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),scale=Math.min(1,460*.18/Math.max(maxX-minX,maxY-minY,1)),margin=460*.10;
+      const x=direction==='vertical'?460-margin-maxX*scale:margin-minX*scale,y=direction==='vertical'?margin-minY*scale:460-margin-maxY*scale;
+      return lines.map(line=>line.map(p=>({...p,x:p.x*scale+x,y:p.y*scale+y})));
+    }
+    const t=kanaPlacement(char,lines,direction);
+    return lines.map(line=>line.map(p=>({...p,x:p.x*t.scale+t.x,y:p.y*t.scale+t.y})));
+  }
   function kanaPlacement(char,lines,direction){
     if(!'ぁぃぅぇぉゃゅょっゎゕゖァィゥェォャュョッヮヵヶ'.includes(char)||!char)return {scale:1,x:0,y:0};
     let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
@@ -129,6 +142,6 @@
   function unpack(strokes, width, height) {
     return strokes.map(stroke => stroke.map(p => ({ x: p.x * width, y: p.y * height, t: p.t || 0 })));
   }
-  root.MonjiCore = { distance, length, measuredLength, resample, evaluate, kanaPlacement, pack, unpack };
+  root.MonjiCore = { distance, length, measuredLength, resample, evaluate, kanaPlacement, placeGlyphLines, directionSensitive, pack, unpack };
   if (typeof module !== 'undefined') module.exports = root.MonjiCore;
 })(globalThis);
