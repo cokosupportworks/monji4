@@ -1,5 +1,5 @@
 {
-  "sourceVersion": "4.4.6",
+  "sourceVersion": "4.4.9",
   "updatedAt": "2026-12-06",
   "images": [
     {
@@ -8,13 +8,12 @@
     },
     {
       "file": "02-select-modal.png",
-      "sha256": "23a7bd4946b2f5f79b17263d431e187a237ed7570d223fd9bb110d84846523e7",
-      "previousSha256": "a3fa4d94f59bbecb66c4a1f8f985fa2b34731a3e674e18db5cfaa23e6751cd98"
+      "sha256": "0f1f1796a8322c2ecb88ff99f3df38ca63a2b673c97af1a539626711af47e222",
+      "previousSha256": "23a7bd4946b2f5f79b17263d431e187a237ed7570d223fd9bb110d84846523e7"
     },
     {
       "file": "03-sequence-mode.png",
-      "sha256": "4c384fc2e864a5a009f1e85b997dde35400efe9be23dee5f0deb5edde9fcfb9e",
-      "previousSha256": "cd1778d88dbda3976a97028fa9d2a0e755cda646f41a53e5fed150a0d050d2e6"
+      "sha256": "4c384fc2e864a5a009f1e85b997dde35400efe9be23dee5f0deb5edde9fcfb9e"
     },
     {
       "file": "04-tools-palette.png",
@@ -26,18 +25,17 @@
     },
     {
       "file": "06-album-words.png",
-      "sha256": "052a163bfa6e5433be17c9ac75ba53ba0a82b6a7d69cf79968682d1d3d5aac61",
-      "previousSha256": "81db47f0b39566995e2064f5bdbf4f961022c2e33901b9b437aa469a47b94fe3"
+      "sha256": "508d3b42614b038e8faef23d106d3c3ea85d802c905aebfe918ae85f0136abc4",
+      "previousSha256": "052a163bfa6e5433be17c9ac75ba53ba0a82b6a7d69cf79968682d1d3d5aac61"
     },
     {
       "file": "07-album-char.png",
-      "sha256": "27b999f79a816356377d1f0ad6de1c26dfecf8ebf994e6c185c05a6bed5c681c",
-      "previousSha256": "8b1c0ec0f24df194fd511a8a2aaaf44f139cf19a338f59469c2949ce31933b54"
+      "sha256": "6e063b0721c8b790a38934497f28b81775ff99761278ef0529a7827812144c6d",
+      "previousSha256": "27b999f79a816356377d1f0ad6de1c26dfecf8ebf994e6c185c05a6bed5c681c"
     },
     {
       "file": "08-settings-modal.png",
-      "sha256": "324d0528a13257274ff8039639acffe9824864af78518fc810cb2e85ae55b5ef",
-      "previousSha256": "6139681b5fb3a1ed61568a086b428f35a349b29522053241de1836666363316c"
+      "sha256": "324d0528a13257274ff8039639acffe9824864af78518fc810cb2e85ae55b5ef"
     },
     {
       "file": "09-custom-step1-draw.png",
@@ -49,8 +47,7 @@
     },
     {
       "file": "11-custom-step3-palette.png",
-      "sha256": "4fce1d67fdcdfe988663c2e23ce12c50e8abd5e0c68eb0b4fe0b77cd0f4512c4",
-      "previousSha256": "24ff39e77f2ecdcbf0f8bdeb3642284e3dfb1e46065b180d656f451b78bd5aef"
+      "sha256": "4fce1d67fdcdfe988663c2e23ce12c50e8abd5e0c68eb0b4fe0b77cd0f4512c4"
     },
     {
       "file": "12-custom-step4-practice.png",
@@ -66,7 +63,8 @@
     },
     {
       "file": "15-vertical-medium.png",
-      "sha256": "950b09d0870666bf1e7872a13711a8c5857915a7f27a008d7866ffbbce02ab9a"
+      "sha256": "8fbf38ffb89a849441f75ed4b6fe17dbe52d46701f157b1750d44e5ded68e86b",
+      "previousSha256": "950b09d0870666bf1e7872a13711a8c5857915a7f27a008d7866ffbbce02ab9a"
     },
     {
       "file": "16-fixed-settings.png",
@@ -98,7 +96,8 @@
     },
     {
       "file": "23-stamp-word-detail.png",
-      "sha256": "4989508c10972a7e4a38ffd15693f53fbb2c7c8b42d1a8b1788a2c74d9c352ba"
+      "sha256": "72621d4e9559fa4a6b5113e5758ad62d5a527b73e9d60dbc512551e1b89ef01b",
+      "previousSha256": "4989508c10972a7e4a38ffd15693f53fbb2c7c8b42d1a8b1788a2c74d9c352ba"
     },
     {
       "file": "24-manual-finish.png",
