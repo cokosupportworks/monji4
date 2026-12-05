@@ -443,6 +443,7 @@
         window.addEventListener('resize', () => { const extras=document.getElementById('selectionExtras');if(extras&&!(window.innerWidth<=700&&window.innerHeight>window.innerWidth))extras.open=true;this.resize(); this.render();this.updateOrientation(); });
         window.addEventListener('orientationchange',()=>this.updateOrientation());
         this.restoreSettings(window.monjiSettings || {});
+        this.bindSettingsSliders();
         if(globalThis.MonjiTemplates&&this.archive){
           this.templateStore=new MonjiTemplates.Store(this.archive);loader.modelStore=this.templateStore;
           this.templateEditor=new MonjiTemplates.Editor(this,this.templateStore);
@@ -674,10 +675,12 @@
 
         });
         if(this.finishing)for(const button of this.journey?.finale?.querySelectorAll('button')||[])button.disabled=true;
+        this.updatePracticeTools();this.renderPills();
         this.hanamaru.classList.remove('show');this.saveDraft();
       }
       async finishPractice(){
-        if(this.transitioning||this.departedPractice===this.practiceId)return;
+        if(this.transitioning||this.finishing||this.departedPractice===this.practiceId||!this.chars.length||!this.chars.every((_,i)=>this.sessions[i]?.complete))return;
+        this.coachSay('ぜんぶ かけたね！','praise');speech.play('complete');
         this.showPracticeEnd();
       }
       async departFinale(){
@@ -755,6 +758,7 @@
           await this.journey?.ready;
           if(wordToken!==this.wordLoadToken)return;
           this.wordDataReady=true;this.journey?.setDataLoading(false);
+          if(!matchingDraft)this.lessonLibrary?.recordPractice(this.word);
           if(matchingDraft && draft.finished)this.showPracticeEnd();
           else if(!matchingDraft && practice===this.practiceId && this.loadedIndex===0) await this.resumeArrival();
           else if(matchingDraft || this.loadedIndex===null){this.awaitingArrival=false;this.journey?.revealPrepared();}
@@ -824,8 +828,10 @@
             thumb.dataset.signature=signature;
           }
           button.onclick=()=>this.travelTo(index);
+          button.disabled=this.practiceEnded();
         });
         document.getElementById('wordProgress').textContent=`いま ${this.cIdx+1}/${this.chars.length}　かけた ${completed}/${this.chars.length}`;
+        this.updatePracticeTools();
       }
 
       templateLines(paths) {
@@ -907,7 +913,7 @@
 
       selectFixed(index, event) {
         if(this.isDown&&event?.pointerType==='pen'&&this.activePointerType==='touch')this.cancelStroke?.();
-        if (this.display.mode !== 'fixed' || !Number.isInteger(index) || index < 0 || index >= this.chars.length ||
+        if (this.practiceEnded() || this.display.mode !== 'fixed' || !Number.isInteger(index) || index < 0 || index >= this.chars.length ||
             this.loading || this.finishing || this.transitioning || this.isDown) return;
         if (event && ((event.pointerType === 'mouse' && event.button !== 0) || this.pointerId != null)) return;
         if (index !== this.cIdx) {
@@ -923,6 +929,7 @@
       sampleStroke(d,w,h){return sampleCharacterPath(d,w,h,this.chars[this.cIdx],this.strokes,this.display.direction);}
 
       render() {
+        this.updatePracticeTools();
         // 描画エンジンを分離し、必要なレイヤーだけを更新できるように最適化
         this.renderTemplate();
         this.renderCompleted();
@@ -1292,6 +1299,22 @@
         this.setStrict(this.level);
       }
 
+      bindSettingsSliders(){
+        for(const slider of document.querySelectorAll('#modalSettings input[type="range"]')){
+          let pointer=null;
+          const move=event=>{
+            if(event.pointerId!==pointer||slider.disabled)return;event.preventDefault();
+            const bounds=slider.getBoundingClientRect(),inset=Math.min(20,bounds.width/2),min=Number(slider.getAttribute('min')??0),max=Number(slider.getAttribute('max')??100),step=Number(slider.getAttribute('step')||1);
+            const ratio=Math.max(0,Math.min(1,(event.clientX-bounds.left-inset)/Math.max(1,bounds.width-2*inset)));
+            const value=Math.min(max,Math.max(min,min+Math.round(ratio*(max-min)/step)*step));slider.value=String(Number(value.toFixed(6)));slider.oninput?.({target:slider,currentTarget:slider});this.saveSettings();
+          };
+          slider.addEventListener('pointerdown',event=>{if(slider.disabled||pointer!==null||event.button>0)return;event.preventDefault();pointer=event.pointerId;slider.setPointerCapture?.(pointer);move(event);},{passive:false});
+          slider.addEventListener('pointermove',move,{passive:false});
+          const end=event=>{if(pointer!==event.pointerId)return;if(event.type==='pointerup')move(event);const id=pointer;pointer=null;try{slider.releasePointerCapture?.(id);}catch{}};
+          for(const type of ['pointerup','pointercancel','lostpointercapture'])slider.addEventListener(type,end);
+          for(const type of ['contextmenu','selectstart','touchstart'])slider.addEventListener(type,event=>event.preventDefault(),{passive:false});
+        }
+      }
       saveSettings() {
         const settings = { baseOpacity: this.baseOpacity, level: this.level, params: this.params,
           hotaru: { enabled: this.hotaru.enabled, once: !!this.hotaru.once, visibleSec: this.hotaru.visibleSec, hiddenSec: this.hotaru.hiddenSec },
@@ -1331,7 +1354,7 @@
       }
 
       inputEnabled() {
-        return this.wordDataReady!==false && this.orientationReady() && !this.preparingWord && !this.awaitingArrival && !this.transitioning && !this.loading && !this.finishing && this.strokes.length > 0 && this.sIdx < this.strokes.length &&
+        return !this.practiceEnded() && this.wordDataReady!==false && this.orientationReady() && !this.preparingWord && !this.awaitingArrival && !this.transitioning && !this.loading && !this.finishing && this.strokes.length > 0 && this.sIdx < this.strokes.length &&
           !document.hidden && !document.getElementById('manualViewer') && !document.querySelector('.modal-overlay.open');
       }
 
@@ -1406,6 +1429,7 @@
           this.travelTo(this.cIdx - 1);
         };
         document.getElementById('btnNext').onclick = () => {
+          if(!this.display.auto&&this.cIdx===this.chars.length-1)return this.finishPractice();
           this.travelTo(this.cIdx + 1);
         };
         document.getElementById('chkOnce').onchange = e => {
@@ -1542,7 +1566,7 @@
         };
         for(const id of ['btnDemo','btnUndo','btnReset','btnGrid','btnGuide','btnPrev','btnNext','btnSkip']){
           const tool=document.getElementById(id),action=tool.onclick;
-          tool.onclick=event=>{if(this.isDown||!this.word||globalThis.MonjiOpening?.active)return;action?.call(tool,event);};
+          tool.onclick=event=>{if(tool.disabled||this.isDown||!this.word||globalThis.MonjiOpening?.active||this.practiceEnded()&&!['btnReset','btnGrid','btnGuide'].includes(id))return;return action?.call(tool,event);};
         }
         // A nonmodal palette does not trap Tab or pause writing, fireflies, or the train.
         modal.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();}});
@@ -1573,18 +1597,31 @@
         await this.journey.refresh(this.chars,this.cIdx,this.sessions,this.practiceLoader||loader,sampleCharacterPath);
         if(this.departedPractice===this.practiceId)this.showPracticeEnd();
         else if(!this.awaitingArrival)this.journey.revealPrepared();
-        this.updateOrientation();return true;
+        this.updateOrientation();if(this.display.auto&&this.sessions[this.cIdx]?.complete)this.scheduleAdvance();return true;
       }
       bindJourneyEvents() {
         for(const id of ['journey-mode','journey-direction','journey-size','journey-train','journey-reduced','journey-auto'])
           document.getElementById(id).addEventListener('change',()=>this.applyJourneySettings());
       }
 
+      practiceEnded(){return !!this.practiceId&&this.departedPractice===this.practiceId;}
+      updatePracticeTools(){
+        const ended=this.practiceEnded(),lastManual=!this.display?.auto&&this.chars?.length>0&&this.cIdx===this.chars.length-1;
+        for(const id of ['btnDemo','btnUndo','btnReset','btnGrid','btnGuide','btnPrev','btnNext','btnSkip']){
+          const button=document.getElementById(id);if(!button)continue;
+          button.disabled=ended&&!['btnReset','btnGrid','btnGuide'].includes(id);
+          if(id==='btnNext'){
+            const label=lastManual?'かきおわり':'つぎの もじ';
+            if(button.getAttribute('aria-label')!==label){const icon=document.createElement('span');icon.textContent=lastManual?'✅':'➡️';const text=document.createElement('span');text.textContent=label;button.replaceChildren(icon,text);button.setAttribute('aria-label',label);}
+            if(!ended&&lastManual)button.disabled=!!this.finishing||!this.strokes?.length||this.sIdx<this.strokes.length||!this.chars.every((_,i)=>this.sessions[i]?.complete);
+          }
+        }
+      }
       scheduleAdvance() {
         clearTimeout(this.autoAdvanceTimer);
-        if(!this.chars.length)return;
+        if(!this.chars.length||this.practiceEnded())return;
         const allDone=this.chars.every((_,i)=>this.sessions[i]?.complete);
-        if(allDone && this.departedPractice!==this.practiceId) {
+        if(allDone && this.display?.auto && this.departedPractice!==this.practiceId) {
           this.finishPractice();
           return;
         }
@@ -1596,7 +1633,7 @@
       }
 
       async travelTo(index) {
-        if (!this.orientationReady() || !Number.isInteger(index) || index < 0 || index >= this.chars.length || index === this.cIdx ||
+        if (this.practiceEnded() || !this.orientationReady() || !Number.isInteger(index) || index < 0 || index >= this.chars.length || index === this.cIdx ||
           this.loading || this.finishing || this.isDown || this.transitioning) return;
         clearTimeout(this.autoAdvanceTimer); clearTimeout(this.stopRequestTimer);
         this.transitioning = true; this.stopHotaru(); this.stopAnim(); this.rememberCurrent();
@@ -1685,11 +1722,11 @@
           button.addEventListener('click',e=>{if(!selecting)return;e.preventDefault();e.stopPropagation();if(!deleting){check.checked=!check.checked;changed();}},true);
           wrapper.append(check,button);
         };
-        const setSelecting=value=>{selecting=value;selectedCards.clear();bulkBar.hidden=!value;chooseDelete.setAttribute('aria-pressed',String(value));body.classList.toggle('archive-selecting',value);if(value)grownup.open=true;body.replaceChildren(note,tabs,...(value?[grownup,wordPage,charPage]:[wordPage,charPage,grownup]));syncCheckboxes();syncDeleteButtons();};
-        const saveStamp=async(members,kind,label)=>{
-          await this.archive.stampRecords(members.map(r=>r.id),kind,label);
+        const setSelecting=value=>{const changed=selecting!==value;selecting=value;selectedCards.clear();bulkBar.hidden=!value;chooseDelete.setAttribute('aria-pressed',String(value));body.classList.toggle('archive-selecting',value);if(value)grownup.open=true;if(changed)body.replaceChildren(note,tabs,...(value?[grownup,wordPage,charPage]:[wordPage,charPage,grownup]));syncCheckboxes();syncDeleteButtons();};
+        const saveStamp=async(members,kind,label,set)=>{
+          const stamp=await this.archive.stampRecords(members.map(r=>r.id),kind,label,set);
           const ids=new Set(members.map(r=>r.id)),field=kind==='word'?'wordStamp':'teacherStamp';
-          for(const record of records)if(ids.has(record.id)){record[field]=label;if(this.unsavedRecords?.[record.id])this.unsavedRecords[record.id][field]=label;}
+          for(const record of records)if(ids.has(record.id)){record[field]=label;record[field+'Set']=stamp.set;record[field+'At']=stamp.at;if(this.unsavedRecords?.[record.id])Object.assign(this.unsavedRecords[record.id],{[field]:label,[field+'Set']:stamp.set,[field+'At']:stamp.at});}
           MonjiWords.refreshStamps(body,records);
         };
         const setDeleteTarget=target=>{deleteTarget=target;syncDeleteButtons();const label=target&&(globalThis.MonjiPrivateFont?.describe(target.value)||target.value);targetInfo.textContent=target?`選択中：${target.kind==='word'?'言葉':'文字'}「${label}」${target.kind==='record'?' '+MonjiWords.childDate(target.date,true)+' の1件':'の全履歴'}`:'削除する言葉、または「１もじずつ」の文字を選んでください。';};
@@ -1736,10 +1773,11 @@
         if(!records.length){const p=document.createElement('p');p.className='album-empty';p.textContent='もじを かいたら、ここに あつまるよ。';container.append(p);return;}
         const list = document.createElement('div'); list.className = 'archive-list';
         const detail = document.createElement('div'); detail.className = 'archive-detail';
-        container.append(list, detail);
+        const sidebar=document.createElement('div');sidebar.className='archive-sidebar';sidebar.append(list);
+        container.append(sidebar, detail);
         const history=document.createElement('div');history.className='album-character-history';history.hidden=true;container.append(history);
         const show = record => {
-          historyActions.reset?.();history.hidden=true;list.hidden=false;detail.hidden=false;container.classList.remove('archive-history-mode');
+          historyActions.reset?.();history.hidden=true;sidebar.hidden=false;list.hidden=false;detail.hidden=false;container.classList.remove('archive-history-mode');
           onSelected?.(record);
           this.replayGeneration++;
           detail.replaceChildren();
@@ -1747,7 +1785,7 @@
           const title = document.createElement('div');title.className='album-piece-title';
           const letter=document.createElement('h3');letter.textContent=record.char;
           const date=document.createElement('span');date.textContent=MonjiWords.childDate(record.date,true);
-          const badge=document.createElement('span');badge.className='album-piece-badge';badge.textContent=record.assisted?'おてつだいと いっしょ':'じぶんで かけたよ';
+          const badge=document.createElement('span');badge.className='album-piece-badge';badge.textContent=record.assisted?'おてつだいと いっしょ':'';badge.hidden=!record.assisted;
           title.append(letter,date,badge);
           const context=document.createElement('p');context.className='album-piece-context';
           const promptText=record.word||record.char;
@@ -1787,7 +1825,7 @@
           const controls=document.createElement('div');controls.className='album-piece-controls';controls.append(replay,star);
           const allDates=document.createElement('button');allDates.className='btn album-show-history';allDates.textContent='ぜんぶを いちらん';
           allDates.onclick=()=>{
-            this.replayGeneration++;history.replaceChildren();history.hidden=false;list.hidden=true;detail.hidden=true;more.hidden=true;container.classList.add('archive-history-mode');
+            this.replayGeneration++;history.replaceChildren();history.hidden=false;sidebar.hidden=true;list.hidden=true;detail.hidden=true;more.hidden=true;container.classList.add('archive-history-mode');
             const back=document.createElement('button');back.className='btn album-back';back.textContent='← おおきく みる';back.onclick=()=>{more.hidden=shown>=records.length;show(record);};
             const heading=document.createElement('h3');heading.textContent=record.char;const bar=document.createElement('div');bar.className='album-word-heading-bar';bar.append(back,heading);history.append(bar);
             const items=records.filter(r=>r.char===record.char).map(r=>({date:r.date,records:[r],target:{kind:'record',id:r.id,value:r.char},open:()=>{more.hidden=shown>=records.length;show(r);}}));
@@ -1808,11 +1846,11 @@
           const info=document.createElement('span');info.className='album-letter-info';
           const character=document.createElement('strong');character.textContent=record.char;
           const date=document.createElement('span');date.textContent=MonjiWords.childDate(record.date);
-          info.append(character,date);button.append(MonjiWords.stampedCanvas(thumb,record),info);button.onclick=()=>show(record);list.append(button);onCard?.(button,{kind:'record',id:record.id,value:record.char});
+          info.append(character,date);button.append(MonjiWords.stampedCanvas(thumb,record,false),info);MonjiWords.stampOverlay(button,[record]);button.onclick=()=>show(record);list.append(button);onCard?.(button,{kind:'record',id:record.id,value:record.char});
         };
         let shown=0;const more=document.createElement('button');more.className='btn album-more';more.textContent='もっと みる';
         const appendPage=()=>{for(const record of records.slice(shown,shown+60))addCard(record);shown+=60;more.hidden=shown>=records.length;};
-        appendPage();more.onclick=appendPage;container.append(more);
+        appendPage();more.onclick=appendPage;sidebar.append(more);
         const selected=records.find(record=>record.id===selectedId);if(selected&&records.indexOf(selected)>=60)addCard(selected);
         if(excludedSelection){
           const note=document.createElement('p');note.className='album-empty';note.textContent='この もじは、ぜんぶ おてつだいで かいたよ。１もじずつの きろくには いれていないよ。';detail.append(note);
@@ -1942,7 +1980,7 @@
           template:this.practiceTemplates?.[ch], formatVersion: 2, favorite: false, source: this.practiceTemplates?.[ch]?.source || (globalThis.MonjiBundledStrokes?.characters?.[ch]
             ? 'KanjiVG bundled snapshot ' + globalThis.MonjiBundledStrokes.snapshot : 'KanjiVG (remote/cache)') };
         const allDone=this.chars.every((_,i)=>this.sessions[i]?.complete);
-        if(allDone){this.coachSay('ぜんぶ かけたね！','praise');speech.play('complete');this.showPracticeEnd();}
+        if(allDone&&this.display.auto){this.coachSay('ぜんぶ かけたね！','praise');speech.play('complete');this.showPracticeEnd();}
         if (!entry.archived) {
           try {
             await this.archive.put(record); entry.archived = true;

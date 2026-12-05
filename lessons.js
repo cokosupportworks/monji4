@@ -14,7 +14,7 @@
  }
  class LessonLibrary{
   constructor(options){
-   this.options=options;this.archive=options.archive;this.records=[];this.generation=0;this.queue=[];this.mode='single';
+   this.options=options;this.archive=options.archive;this.records=[];this.generation=0;this.queue=[];this.mode='single';this.played=[];this.historyWrites=Promise.resolve();
    const get=id=>document.getElementById(id);this.word=get('customInput');this.label=get('customLabel');this.status=get('lessonStatus');
    this.save=get('btnSaveLesson');this.start=get('btnApplyCustom');this.cancel=get('btnCancelLessonEdit');
    this.list=get('savedLessonList');this.trash=get('archivedLessonList');
@@ -30,22 +30,22 @@
 
    this.save.onclick=()=>this.saveWord({id:this.editingId,word:this.word.value,label:this.label.value},false);
    this.start.onclick=()=>{
-    try{const data=normalize({word:this.word.value});if(!this.checkStartOrientation(this.start))return;if(this.options.start(data.word)===false)this.say('いまの もじが おちついてから、もういちど おしてね。');}
+    try{const data=normalize({word:this.word.value});if(!this.checkStartOrientation(this.start))return;if(this.options.start(data.word)===false)this.say('いまの もじが おちついてから、もういちど おしてね。');else this.rememberSource();}
     catch(error){this.say(error.childMessage||'もじを たしかめてね。');}
    };
    this.cancel.onclick=()=>this.clearEditor();
-   get('btnOpenSelect').addEventListener('click',()=>{this.setSource('keys');this.syncDraft();this.refresh();});
+   get('btnOpenSelect').addEventListener('click',()=>{this.setSource(this.lastSource||this.source||'keys');this.syncDraft();this.refresh();const revision=this.sourceRevision;this.historyReady.then(()=>{if(this.sourceRevision===revision)this.setSource(this.lastSource||this.source||'keys');this.drawPlayed();});});
    this.queueList=get('lessonQueueList');this.queueStart=get('btnStartLessonQueue');
    this.queueStart.onclick=()=>{
     try {const pending=this.word.value.trim()?normalize({word:this.word.value}).word:null;const words=[...this.queue,...(pending?[pending]:[])];
      if(!words.length)throw invalid('もじを えらんで おだいを つくってね。');if(words.length>20)throw invalid('おだいは 20こまで ならべられるよ。');
      if(!this.checkStartOrientation(this.queueStart))return;
-     if(this.options.startSequence?.(words)===false)this.say('いまの もじが おちついてから、おしてね。');
+     if(this.options.startSequence?.(words)===false)this.say('いまの もじが おちついてから、おしてね。');else this.rememberSource();
     }catch(error){this.say(error.childMessage||'おだいを たしかめてね。');}
    };
    get('btnClearLessonQueue').onclick=()=>{this.queue=[];this.clearEditor();};
    for(const [id,kind]of [['btnDakuten','dakuten'],['btnHandakuten','handakuten'],['btnSmallKana','small']])get(id).onclick=()=>this.modifyLast(kind);
-   get('btnSourceKeys').onclick=()=>this.setSource('keys');get('btnSourceSaved').onclick=()=>this.setSource('saved');
+   get('btnSourceHistory').onclick=()=>this.setSource('history');get('btnSourceKeys').onclick=()=>this.setSource('keys');get('btnSourceSaved').onclick=()=>this.setSource('saved');
    get('btnSingleMode').onclick=()=>this.setMode('single');get('btnSequenceMode').onclick=()=>this.setMode('sequence');
    get('btnDraftBackspace').onclick=()=>{const rest=letters(this.word.value).slice(0,-1);this.word.value=root.MonjiText?.join?root.MonjiText.join(rest):rest.join('');this.syncDraft();};
    get('btnDraftClear').onclick=()=>{this.word.value='';this.syncDraft();};
@@ -59,6 +59,7 @@
    };this.word.onkeydown=e=>{if(this.deletePrivate(e))return;if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();this.mode==='single'?this.start.click():this.queueStart.click();}};
    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&!document.querySelector('#orientationPopup.open')&&get('modalSelect').classList.contains('open'))get('btnCloseSelect').click();});
    this.drawQueue();this.setMode('single');this.setSource('keys');
+   this.historyReady=this.loadPlayed();
    if(root.ResizeObserver){this.composerObserver=new root.ResizeObserver(()=>this.queueLabelFit());const panel=document.querySelector('#modalSelect .selection-composer');if(panel)this.composerObserver.observe(panel);}
    root.addEventListener?.('resize',()=>this.queueLabelFit());
    document.fonts?.ready?.then(()=>this.queueLabelFit());
@@ -101,8 +102,35 @@
    this.options.onOrientationRequired?.(button);return false;
   }
   setSource(source){
-   this.source=source;document.getElementById('presetPanel').hidden=source!=='keys';document.getElementById('savedLessonsPanel').hidden=source!=='saved';
+   this.sourceRevision=(this.sourceRevision||0)+1;this.source=source;document.getElementById('presetPanel').hidden=source!=='keys';document.getElementById('savedLessonsPanel').hidden=source!=='saved';document.getElementById('playedLessonsPanel').hidden=source!=='history';document.getElementById('btnSourceHistory').setAttribute('aria-pressed',String(source==='history'));if(source==='history')this.drawPlayed();
    document.getElementById('btnSourceKeys').setAttribute('aria-pressed',String(source==='keys'));document.getElementById('btnSourceSaved').setAttribute('aria-pressed',String(source==='saved'));
+  }
+  async loadPlayed(){
+   try{
+    const saved=await this.archive.state?.('playedLessons');const source=await this.archive.state?.('lessonSource');
+    if(!this.sourceRemembered&&['keys','history','saved'].includes(source))this.lastSource=source;
+    const rows=Array.isArray(saved)?saved:(await this.archive.list?.()||[]).map(r=>({word:r.word||r.char,at:r.practiceStartedAt||r.date}));
+    const seen=new Set();this.played=[];for(const row of rows){try{const word=normalize({word:row.word}).word;if(!seen.has(word)){seen.add(word);this.played.push({word,at:row.at||''});}}catch{}if(this.played.length===20)break;}
+    this.drawPlayed();
+   }catch{this.say('やった おだいを ひらけなかったよ。');}
+  }
+  rememberSource(){this.sourceRemembered=true;this.lastSource=this.source;Promise.resolve(this.archive.saveState?.('lessonSource',this.lastSource)).catch(()=>this.say('タブを おぼえられなかったよ。'));}
+  async recordPractice(word){
+   await this.historyReady;try{word=normalize({word}).word;}catch{return;}
+   this.played=[{word,at:new Date().toISOString()},...this.played.filter(r=>r.word!==word)].slice(0,20);this.drawPlayed();return this.savePlayed();
+  }
+  savePlayed(){const copy=this.played.map(r=>({...r}));this.historyWrites=this.historyWrites.catch(()=>{}).then(()=>this.archive.saveState?.('playedLessons',copy));return this.historyWrites.then(()=>true,()=>{this.say('りれきを セーブできなかったよ。');return false;});}
+  drawPlayed(){
+   const list=document.getElementById('playedLessonList');if(!list)return;list.replaceChildren();
+   for(const record of this.played){const row=document.createElement('div');row.className='played-lesson';const label=document.createElement('strong');label.textContent=record.word;
+    const choose=document.createElement('button');choose.className='btn';choose.textContent='おだいにいれる';choose.onclick=()=>this.choose({...record,id:null});
+    const remove=document.createElement('button');remove.className='btn';remove.textContent='けす';remove.onclick=async()=>{remove.disabled=true;const index=this.played.indexOf(record);this.played=this.played.filter(r=>r.word!==record.word);this.drawPlayed();if(!await this.savePlayed()){if(!this.played.some(r=>r.word===record.word))this.played.splice(Math.max(0,index),0,record);this.played=this.played.slice(0,20);this.drawPlayed();}};row.append(label,choose,remove);list.append(row);
+   }
+   if(!this.played.length){const p=document.createElement('p');p.textContent='まだ やった おだいは ないよ。';list.append(p);}
+  }
+  async deleteSaved(record){
+   if(this.busy||typeof root.window?.confirm!=='function'||!root.window.confirm('ほんとうに けしても いいですか？'))return;
+   this.lock(true);try{await this.archive.deleteLesson(record.id);if(this.editingId===record.id)this.clearEditor();if(this.selectedLessonId===record.id)this.selectedLessonId=null;await this.refresh();this.say('おだいブックから けしたよ。');}catch{this.say('けせなかったよ。もういちど ためしてね。');}finally{this.lock(false);}
   }
   setMode(mode){
    this.mode=mode;const sequence=mode==='sequence';document.getElementById('lessonQueuePanel').hidden=!sequence;document.getElementById('btnQueueDraft').hidden=!sequence;this.start.hidden=sequence;this.queueStart.hidden=!sequence;
@@ -151,7 +179,7 @@
    if(!next){this.say('この もじは かえられないよ。ほかの もじを えらんでね。');return;}
    chars[chars.length-1]=next;this.word.value=root.MonjiText?.join?root.MonjiText.join(chars):chars.join('');this.syncDraft();this.say('');
   }
-  choose(record){if(this.busy)return;this.lockKeyboard();this.selectedLessonId=record.id;this.updateSelection();this.editingId=null;this.cancel.hidden=true;this.save.textContent='このおだいをとうろくする';this.word.value=record.word;this.label.value='';this.syncDraft();this.say('おだいに いれたよ。たしかめてから「はじめる」を おしてね。');}
+  choose(record){if(this.busy)return;this.lockKeyboard();this.selectedLessonId=record.id;this.updateSelection();this.editingId=null;this.cancel.hidden=true;this.save.textContent='おだいブックにセーブする';this.word.value=record.word;this.label.value='';this.syncDraft();this.say('おだいに いれたよ。たしかめてから「はじめる」を おしてね。');}
   syncDraft(){
    const chars=letters((root.MonjiText?.normalize||(s=>s.normalize('NFC')))(this.word.value));
    const word=root.MonjiText?.join?root.MonjiText.join(chars):chars.join('');
@@ -181,7 +209,7 @@
     const remove=document.createElement('button');remove.className='btn';remove.textContent='はずす';remove.setAttribute('aria-label',`${index+1}こめを はずす`);remove.onclick=()=>{if(draft)this.clearEditor();else{this.queue.splice(index,1);this.drawQueue();}};
     const move=delta=>{
      if(entries.length>20){this.say('おだいは 20こまで ならべられるよ。');return;}
-     if(pending){try{normalize({word:pending});}catch(error){this.say(error.childMessage);return;}this.queue.push(pending);this.word.value='';this.editingId=null;this.label.value='';this.cancel.hidden=true;this.save.textContent='このおだいをとうろくする';}
+     if(pending){try{normalize({word:pending});}catch(error){this.say(error.childMessage);return;}this.queue.push(pending);this.word.value='';this.editingId=null;this.label.value='';this.cancel.hidden=true;this.save.textContent='おだいブックにセーブする';}
      const next=index+delta;if(next<0||next>=this.queue.length)return;
      [this.queue[index],this.queue[next]]=[this.queue[next],this.queue[index]];this.drawQueue();
     };
@@ -198,7 +226,7 @@
   clearEditor(){
    this.paletteCaret=null;this.lockKeyboard();
    this.editingId=null;this.word.value='';this.label.value='';this.cancel.hidden=true;
-   this.save.textContent='このおだいをとうろくする';this.syncDraft();
+   this.save.textContent='おだいブックにセーブする';this.syncDraft();
   }
   edit(record){
    if(this.busy)return;this.editingId=record.id;this.word.value=record.word;this.label.value=record.label===record.word?'':record.label;
@@ -218,16 +246,16 @@
    try{
     const result=await this.archive.saveLesson({...data,label:input.label});
     this.lastSavedId=result.lesson.id;this.selectedLessonId=result.lesson.id;
-    if(clear)this.clearEditor();else{this.editingId=null;this.label.value='';this.cancel.hidden=true;this.save.textContent='このおだいをとうろくする';this.syncDraft();}
+    if(clear)this.clearEditor();else{this.editingId=null;this.label.value='';this.cancel.hidden=true;this.save.textContent='おだいブックにセーブする';this.syncDraft();}
     if(!await this.refresh()){this.say('おだいは のこしたよ。いちらんを ひらきなおしてね。');return;}
-    this.say(result.action==='restored'?'おだいを もどしたよ。':result.action==='existing'?'この おだいは、もう あるよ。':result.action==='updated'?'おだいを なおしたよ。':'おだいを とうろくしたよ。「とうろくした おだい」から えらべるよ。');
+    this.say(result.action==='restored'?'おだいを もどしたよ。':result.action==='existing'?'この おだいは、もう あるよ。':result.action==='updated'?'おだいを なおしたよ。':'おだいを セーブしたよ。「おだいブック」から えらべるよ。');
    }catch(error){this.say(error.childMessage||'おだいを のこせなかったよ。おとなのひとに おしえてね。');}
    finally{this.lock(false);}
   }
   async shelve(record,archived){
    if(this.busy)return;this.lock(true);
-   try{const result=await this.archive.archiveLesson(record.id,archived);if(!result)throw new Error('missing');if(this.editingId===record.id)this.clearEditor();await this.refresh();this.say(archived?'おだいを しまったよ。「しまった おだい」から もどせるよ。':'おだいを もどしたよ。');}
-   catch{this.say('おだいを しまいなおせなかったよ。もういちど ためしてね。');}
+   try{const result=await this.archive.archiveLesson(record.id,archived);if(!result)throw new Error('missing');if(this.editingId===record.id)this.clearEditor();await this.refresh();this.say(archived?'おだいをかくしたよ。「かくしたおだい」から もどせるよ。':'おだいを もどしたよ。');}
+   catch{this.say('おだいを かくせなかったよ。もういちど ためしてね。');}
    finally{this.lock(false);}
   }
   draw(){
@@ -244,17 +272,17 @@
     const tools=document.createElement('div');tools.className='lesson-tools';
     if(restoring){const restore=document.createElement('button');restore.className='btn';restore.textContent='もどす';restore.onclick=()=>this.shelve(record,false);tools.append(restore);choose.disabled=true;}
     else{
-     const edit=document.createElement('button');edit.className='btn';edit.textContent='なおす';edit.onclick=()=>this.edit(record);
-     const hide=document.createElement('button');hide.className='btn';hide.textContent='しまう';hide.onclick=()=>this.shelve(record,true);tools.append(edit,hide);
+     const edit=document.createElement('button');edit.className='btn';edit.textContent='かきなおす';edit.onclick=()=>this.edit(record);
+     const hide=document.createElement('button');hide.className='btn';hide.textContent='かくす';hide.onclick=()=>this.shelve(record,true);const remove=document.createElement('button');remove.className='btn';remove.textContent='けす';remove.onclick=()=>this.deleteSaved(record);tools.append(edit,remove,hide);
 
     }
-    if(restoring)row.append(choose,tools);else{const management=document.createElement('details');const summary=document.createElement('summary');summary.textContent='なおす・しまう';management.className='lesson-management';management.append(summary,tools);row.append(choose,management);}return row;
+    if(restoring)row.append(choose,tools);else{const management=document.createElement('details');const summary=document.createElement('summary');summary.textContent='かきなおす・けす・かくす';management.className='lesson-management';management.append(summary,tools);row.append(choose,management);}return row;
    };
    const append=()=>{for(const record of active.slice(shown,shown+24))this.list.append(card(record,false));shown+=24;more.hidden=shown>=active.length;};
    append();more.onclick=append;this.list.append(more);
-   if(!active.length){const empty=document.createElement('p');empty.className='lesson-empty';empty.textContent='まだ おだいが ないよ。もじを おして つくり、とうろくしてね。';this.list.append(empty);}
+   if(!active.length){const empty=document.createElement('p');empty.className='lesson-empty';empty.textContent='まだ おだいが ないよ。もじを おして つくり、セーブしてね。';this.list.append(empty);}
    for(const record of archived)this.trash.append(card(record,true));
-   if(!archived.length){const empty=document.createElement('p');empty.textContent='しまった おだいは ないよ。';this.trash.append(empty);}
+   if(!archived.length){const empty=document.createElement('p');empty.textContent='かくしたおだいは ないよ。';this.trash.append(empty);}
   }
  }
  root.MonjiLessons={normalize,invalid,LessonLibrary};

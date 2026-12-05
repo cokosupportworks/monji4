@@ -213,39 +213,34 @@
 #modalRecord .album-history-list {grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;}
 @media(max-width:700px){#modalRecord .album-history-list {grid-template-columns:repeat(2,minmax(0,1fr));}#modalRecord .album-history-card .album-history-date {font-size:12px;}}
 
-/* Stamp seals live in their own paper margin, outside every ink canvas. */
+/* Supplied transparent PNG stamps, placed at the paper edges shown in the reference. */
 #modalRecord .album-stamped-letter {display:block;position:relative;flex:1 1 0;max-width:70px;min-width:0;}
 #modalRecord .album-stamped-letter:has(.album-letter-thumb) {width:64px;flex:none;max-width:none;}
-#modalRecord .album-stamped-detail {width:min(100%,360px,max(120px,calc(100dvh - 310px)));}
+#modalRecord .teacher-stamp-slot {display:flex;justify-content:flex-end;align-items:center;gap:2px;min-width:0;}
+#modalRecord img.teacher-stamp {display:block;position:static;flex:0 1 auto;width:84px;height:84px;min-width:0;object-fit:contain;border:0;outline:0;border-radius:0;padding:0;margin:0;background:none;transform:none;pointer-events:none;}
+#modalRecord.archive-stamps-hidden .teacher-stamp-slot {display:none;}
+#modalRecord .word-book-entry>.teacher-stamp-slot {position:absolute;right:10px;top:88px;width:calc(100% - 24px);height:42px;pointer-events:none;}
+#modalRecord .word-book-entry>.teacher-stamp-slot img {width:42px;height:42px;}
+#modalRecord .word-book-entry:has(>.teacher-stamp-slot:not([hidden])) .album-cover-preview {height:112px;min-height:112px;padding-bottom:38px;align-items:flex-start;}
+#modalRecord .word-book-entry:has(>.teacher-stamp-slot:not([hidden])) canvas.album-cover-canvas {max-height:64px;object-fit:contain;}
+#modalRecord .archive-letter-card {position:relative;}
+#modalRecord .archive-letter-card:has(>.teacher-stamp-slot:not([hidden])) {padding-right:48px;}
+#modalRecord .archive-letter-card>.teacher-stamp-slot {position:absolute;right:5px;top:5px;width:36px;height:36px;}
+#modalRecord .archive-letter-card>.teacher-stamp-slot img {width:36px;height:36px;}
+#modalRecord .album-stamped-detail {position:relative;width:min(100%,360px,max(120px,calc(100dvh - 310px)));}
 #modalRecord .album-stamped-detail .archive-canvas {display:block;width:100%;}
-#modalRecord .teacher-stamp-slot {display:block;position:static;align-self:flex-end;text-align:right;margin:10px 5px 6px;grid-column:1 / -1;}
-#modalRecord .teacher-stamp-slot:has(.teacher-stamp:empty),
-#modalRecord .word-stamp-paper:has(.teacher-stamp:empty),
-#modalRecord.archive-stamps-hidden .teacher-stamp-slot,
-#modalRecord.archive-stamps-hidden .word-stamp-paper {display:none;}
-#modalRecord .teacher-stamp {position:relative;display:inline-grid;place-items:center;box-sizing:border-box;width:148px;min-height:96px;padding:28px 7px 20px;border:5px double #a63848;border-radius:48%;outline:1px solid rgba(166,56,72,.45);outline-offset:3px;color:#a63848;background:radial-gradient(circle at 20% 35%,rgba(166,56,72,.08) 0 1px,transparent 1.5px) 0 0/7px 9px,#fffdf6;font-size:17px;font-weight:700;line-height:1.35;letter-spacing:.02em;text-align:center;transform:rotate(-4deg);pointer-events:none;}
-#modalRecord .teacher-stamp::before {content:'✿';position:absolute;top:2px;left:0;right:0;font-size:23px;line-height:1;}
-#modalRecord .teacher-stamp::after {content:'★  ★  ★';position:absolute;bottom:3px;left:0;right:0;font-size:11px;letter-spacing:.18em;}
-#modalRecord .teacher-stamp[data-tone="care"] {border-radius:14px;}
-#modalRecord .teacher-stamp[data-tone="care"]::before {content:'✎';}
-#modalRecord .teacher-stamp[data-tone="care"]::after {content:'•  •  •';}
-#modalRecord .teacher-stamp[data-tone="seen"] {border-radius:50%;}
-#modalRecord .teacher-stamp[data-tone="seen"]::before {content:'✓';}
-#modalRecord .teacher-stamp[data-tone="seen"]::after {content:'—  ✿  —';}
-#modalRecord .teacher-stamp[data-long="true"] {font-size:14px;}
-#modalRecord .teacher-stamp:empty {display:none;}
-#modalRecord .album-stamped-letter .teacher-stamp-slot {margin:5px 0 0;text-align:center;}
-#modalRecord .album-stamped-letter .teacher-stamp {width:100%;min-height:0;padding:3px 2px;border-width:3px;outline:0;border-radius:8px;font-size:9px;transform:none;}
-#modalRecord .album-stamped-letter .teacher-stamp::before,
-#modalRecord .album-stamped-letter .teacher-stamp::after {display:none;}
-#modalRecord .word-book-entry>.teacher-stamp-slot .teacher-stamp {width:112px;min-height:66px;padding:20px 4px 13px;font-size:12px;}
-#modalRecord .word-book-entry>.teacher-stamp-slot .teacher-stamp[data-long="true"] {font-size:10px;}
-#modalRecord .word-book-entry>.teacher-stamp-slot .teacher-stamp::before {font-size:17px;}
-#modalRecord .word-book-entry>.teacher-stamp-slot .teacher-stamp::after {font-size:8px;}
+#modalRecord .album-stamped-detail:has(>.teacher-stamp-slot:not([hidden])) {width:min(100%,450px,max(210px,calc(100dvh - 220px)));}
+#modalRecord .album-stamped-detail:has(>.teacher-stamp-slot:not([hidden])) .archive-canvas {width:calc(100% - 90px);}
+#modalRecord .album-stamped-detail>.teacher-stamp-slot {position:absolute;right:0;bottom:8px;width:84px;height:84px;}
+#modalRecord .word-sheet:has(>.teacher-stamp-slot:not([hidden])) {padding-bottom:100px;}
+#modalRecord .word-sheet>.teacher-stamp-slot {position:absolute;right:10px;bottom:8px;height:84px;width:calc(100% - 20px);}
+#modalRecord .word-sheet-tile>.teacher-stamp-slot {height:44px;}
+#modalRecord .word-sheet-tile>.teacher-stamp-slot img {width:44px;height:44px;}
 #modalRecord .teacher-stamp-editor {display:block;box-sizing:border-box;width:100%;padding:10px;}
 #modalRecord .teacher-stamp-editor summary {cursor:pointer;font-size:14px;margin-bottom:8px;}
 #modalRecord .teacher-stamp-editor select {max-width:100%;margin-right:8px;}
 #modalRecord .teacher-stamp-editor [role="status"] {display:block;margin-top:6px;}
+#modalRecord .teacher-stamp-preview {display:inline-block;vertical-align:middle;width:80px;height:80px;object-fit:contain;}
 #modalRecord #btnToggleArchiveStamps {margin-left:auto;border:1px solid #c6d5bf;border-radius:10px;font-size:14px;white-space:nowrap;}
 #modalRecord .album-adult-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
 #modalRecord .album-adult-actions>.btn {width:auto;max-width:100%;min-height:44px;flex:0 1 auto;padding:8px 12px;font-size:14px;}
@@ -257,4 +252,30 @@
  #modalRecord .album-stamped-letter:has(.album-letter-thumb) {width:43px;}
  #modalRecord #btnToggleArchiveStamps {flex:0 0 auto;}
 }
-#modalRecord .album-cover-preview:has(.album-stamped-letter .teacher-stamp:not(:empty)) {height:auto;min-height:112px;}
+
+
+@media(max-width:700px){
+ #modalRecord .word-book-entry>.teacher-stamp-slot {top:80px;}
+ #modalRecord .album-stamped-detail:has(>.teacher-stamp-slot:not([hidden])) {width:min(100%,360px);}
+ #modalRecord .album-stamped-detail:has(>.teacher-stamp-slot:not([hidden])) .archive-canvas {width:100%;}
+ #modalRecord .album-stamped-detail>.teacher-stamp-slot {position:static;width:100%;height:72px;}
+ #modalRecord .album-stamped-detail>.teacher-stamp-slot img {width:72px;height:72px;}
+}
+
+/* Constrain the initial list before any card is selected or fonts finish loading. */
+#modalRecord #archiveCharPage {min-width:0;}
+#modalRecord .archive-list {box-sizing:border-box;width:100%;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr);overflow-x:hidden;scrollbar-gutter:stable;}
+#modalRecord .archive-list>.archive-select-card {box-sizing:border-box;width:100%;min-width:0;max-width:100%;}
+#modalRecord .archive-list .archive-letter-card {box-sizing:border-box;width:100%;min-width:0;max-width:100%;border-width:2px;}
+#modalRecord .album-letter-info {flex:1 1 0;min-width:0;}
+#modalRecord .album-letter-info>span {white-space:normal;overflow-wrap:anywhere;}
+/* The paper uses RTL columns for vertical words, but stamp strips always run LTR. */
+#modalRecord .teacher-stamp-slot {direction:ltr;}
+#modalRecord .word-sheet>.teacher-stamp-slot {left:auto;right:10px;justify-content:flex-end;}
+#modalRecord .word-sheet[data-direction="vertical"] {grid-auto-columns:minmax(0,184px);}
+#modalRecord .word-sheet[data-direction="vertical"] .word-sheet-tile {max-width:none;padding:5px 53px 5px 5px;}
+#modalRecord .word-sheet[data-direction="vertical"] .word-sheet-tile>.teacher-stamp-slot {position:absolute;right:5px;top:calc(50% - 22px);width:44px;height:44px;}
+@media(max-width:700px){
+ #modalRecord .archive-list {grid-template-columns:repeat(2,minmax(0,1fr));}
+ #modalRecord .word-sheet[data-direction="vertical"] {grid-auto-columns:minmax(0,158px);}
+}

@@ -1,0 +1,60 @@
+/* Shared full-screen windows; the floating practice tools remain independent. */
+.modal-overlay:not(#modalTools) {padding:0!important;}
+.modal-overlay:not(#modalTools)>.modal {box-sizing:border-box;width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;margin:0;}
+#modalRecord .modal-head,#modalSelect .modal-head,#modalSettings .modal-head,#modalTemplate .modal-head {box-sizing:border-box;height:60px;min-height:60px;flex-shrink:0;padding:12px 18px;gap:10px;font-size:18px;}
+#modalRecord #albumTitle,#modalTemplate .modal-head h2 {font-size:18px;margin:0;line-height:1.2;}
+#modalRecord .album-title-firefly {width:34px;height:34px;}
+#modalRecord .modal-head>.btn,#modalSelect .modal-head>.btn,#modalSettings .modal-head>.btn,#modalTemplate .modal-head>.btn {box-sizing:border-box;height:34px;min-height:34px;min-width:0;padding:5px 10px;font-size:13px;line-height:20px;border-radius:12px;white-space:nowrap;}
+#modalSettings {user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+#modalSettings input[type="range"] {box-sizing:border-box;appearance:none;-webkit-appearance:none;width:100%;height:48px;margin:2px 0;border:0;background:transparent;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;}
+#modalSettings input[type="range"]::-webkit-slider-runnable-track {height:8px;border-radius:8px;background:#b8c9b8;}
+#modalSettings input[type="range"]::-webkit-slider-thumb {appearance:none;-webkit-appearance:none;width:40px;height:40px;margin-top:-16px;border:3px solid #fff;border-radius:50%;background:#45684d;box-shadow:0 1px 5px #758575;}
+#modalSettings input[type="range"]::-moz-range-track {height:8px;border-radius:8px;background:#b8c9b8;}
+#modalSettings input[type="range"]::-moz-range-thumb {width:36px;height:36px;border:3px solid #fff;border-radius:50%;background:#45684d;}
+#modalSettings input[type="range"]:focus-visible {outline:3px solid #41654e;outline-offset:2px;}
+#modalSelect .selection-start {background:#f3c6d2;border-color:#d99bad;color:#42333a;box-shadow:0 3px 0 #d99bad;}
+#modalSelect .draft-tools #btnQueueDraft {background:#476e53;border-color:#365840;color:#fff;}
+#modalSelect .played-lesson {display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #cbd9c5;border-radius:12px;min-width:0;}
+#modalSelect .played-lesson strong {flex:1;min-width:0;overflow-wrap:anywhere;}
+#modalSelect .played-lesson .btn {flex:none;min-height:44px;}
+#modalSelect .selection-source-tabs .btn {white-space:nowrap;padding-inline:8px;}
+@media(max-width:700px){
+ #modalSelect .selection-source-tabs .btn {font-size:12px;}
+ #modalSelect .played-lesson {flex-wrap:wrap;}
+ #modalSelect .played-lesson strong {flex-basis:100%;}
+}
+.modal-overlay:not(#modalTools)>.modal {padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);}
+
+/* Fill the keyboard column with its scroll area instead of a viewport-height cap. */
+#modalSelect .modal-body {overflow:hidden;min-height:0;}
+#modalSelect .modal-body>.preset-panel {flex:1 1 0;display:flex;flex-direction:column;height:100%;min-height:0;}
+#modalSelect .preset-panel>* {flex:none;}
+#modalSelect .preset-panel>#charGrid {flex:1 1 0;height:auto;min-height:0;max-height:none;overflow-y:auto;}
+#modalSelect .modal-body>.saved-lessons-section,
+#modalSelect .modal-body>.played-lessons-section {box-sizing:border-box;flex:1 1 0;height:100%;min-height:0;max-width:100%;overflow-y:auto;overflow-x:hidden;}
+#modalSelect #playedLessonList {display:flex;flex-direction:column;gap:10px;min-width:0;width:100%;}
+#modalSelect .played-lesson {box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;width:100%;max-width:100%;gap:8px;padding:10px;}
+#modalSelect .played-lesson>strong {min-width:0;font-size:18px;line-height:1.5;overflow-wrap:anywhere;white-space:normal;}
+#modalSelect .played-lesson>.btn {width:auto;min-height:44px;padding:8px 10px;font-size:14px;white-space:nowrap;}
+/* The sidebar and detail each own their scrolling, using all remaining album height. */
+#modalRecord .modal-body:has(>#archiveCharPage:not([hidden])) {overflow:hidden;}
+#modalRecord #archiveCharPage {flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;}
+#modalRecord .archive-sidebar {display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;height:100%;}
+#modalRecord .archive-sidebar>.archive-list {flex:1 1 0;min-height:0;max-height:none;align-content:start;}
+#modalRecord .archive-sidebar>.album-more {flex:none;margin:0 auto;}
+#modalRecord .archive-detail {min-width:0;min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;}
+#modalRecord .album-character-history {min-height:0;overflow-y:auto;}
+#modalRecord .album-grownup {flex:none;}
+#modalRecord .archive-selecting #archiveCharPage,
+#modalRecord #archiveCharPage.archive-history-mode {grid-template-rows:minmax(0,1fr);}
+@media(max-width:700px){
+ #modalRecord #archiveCharPage {grid-template-rows:minmax(120px,.35fr) minmax(0,1fr);}
+ #modalRecord .archive-sidebar {grid-column:1;grid-row:1;}
+ #modalRecord .archive-detail {grid-column:1;grid-row:2;}
+ #modalRecord .archive-selecting #archiveCharPage,
+ #modalRecord #archiveCharPage.archive-history-mode {grid-template-rows:minmax(0,1fr);}
+ #modalRecord .album-character-history {grid-row:1;}
+ #modalSelect .played-lesson {gap:6px;}
+}
+#modalRecord .modal-body:has(>.album-grownup[open]):not(.archive-selecting) {overflow-y:auto;}
+#modalRecord .modal-body:has(>.album-grownup[open]):not(.archive-selecting) #archiveCharPage {flex:1 0 260px;}

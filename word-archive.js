@@ -2,26 +2,46 @@
  'use strict';
  const splitCharacters=value=>(root.MonjiText?.split||Array.from)(value);
  const TEACHER_STAMPS=['みました','がんばろう','れんしゅうしよう','もっとれんしゅう','ていねいに','きをつけて','いいね','よくなってきた','きれいです','とてもきれい','かんぺき！','すばらしい','よくできました'];
- function stampOverlay(host,records,kind='character'){
-  const stamp=document.createElement('span');stamp.className='teacher-stamp';stamp.dataset.stampIds=JSON.stringify(records.filter(Boolean).map(r=>r.id));stamp.dataset.stampKind=kind;
-  const field=kind==='word'?'wordStamp':'teacherStamp';stamp.textContent=records.find(r=>r?.[field])?.[field]||'';
-  stamp.dataset.tone=['がんばろう','れんしゅうしよう','もっとれんしゅう','ていねいに','きをつけて'].includes(stamp.textContent)?'care':stamp.textContent==='みました'?'seen':'praise';stamp.dataset.long=String(stamp.textContent.length>6);
-  const slot=document.createElement('span');slot.className='teacher-stamp-slot';slot.append(stamp);host.append(slot);return stamp;
+ function stampImage(label,set='s'){
+  const index=TEACHER_STAMPS.indexOf(label)+1;if(!index)return '';
+  return set==='c'?`stamp_c/stamp_c${String(index).padStart(2,'0')}.png`:`stamp_s/stamp_s${index}.png`;
  }
- function stampedCanvas(canvas,record){const wrap=document.createElement('span');wrap.className='album-stamped-letter';wrap.append(canvas);stampOverlay(wrap,[record]);return wrap;}
+ function stampEntries(records,kind,limit=1){
+  const groups=new Map();
+  for(const scope of kind==='collection'?['word','character']:[kind])for(const record of records.filter(Boolean)){
+   const field=scope==='word'?'wordStamp':'teacherStamp';if(!TEACHER_STAMPS.includes(record[field]))continue;
+   const key=scope==='word'?'word:'+JSON.stringify([record.word||record.char,record.practiceId||record.id]):'character:'+record.id;
+   const entry={label:record[field],set:record[field+'Set']==='c'?'c':'s',date:record[field+'At']||record.date||'',key};
+   const old=groups.get(key);if(!old||entry.date>old.date)groups.set(key,entry);
+  }
+  return [...groups.values()].sort((a,b)=>b.date.localeCompare(a.date)||b.key.localeCompare(a.key)).slice(0,limit);
+ }
+ function paintStamps(slot,records){
+  slot.replaceChildren();
+  for(const entry of stampEntries(records,slot.dataset.stampKind,Number(slot.dataset.stampLimit)||1)){
+   const img=document.createElement('img');img.className='teacher-stamp';img.src=stampImage(entry.label,entry.set);img.alt=entry.label;img.setAttribute('alt',entry.label);img.dataset.stampSet=entry.set;img.dataset.stampDate=entry.date;img.draggable=false;slot.append(img);
+  }
+  slot.hidden=!slot.children.length;
+ }
+ function stampOverlay(host,records,kind='character',limit=1){
+  const slot=document.createElement('span');slot.className='teacher-stamp-slot';slot.dataset.stampIds=JSON.stringify(records.filter(Boolean).map(r=>r.id));slot.dataset.stampKind=kind;slot.dataset.stampLimit=String(limit);paintStamps(slot,records);host.append(slot);return slot;
+ }
+ function stampedCanvas(canvas,record,withStamp=true){const wrap=document.createElement('span');wrap.className='album-stamped-letter';wrap.append(canvas);if(withStamp)stampOverlay(wrap,[record]);return wrap;}
  function refreshStamps(container,records){
   const byId=new Map(records.map(r=>[r.id,r]));
-  for(const el of container.querySelectorAll('.teacher-stamp')){const field=el.dataset.stampKind==='word'?'wordStamp':'teacherStamp';el.textContent=JSON.parse(el.dataset.stampIds).map(id=>byId.get(id)).find(r=>r?.[field])?.[field]||'';el.dataset.tone=['がんばろう','れんしゅうしよう','もっとれんしゅう','ていねいに','きをつけて'].includes(el.textContent)?'care':el.textContent==='みました'?'seen':'praise';el.dataset.long=String(el.textContent.length>6);}
+  for(const slot of container.querySelectorAll('.teacher-stamp-slot'))paintStamps(slot,JSON.parse(slot.dataset.stampIds).map(id=>byId.get(id)).filter(Boolean));
  }
  function stampEditor(records,kind,save){
   const box=document.createElement('details');box.className='teacher-stamp-editor teacher-metadata';const summary=document.createElement('summary');summary.textContent='教師のスタンプ';box.append(summary);
-  const select=document.createElement('select');select.className='album-date-select';select.setAttribute('aria-label','教師のスタンプを選ぶ');
+  const select=document.createElement('select');select.className='album-date-select stamp-label-select';select.setAttribute('aria-label','教師のスタンプを選ぶ');
   for(const label of ['',...TEACHER_STAMPS]){const option=document.createElement('option');option.value=label;option.textContent=label||'スタンプなし（取り消す）';select.append(option);}
-  select.value=records.find(r=>r?.[kind==='word'?'wordStamp':'teacherStamp'])?.[kind==='word'?'wordStamp':'teacherStamp']||'';
-  const apply=document.createElement('button');apply.className='btn';apply.textContent='このスタンプを押す';
-  const status=document.createElement('span');status.setAttribute('role','status');
-  apply.onclick=async()=>{if(apply.disabled)return;apply.disabled=true;select.disabled=true;try{await save(records,kind,select.value);status.textContent=select.value?'スタンプを保存しました。':'スタンプを取り消しました。';}catch{status.textContent='保存できませんでした。もう一度お試しください。';}finally{apply.disabled=false;select.disabled=false;}};
-  box.append(select,apply,status);return box;
+  const field=kind==='word'?'wordStamp':'teacherStamp',current=records.find(r=>r?.[field]);select.value=current?.[field]||'';
+  const set=document.createElement('select');set.className='album-date-select stamp-set-select';set.setAttribute('aria-label','スタンプセット');
+  for(const [value,text]of [['s','小学生向け（かわいい）'],['c','中学生以上向け']]){const option=document.createElement('option');option.value=value;option.textContent=text;set.append(option);}set.value=current?.[field+'Set']||'s';
+  const preview=document.createElement('img');preview.className='teacher-stamp-preview';preview.alt='選んだスタンプ';const update=()=>{preview.src=stampImage(select.value,set.value);preview.hidden=!select.value;};select.onchange=set.onchange=update;update();
+  const apply=document.createElement('button');apply.className='btn';apply.textContent='このスタンプを押す';const status=document.createElement('span');status.setAttribute('role','status');
+  apply.onclick=async()=>{if(apply.disabled)return;apply.disabled=select.disabled=set.disabled=true;try{await save(records,kind,select.value,set.value);status.textContent=select.value?'スタンプを保存しました。':'スタンプを取り消しました。';}catch{status.textContent='保存できませんでした。もう一度お試しください。';}finally{apply.disabled=select.disabled=set.disabled=false;}};
+  box.append(set,select,preview,apply,status);return box;
  }
  function isFullyAssisted(record){
   const strokes=record?.strokes;
@@ -122,9 +142,9 @@
    const append=()=>{for(const item of visible.slice(shown,shown+24)){
     const button=document.createElement('button');button.className='word-book-entry album-history-card';button.type='button';
     const preview=document.createElement('div');preview.className='album-cover-preview';
-    for(const record of item.records.slice(0,6)){const canvas=document.createElement('canvas');canvas.className='album-cover-canvas';canvas.width=canvas.height=128;paintRecord(canvas,record);preview.append(stampedCanvas(canvas,record));}
+    for(const record of item.records.slice(0,6)){const canvas=document.createElement('canvas');canvas.className='album-cover-canvas';canvas.width=canvas.height=128;paintRecord(canvas,record);preview.append(stampedCanvas(canvas,record,false));}
     const date=document.createElement('strong');date.className='album-history-date';date.textContent=childDate(item.date,true);
-    button.append(preview,date);if(item.target.kind==='records')stampOverlay(button,item.records,'word');button.setAttribute('aria-label',`${date.textContent}の かいたもじを ひらく`);button.onclick=item.open;list.append(button);onCard?.(button,item.target);
+    button.append(preview,date);stampOverlay(button,item.records,item.target.kind==='records'?'collection':'character',item.target.kind==='records'?5:1);button.setAttribute('aria-label',`${date.textContent}の かいたもじを ひらく`);button.onclick=item.open;list.append(button);onCard?.(button,item.target);
    }shown+=24;more.hidden=shown>=visible.length;};more.onclick=append;append();
   };filter.onchange=render;render();return list;
  }
@@ -153,14 +173,14 @@
     const latest=entry.attempts[0];const samples=latest?latest.slots:entry.legacy.slice(0,1);
     for(const record of samples.slice(0,6)){
      const canvas=document.createElement('canvas');canvas.className='album-cover-canvas';canvas.width=canvas.height=128;
-     paintRecord(canvas,record);if(!record)canvas.classList.add('album-blank-preview');preview.append(stampedCanvas(canvas,record));
+     paintRecord(canvas,record);if(!record)canvas.classList.add('album-blank-preview');preview.append(stampedCanvas(canvas,record,false));
     }
     if(samples.length>6){const dots=document.createElement('span');dots.className='album-cover-more';dots.textContent='…';preview.append(dots);}
-    const stamp=document.createElement('span');stamp.className='album-cover-stamp';stamp.textContent=latest?(latest.slots.every(Boolean)?'かけたね！':'ここまで かけたよ'):'まえの もじ';
+    
     const title=document.createElement('strong');title.textContent=entry.word;
     const detail=document.createElement('span');detail.className='album-cover-meta';detail.textContent=entry.attempts.length?`${entry.attempts.length}かい かいたよ`:'ひとつずつ みられるよ';
     const date=document.createElement('span');date.className='album-cover-date';date.textContent=childDate(entry.latestDate);
-    button.append(preview,stamp,title,detail,date);stampOverlay(button,samples,'word');button.onclick=()=>this.drawWord(entry);list.append(button);this.onCard?.(button,{kind:'word',value:entry.word});
+    button.append(preview,title,detail,date);stampOverlay(button,this.records.filter(r=>(r.word||r.char)===entry.word),'collection',5);button.onclick=()=>this.drawWord(entry);list.append(button);this.onCard?.(button,{kind:'word',value:entry.word});
    }shown+=24;more.hidden=shown>=this.words.length;};
    more.onclick=appendPage;appendPage();this.container.append(more);
    if(!this.words.length){const p=document.createElement('p');p.className='album-empty';p.textContent='はじめの いちまいを つくろう。もじを かくと、ここに あつまるよ。';this.container.append(p);}
@@ -204,7 +224,7 @@
   }
   drawAttempt(attempt){
    const done=attempt.slots.filter(Boolean).length;
-   const status=document.createElement('p');status.className='word-attempt-status';status.textContent=done===attempt.slots.length?'ぜんぶ かけたね！':`${done}もじ かけたよ。かいてある もじを みてみよう。`;
+   
    const sheet=document.createElement('div');sheet.className='word-sheet';
    const last=attempt.slots.filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))[0];
    const direction=last?.settings?.display?.direction==='vertical'?'vertical':'horizontal';
@@ -212,10 +232,9 @@
    const canvases=[];
    attempt.slots.forEach((record,index)=>{
     const tile=document.createElement('button');tile.className='word-sheet-tile';tile.type='button';
-    const label=document.createElement('span');label.textContent=`${index+1}もじめ`;
     const canvas=document.createElement('canvas');canvas.className='word-sheet-canvas';canvas.width=canvas.height=300;
     canvas.setAttribute('aria-label',record?`${record.char}の かいたもじ`:`${index+1}もじめは これから`);
-    tile.append(canvas,label);canvases.push(canvas);
+    tile.append(canvas);canvases.push(canvas);
     if(record){paintRecord(canvas,record);tile.onclick=()=>this.onCharacter(record);}
     else{tile.disabled=true;tile.classList.add('missing-record');const empty=document.createElement('span');empty.className='word-empty';empty.textContent='まだ';tile.append(empty);}
     stampOverlay(tile,[record]);sheet.append(tile);
@@ -243,11 +262,11 @@
    };
    const hint=document.createElement('p');hint.className='word-book-hint';hint.textContent='もじを おすと、おおきく みられるよ。うすい はいいろの せんは、おてつだいの おてほんだよ。';
    controls.setAttribute('role','group');controls.setAttribute('aria-label','ことばの さいせい');
-   const stampPaper=document.createElement('div');stampPaper.className='word-stamp-paper';stampOverlay(stampPaper,attempt.slots,'word');
-   controls.append(replay);this.container.append(controls,status,sheet,stampPaper,hint,teacherMetadata(attempt.slots,true));
+   stampOverlay(sheet,attempt.slots,'word');
+   controls.append(replay);this.container.append(controls,sheet,hint,teacherMetadata(attempt.slots,true));
    if(this.historyActions.stamp){const members=this.records.filter(r=>r.practiceId===attempt.id&&(r.word||r.char)===attempt.word);this.container.append(stampEditor(members,'word',this.historyActions.stamp));}
   }
  }
- root.MonjiWords={teacherSummary,teacherMetadata,isFullyAssisted,groupWords,paintRecord,WordAlbum,rubyText,childDate,historyGallery,TEACHER_STAMPS,stampOverlay,stampedCanvas,stampEditor,refreshStamps};
+ root.MonjiWords={teacherSummary,teacherMetadata,isFullyAssisted,groupWords,paintRecord,WordAlbum,rubyText,childDate,historyGallery,TEACHER_STAMPS,stampOverlay,stampedCanvas,stampEditor,refreshStamps,stampImage,stampEntries};
  if(typeof module!=='undefined')module.exports=root.MonjiWords;
 })(globalThis);

@@ -32,13 +32,14 @@
       });
     }
     put(record) { return this.run('records', 'readwrite', store => store.put(record)); }
-    async stampRecords(ids,kind,label){
+    async stampRecords(ids,kind,label,set='s'){
       if(!['character','word'].includes(kind)||!root.MonjiWords.TEACHER_STAMPS.includes(label)&&label!=='')throw new Error('スタンプが正しくありません');
-      await this.pending;const keys=[...new Set(ids)],field=kind==='word'?'wordStamp':'teacherStamp';
+      if(!['s','c'].includes(set))throw new Error('スタンプセットが正しくありません');
+      await this.pending;const keys=[...new Set(ids)],field=kind==='word'?'wordStamp':'teacherStamp',at=new Date().toISOString();
       return new Promise((resolve,reject)=>{
         const tx=this.database.transaction('records','readwrite'),store=tx.objectStore('records');let problem;
-        for(const id of keys){const get=store.get(id);get.onsuccess=()=>{if(!get.result){problem=new Error('記録が見つかりません');tx.abort();return;}store.put({...get.result,[field]:label});};}
-        tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(problem||tx.error||new Error('スタンプを保存できませんでした'));
+        for(const id of keys){const get=store.get(id);get.onsuccess=()=>{if(!get.result){problem=new Error('記録が見つかりません');tx.abort();return;}store.put({...get.result,[field]:label,[field+'Set']:set,[field+'At']:at});};}
+        tx.oncomplete=()=>resolve({set,at});tx.onabort=tx.onerror=()=>reject(problem||tx.error||new Error('スタンプを保存できませんでした'));
       });
     }
     async restoreBackup(prepared){
@@ -88,6 +89,7 @@
     async list() { return (await this.run('records', 'readonly', store => store.getAll())).sort((a, b) => b.date.localeCompare(a.date)); }
     state(key) { return this.run('state', 'readonly', store => store.get(key)); }
     saveState(key, value) { return this.run('state', 'readwrite', store => store.put(value, key)); }
+    deleteLesson(id){return this.run('lessons','readwrite',store=>store.delete(id));}
     async listLessons(){
       return (await this.run('lessons','readonly',store=>store.getAll())).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)||a.id.localeCompare(b.id));
     }
