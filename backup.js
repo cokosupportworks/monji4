@@ -25,6 +25,7 @@
    if(raw.index!=null&&(!Number.isInteger(raw.index)||raw.index<0||raw.index>=letters(prompt).length||letters(prompt)[raw.index]!==char))fail('お題と文字の位置が一致しません。');
    const record={id,char,word:prompt,date:date(raw.date),strokes,skipped,assisted:raw.assisted===true||skipped.some(Boolean),favorite:raw.favorite===true,formatVersion:2};
    for(const field of ['teacherStamp','wordStamp'])if(raw[field]!=null){if(typeof raw[field]!=='string'||raw[field].length>40)fail('スタンプの記録が正しくありません。');record[field]=raw[field];}
+   for(const field of ['teacherStamp','wordStamp']){if(raw[field+'Set']!=null){if(!['s','c'].includes(raw[field+'Set']))fail('スタンプセットが正しくありません。');record[field+'Set']=raw[field+'Set'];}if(raw[field+'At']!=null)record[field+'At']=date(raw[field+'At']);}
    if(raw.index!=null)record.index=raw.index;
    if(raw.practiceId!=null)record.practiceId=text(raw.practiceId,'練習番号');
    if(raw.practiceStartedAt!=null)record.practiceStartedAt=date(raw.practiceStartedAt);
