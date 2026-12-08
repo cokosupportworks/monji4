@@ -1,0 +1,15 @@
+/* Phone portrait only: tablet and landscape geometry stay unchanged. */
+@media (max-width:700px) and (orientation:portrait){
+ header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"brand reading" "actions actions" "progress progress";align-items:center;gap:5px 8px;padding:5px 8px;}
+ header .app-title-area{grid-area:brand;min-width:0;min-height:42px;}
+ header .logo{font-size:clamp(13px,4vw,17px);max-width:100%;}
+ header>.actions{grid-area:actions;width:100%;min-width:0;}
+ header>.word-overview{grid-area:progress;min-width:0;}
+ header>#btnReadingWhole{grid-area:reading;position:static!important;left:auto!important;top:auto!important;justify-self:end;align-self:center;max-width:100%!important;min-width:0;}
+ body>#btnReadingCurrent{--speaker-scale:1;}
+ /* Feedback already appears in the coach panel. Do not duplicate it over ink. */
+ .toast{display:none!important;}
+ .reading-floating-status{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);width:calc(100% - 16px);max-width:none;max-height:70px;overflow-y:auto;gap:6px;padding:5px 8px;font-size:12px;line-height:1.35;}
+ #btnDismissReadingStatus{width:32px;height:32px;min-width:32px;}
+ .manual-viewer>.btn{margin:5px 8px;min-height:34px;font-size:13px;}
+}

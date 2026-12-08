@@ -502,6 +502,21 @@
       .btn-print { display: none; }
     }
 
+
+    /* On a phone, read every comparison field vertically instead of clipping
+       columns or shrinking the entire document. Keep the table semantics. */
+    @media screen and (max-width:680px){
+      html{-webkit-text-size-adjust:100%;}
+      .page,.content{min-width:0;max-width:100%;box-sizing:border-box;}
+      table,tbody,tr,td{display:block;box-sizing:border-box;width:100%!important;max-width:100%;min-width:0;}
+      table{table-layout:fixed;border:0;}
+      thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+      tr{margin-bottom:14px;border:1px solid var(--line);}
+      td{border:0;border-bottom:1px solid var(--line);padding:9px 10px;overflow-wrap:anywhere;white-space:normal;}
+      td:last-child{border-bottom:0;}
+      td::before{content:attr(data-label);display:block;margin-bottom:4px;font-weight:700;color:var(--accent);}
+    }
+
     @media print {
       @page { size: A4 portrait; margin: 13mm 13mm 14mm; }
       body { background: #ffffff; padding: 0; font-size: 10.5pt; line-height: 1.45; }
@@ -594,34 +609,34 @@
         <h3>1-1. 他の書字学習法・アプリとの比較と「もんじぼたる４」の強み</h3>
         <p>書字練習には、紙のドリルや市販の漢字アプリ、筆順辞典、デジタルノートなど様々な媒体があります。しかし、それぞれの学習法には得意・不得意があり、現場では「なぞるだけでは見ずに書けるようにならない」「第2水準や名前の異体字が練習できない」「書いたときの運筆の過程が後からわからない」といった課題が残りやすいのが実情です。</p>
 
-        <table>
-          <thead>
-            <tr><th>主な学習法・媒体</th><th>できること</th><th>よくある限界・課題</th><th>「もんじぼたる４」の強み</th></tr>
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row"><th role="columnheader" scope="col">主な学習法・媒体</th><th role="columnheader" scope="col">できること</th><th role="columnheader" scope="col">よくある限界・課題</th><th role="columnheader" scope="col">「もんじぼたる４」の強み</th></tr>
           </thead>
-          <tbody>
-            <tr>
-              <td><strong>紙のドリル・プリント</strong><br>（なぞり書き・視写）</td>
-              <td>鉛筆の筆圧や紙の感触で練習でき、一覧性が高い</td>
-              <td>薄いお手本を段階的に作り直す手間が大きい。お手本を途中で隠す記憶練習や、<strong>書いたときの運筆過程を後から再現すること</strong>はできない。消しゴムの汚れで意欲が下がりやすい。</td>
-              <td>ほたるモード＋濃さ調整（10〜100%）で「なぞり→記憶想起」の段階を即座に切替可能。何度でもきれいに書き直せ、<strong>運筆の過程そのものをアニメーションで再生</strong>できる。</td>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <td role="cell" data-label="主な学習法・媒体"><strong>紙のドリル・プリント</strong><br>（なぞり書き・視写）</td>
+              <td role="cell" data-label="できること">鉛筆の筆圧や紙の感触で練習でき、一覧性が高い</td>
+              <td role="cell" data-label="よくある限界・課題">薄いお手本を段階的に作り直す手間が大きい。お手本を途中で隠す記憶練習や、<strong>書いたときの運筆過程を後から再現すること</strong>はできない。消しゴムの汚れで意欲が下がりやすい。</td>
+              <td role="cell" data-label="「もんじぼたる４」の強み">ほたるモード＋濃さ調整（10〜100%）で「なぞり→記憶想起」の段階を即座に切替可能。何度でもきれいに書き直せ、<strong>運筆の過程そのものをアニメーションで再生</strong>できる。</td>
             </tr>
-            <tr>
-              <td><strong>市販の漢字ドリル・なぞり書きアプリ</strong><br>（学年別ドリル系）</td>
-              <td>学年別の出題、書き順や画数の自動判定</td>
-              <td>対象が「ひらがなのみ」「小学校・常用漢字まで」に固定されがち。<strong>JIS第2水準や名前特有の異体字・自作文字には対応できない</strong>。結果の○×や静止画だけで終わることが多い。</td>
-              <td>文字ボタンは小1〜2年＋名前異体字で迷わず使え、<strong>キーボード入力でJIS第2水準まで書き順付きで練習可能</strong>。異体字（75字＋字形選択）や自作文字のお手本作成にも対応。</td>
+            <tr role="row">
+              <td role="cell" data-label="主な学習法・媒体"><strong>市販の漢字ドリル・なぞり書きアプリ</strong><br>（学年別ドリル系）</td>
+              <td role="cell" data-label="できること">学年別の出題、書き順や画数の自動判定</td>
+              <td role="cell" data-label="よくある限界・課題">対象が「ひらがなのみ」「小学校・常用漢字まで」に固定されがち。<strong>JIS第2水準や名前特有の異体字・自作文字には対応できない</strong>。結果の○×や静止画だけで終わることが多い。</td>
+              <td role="cell" data-label="「もんじぼたる４」の強み">文字ボタンは小1〜2年＋名前異体字で迷わず使え、<strong>キーボード入力でJIS第2水準まで書き順付きで練習可能</strong>。異体字（75字＋字形選択）や自作文字のお手本作成にも対応。</td>
             </tr>
-            <tr>
-              <td><strong>筆順辞典・漢和辞典アプリ</strong></td>
-              <td>第2水準を含む幅広い漢字の筆順アニメーション検索</td>
-              <td>あくまで「調べる」ための辞典であり、手書きの判定・記憶想起の練習・反復練習・筆跡の蓄積機能がない。</td>
-              <td><strong>「第2水準まで書き順を確認できる広さ」と「実際に書いて判定・記憶・記録できる練習機能」</strong>を1つのアプリに統合。大人の漢字学習にもそのまま使える。</td>
+            <tr role="row">
+              <td role="cell" data-label="主な学習法・媒体"><strong>筆順辞典・漢和辞典アプリ</strong></td>
+              <td role="cell" data-label="できること">第2水準を含む幅広い漢字の筆順アニメーション検索</td>
+              <td role="cell" data-label="よくある限界・課題">あくまで「調べる」ための辞典であり、手書きの判定・記憶想起の練習・反復練習・筆跡の蓄積機能がない。</td>
+              <td role="cell" data-label="「もんじぼたる４」の強み"><strong>「第2水準まで書き順を確認できる広さ」と「実際に書いて判定・記憶・記録できる練習機能」</strong>を1つのアプリに統合。大人の漢字学習にもそのまま使える。</td>
             </tr>
-            <tr>
-              <td><strong>デジタルノート・授業支援アプリ</strong><br>（ノート系・提出系）</td>
-              <td>自由な手書き、PDF取り込み、手書き動画の提出・再生</td>
-              <td>有料・アカウント導入が必要なことが多い。書き順ガイド・自動判定・ほたる点滅・音声読み上げが一体になっておらず、教材準備の負担が大きい。</td>
-              <td><strong>専用アプリのインストールやアカウント登録が不要</strong>で、ブラウザからすぐ使える。書き順ガイド・判定・運筆再生・教師スタンプ・音声読み上げがすべて一体。</td>
+            <tr role="row">
+              <td role="cell" data-label="主な学習法・媒体"><strong>デジタルノート・授業支援アプリ</strong><br>（ノート系・提出系）</td>
+              <td role="cell" data-label="できること">自由な手書き、PDF取り込み、手書き動画の提出・再生</td>
+              <td role="cell" data-label="よくある限界・課題">有料・アカウント導入が必要なことが多い。書き順ガイド・自動判定・ほたる点滅・音声読み上げが一体になっておらず、教材準備の負担が大きい。</td>
+              <td role="cell" data-label="「もんじぼたる４」の強み"><strong>専用アプリのインストールやアカウント登録が不要</strong>で、ブラウザからすぐ使える。書き順ガイド・判定・運筆再生・教師スタンプ・音声読み上げがすべて一体。</td>
             </tr>
           </tbody>
         </table>
@@ -643,14 +658,14 @@
           <figcaption><span class="fig-num">図1</span>練習画面の全体。上部に操作ボタン、中央の車両に練習枠とスピーカー（左上）・リピート（右上）、下部にほたるこちゃんのメッセージが表示されます。</figcaption>
         </figure>
 
-        <table>
-          <thead>
-            <tr><th>画面の場所</th><th>名称と役割</th></tr>
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row"><th role="columnheader" scope="col">画面の場所</th><th role="columnheader" scope="col">名称と役割</th></tr>
           </thead>
-          <tbody>
-            <tr>
-              <td><strong>ヘッダー中央・右上</strong></td>
-              <td>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <td role="cell" data-label="画面の場所"><strong>ヘッダー中央・右上</strong></td>
+              <td role="cell" data-label="名称と役割">
                 <span class="ui ui-yellow">おだいを きく</span> お題全体の読みを聞く（読みがある場合のみ表示） ／
                 <span class="ui">さくひんちょう</span> 履歴・教師スタンプを見る ／
                 <span class="ui ui-primary">もじを えらぶ</span> お題を作る・選ぶ ／
@@ -658,17 +673,17 @@
                 <span class="ui">⚙（設定）</span> ほたるモード・判定・サイズ・読み・お手本登録など
               </td>
             </tr>
-            <tr>
-              <td><strong>進捗マス（左上／左端）</strong></td>
-              <td>今お題の何文字目を書いているか（例：<code>いま 1/2</code>）と進み具合を表示します。<strong>横書きでは画面左上、縦書きでは画面左端の縦列</strong>に並び、練習中にマスを押すとその文字へ移動できます（完成列車表示後・リピート中・固定表示中は移動しません）。</td>
+            <tr role="row">
+              <td role="cell" data-label="画面の場所"><strong>進捗マス（左上／左端）</strong></td>
+              <td role="cell" data-label="名称と役割">今お題の何文字目を書いているか（例：<code>いま 1/2</code>）と進み具合を表示します。<strong>横書きでは画面左上、縦書きでは画面左端の縦列</strong>に並び、練習中にマスを押すとその文字へ移動できます（完成列車表示後・リピート中・固定表示中は移動しません）。</td>
             </tr>
-            <tr>
-              <td><strong>中央の練習枠（車両）</strong></td>
-              <td><strong>赤い丸</strong>＝書き始めの位置、<strong>青い数字</strong>＝画数、<strong>水色の点線と矢印</strong>＝今書く1画の形と向きを表します。上部に「◯／◯かく」、<strong>左上にスピーカーボタン</strong>（読みを聞く）、<strong>右上にリピートボタン</strong>（反復練習）が並びます。</td>
+            <tr role="row">
+              <td role="cell" data-label="画面の場所"><strong>中央の練習枠（車両）</strong></td>
+              <td role="cell" data-label="名称と役割"><strong>赤い丸</strong>＝書き始めの位置、<strong>青い数字</strong>＝画数、<strong>水色の点線と矢印</strong>＝今書く1画の形と向きを表します。上部に「◯／◯かく」、<strong>左上にスピーカーボタン</strong>（読みを聞く）、<strong>右上にリピートボタン</strong>（反復練習）が並びます。</td>
             </tr>
-            <tr>
-              <td><strong>画面下部（ほたるこちゃん）</strong></td>
-              <td>状況に応じたヒントや励ましを表示します。</td>
+            <tr role="row">
+              <td role="cell" data-label="画面の場所"><strong>画面下部（ほたるこちゃん）</strong></td>
+              <td role="cell" data-label="名称と役割">状況に応じたヒントや励ましを表示します。</td>
             </tr>
           </tbody>
         </table>
@@ -758,15 +773,15 @@
           </figure>
         </div>
 
-        <table>
-          <thead>
-            <tr><th>ボタン</th><th>はたらき</th><th>ボタン</th><th>はたらき</th></tr>
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row"><th role="columnheader" scope="col">ボタン</th><th role="columnheader" scope="col">はたらき</th><th role="columnheader" scope="col">ボタン</th><th role="columnheader" scope="col">はたらき</th></tr>
           </thead>
-          <tbody>
-            <tr><td><span class="ui">▶️ おてほん</span></td><td>今書く1画の書き順アニメーションを再生</td><td><span class="ui">📍 はじめの しるし</span></td><td>赤い始点・画数番号・方向矢印の表示切替</td></tr>
-            <tr><td><span class="ui">↩️ ひとつ もどす</span></td><td>直前の1画を取り消して書き直す</td><td><span class="ui">⬅️ まえの もじ</span></td><td>1つ前の文字へ戻る（リピート中は無効）</td></tr>
-            <tr><td><span class="ui">🔄 はじめから</span></td><td>今書いている文字を1画目からやり直す</td><td><span class="ui">➡️ つぎの もじ</span>／<span class="ui">✅ かきおわり</span></td><td>次の文字へ進む（手動進行OFFやリピート中の最終文字は「かきおわり」）</td></tr>
-            <tr><td><span class="ui">ますめ</span></td><td>十字の補助線（ますめ）の表示切替</td><td><span class="ui">⏩ おてつだい</span></td><td>１画をアプリに代筆させる</td></tr>
+          <tbody role="rowgroup">
+            <tr role="row"><td role="cell" data-label="ボタン"><span class="ui">▶️ おてほん</span></td><td role="cell" data-label="はたらき">今書く1画の書き順アニメーションを再生</td><td role="cell" data-label="ボタン"><span class="ui">📍 はじめの しるし</span></td><td role="cell" data-label="はたらき">赤い始点・画数番号・方向矢印の表示切替</td></tr>
+            <tr role="row"><td role="cell" data-label="ボタン"><span class="ui">↩️ ひとつ もどす</span></td><td role="cell" data-label="はたらき">直前の1画を取り消して書き直す</td><td role="cell" data-label="ボタン"><span class="ui">⬅️ まえの もじ</span></td><td role="cell" data-label="はたらき">1つ前の文字へ戻る（リピート中は無効）</td></tr>
+            <tr role="row"><td role="cell" data-label="ボタン"><span class="ui">🔄 はじめから</span></td><td role="cell" data-label="はたらき">今書いている文字を1画目からやり直す</td><td role="cell" data-label="ボタン"><span class="ui">➡️ つぎの もじ</span>／<span class="ui">✅ かきおわり</span></td><td role="cell" data-label="はたらき">次の文字へ進む（手動進行OFFやリピート中の最終文字は「かきおわり」）</td></tr>
+            <tr role="row"><td role="cell" data-label="ボタン"><span class="ui">ますめ</span></td><td role="cell" data-label="はたらき">十字の補助線（ますめ）の表示切替</td><td role="cell" data-label="ボタン"><span class="ui">⏩ おてつだい</span></td><td role="cell" data-label="はたらき">１画をアプリに代筆させる</td></tr>
           </tbody>
         </table>
 
@@ -827,6 +842,7 @@
           <li><strong>音のまとまりを半角スラッシュ <code>/</code> で区切る</strong>：たとえば「今日子」を <code>今日/子</code> と入力すると、「今日」「子」「お題全体」のタブが即時に作られます。各タブを選んでひらがなで読み（例：「きょう」「こ」）を入力すれば合成音声で読めます（「今日」に読みを登録すると、「今」「日」どちらの車両からも「きょう」を聞けます）。</li>
           <li><strong>教師や自分の声を録音する（<span class="ui">録音・編集</span>）</strong>：合成音声だけでなく、<strong>先生や保護者、子ども自身の声をマイクで直接録音</strong>して読み上げに使えます。3秒カウントダウン後に最長30秒まで録音でき、不要な無音部分の切り出しや音量調整（ノーマライズ）を行って登録できます。手持ちの音声ファイルも <span class="ui">ファイル</span> から登録できます。</li>
           <li><strong>保存とブック登録</strong>：<span class="ui ui-primary">聞く</span> で確かめたら <span class="ui ui-primary">保存</span> を押します。まだおだいブックにないお題なら、仕切り線下に表示される <span class="ui">おだいブックにセーブする</span> からそのままブックへも保存できます。</li>
+          <li><strong>iPhoneの読み上げが不安定な場合</strong>：「声・動作」の声の一覧は、ブラウザーで使える日本語音声です。端末のSiriの声と同じとは限りません。自動では日本語の標準音声またはKyokoを優先し、音声の種類などが原因で失敗した場合は別の利用可能な音声を一度だけ試します。再生できなければ、一覧からKyokoなど別の日本語音声を選び「声を聞く」で確認してください。文字ボタンの連打では直前の読みを止め、最後に押した文字を読みます。</li>
           <li><strong>音量バランスと移行</strong>：「声・動作」タブでは読み上げ（初期100%）・ファイル音声（45%）・効果音（35%）のバランスや自動再生（初期OFF）を調整できます。「記録・移行」タブでは読みと録音の専用ファイル（<code>monjibotaru4-reading.json</code>）を書き出し・取り込みできます。</li>
         </ol>
       </section>
@@ -915,30 +931,30 @@
           <p>基本の形が身についてきたら、判定を緩めて<strong>ほたるモードON</strong>へ移行し、思い浮かべて書く練習へつなげると効果的です。</p>
         </div>
 
-        <table>
-          <thead>
-            <tr><th>設定グループ</th><th>主な項目とおすすめの活用法</th></tr>
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row"><th role="columnheader" scope="col">設定グループ</th><th role="columnheader" scope="col">主な項目とおすすめの活用法</th></tr>
           </thead>
-          <tbody>
-            <tr>
-              <td><strong>ほたるモード</strong></td>
-              <td>未記入のお手本を点滅・消灯します。「見えている時間」「消えている時間」を調整でき、<strong>「はじめだけお手本を表示する」</strong>をONにすると最初の1回だけお手本が見えた後、ずっと消えたままになり、記憶練習になります。</td>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <td role="cell" data-label="設定グループ"><strong>ほたるモード</strong></td>
+              <td role="cell" data-label="主な項目とおすすめの活用法">未記入のお手本を点滅・消灯します。「見えている時間」「消えている時間」を調整でき、<strong>「はじめだけお手本を表示する」</strong>をONにすると最初の1回だけお手本が見えた後、ずっと消えたままになり、記憶練習になります。</td>
             </tr>
-            <tr>
-              <td><strong>判定の厳しさ</strong></td>
-              <td><span class="ui ui-primary">げきあま</span>（位置・大きさ・向きを問わず大まかな形で合格）、<span class="ui">やさしい</span>、<span class="ui">ふつう</span>、<span class="ui">しっかり</span> の4段階。「やさしい」以上では線のブレ許容幅・塗りつぶし検知も調整できます。</td>
+            <tr role="row">
+              <td role="cell" data-label="設定グループ"><strong>判定の厳しさ</strong></td>
+              <td role="cell" data-label="主な項目とおすすめの活用法"><span class="ui ui-primary">げきあま</span>（位置・大きさ・向きを問わず大まかな形で合格）、<span class="ui">やさしい</span>、<span class="ui">ふつう</span>、<span class="ui">しっかり</span> の4段階。「やさしい」以上では線のブレ許容幅・塗りつぶし検知も調整できます。</td>
             </tr>
-            <tr>
-              <td><strong>文字の列と電車・入力方法・濃さ</strong></td>
-              <td>「１文字ずつ流れる／全文字固定」「なぞり書きのサイズ（小さい・ふつう・大きい）」「横書き／縦書き」「お手本線の濃さ（10%〜100%）」をまとめて調整できます。Apple Pencil 等を使うときは<strong>入力方法「ペンで書く」</strong>を選ぶと、指の誤タッチを防ぎつつボタン操作は指のまま行えます。</td>
+            <tr role="row">
+              <td role="cell" data-label="設定グループ"><strong>文字の列と電車・入力方法・濃さ</strong></td>
+              <td role="cell" data-label="主な項目とおすすめの活用法">「１文字ずつ流れる／全文字固定」「なぞり書きのサイズ（小さい・ふつう・大きい）」「横書き／縦書き」「お手本線の濃さ（10%〜100%）」をまとめて調整できます。Apple Pencil 等を使うときは<strong>入力方法「ペンで書く」</strong>を選ぶと、指の誤タッチを防ぎつつボタン操作は指のまま行えます。</td>
             </tr>
-            <tr>
-              <td><strong>ほたるこちゃんの おねがい</strong></td>
-              <td>速すぎるときやペンをつけたまま止まったときに穏やかに声をかけます（手を離して考えている間は催促せず、同じ声かけも15秒以上あけます）。音声OFFも可能です。</td>
+            <tr role="row">
+              <td role="cell" data-label="設定グループ"><strong>ほたるこちゃんの おねがい</strong></td>
+              <td role="cell" data-label="主な項目とおすすめの活用法">速すぎるときやペンをつけたまま止まったときに穏やかに声をかけます（手を離して考えている間は催促せず、同じ声かけも15秒以上あけます）。音声OFFも可能です。</td>
             </tr>
-            <tr>
-              <td><strong>お手本・読み・使い方・復元</strong></td>
-              <td><span class="ui">名前・異体字のお手本を登録</span>、<span class="ui">読み・音声</span>、<span class="ui">操作マニュアルを開く</span> の3操作と、最下部のバックアップ書き出し・復元をまとめています。</td>
+            <tr role="row">
+              <td role="cell" data-label="設定グループ"><strong>お手本・読み・使い方・復元</strong></td>
+              <td role="cell" data-label="主な項目とおすすめの活用法"><span class="ui">名前・異体字のお手本を登録</span>、<span class="ui">読み・音声</span>、<span class="ui">操作マニュアルを開く</span> の3操作と、最下部のバックアップ書き出し・復元をまとめています。</td>
             </tr>
           </tbody>
         </table>
@@ -1067,30 +1083,30 @@
         <p>iPhone や iPad の Safari で「もんじぼたる４」を開き、画面の共有ボタン（□に↑）→<strong>「ホーム画面に追加」</strong>を選ぶと、通常のアプリのように全画面で起動できます。</p>
 
         <h3>7-2. 困ったときは（よくある質問）</h3>
-        <table>
-          <thead>
-            <tr><th>困ったこと</th><th>確認・解決方法</th></tr>
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row"><th role="columnheader" scope="col">困ったこと</th><th role="columnheader" scope="col">確認・解決方法</th></tr>
           </thead>
-          <tbody>
-            <tr>
-              <td><strong>漢字のお題で「おだいを きく」やスピーカーが出ない</strong></td>
-              <td>誤読を防ぐため、漢字の自動読み辞書は搭載していません。設定の「読み・音声」から、そのお題の読み（ひらがな）や録音を保存すると表示されます。</td>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <td role="cell" data-label="困ったこと"><strong>漢字のお題で「おだいを きく」やスピーカーが出ない</strong></td>
+              <td role="cell" data-label="確認・解決方法">誤読を防ぐため、漢字の自動読み辞書は搭載していません。設定の「読み・音声」から、そのお題の読み（ひらがな）や録音を保存すると表示されます。</td>
             </tr>
-            <tr>
-              <td><strong>画面に「がめんの むきを かえてね」と出る</strong></td>
-              <td>横書きのお題は横向き、縦書きのお題は縦向きで練習する設計です。端末の向きを変えるか、案内内の「たてがき／よこがきに かえて つづける」ボタンを押してください。</td>
+            <tr role="row">
+              <td role="cell" data-label="困ったこと"><strong>画面に「がめんの むきを かえてね」と出る</strong></td>
+              <td role="cell" data-label="確認・解決方法">横書きのお題は横向き、縦書きのお題は縦向きで練習する設計です。端末の向きを変えるか、案内内の「たてがき／よこがきに かえて つづける」ボタンを押してください。</td>
             </tr>
-            <tr>
-              <td><strong>音や読み上げが聞こえない・小さい</strong></td>
-              <td>端末の消音スイッチや音量を確認し、設定の「読み・音声」→「声・動作」の音量バランス（読み上げ100%・効果音35%等）を調整してください。</td>
+            <tr role="row">
+              <td role="cell" data-label="困ったこと"><strong>音や読み上げが聞こえない・小さい</strong></td>
+              <td role="cell" data-label="確認・解決方法">端末の消音スイッチや音量を確認し、設定の「読み・音声」→「声・動作」の音量バランス（読み上げ100%・効果音35%等）を調整してください。</td>
             </tr>
-            <tr>
-              <td><strong>Apple Pencil 描画中に手が当たって線が引かれる</strong></td>
-              <td>設定の「文字の列と電車」→「入力方法」を<strong>「ペンで書く」</strong>に変更すると、指での誤描画を防ぎつつボタン操作は指のまま行えます。</td>
+            <tr role="row">
+              <td role="cell" data-label="困ったこと"><strong>Apple Pencil 描画中に手が当たって線が引かれる</strong></td>
+              <td role="cell" data-label="確認・解決方法">設定の「文字の列と電車」→「入力方法」を<strong>「ペンで書く」</strong>に変更すると、指での誤描画を防ぎつつボタン操作は指のまま行えます。</td>
             </tr>
-            <tr>
-              <td><strong>お手本が開けない（「ひらけなかったよ」と出る）</strong></td>
-              <td>名前・異体字（標準同梱）や長音・句読点、自作文字以外の一般的な文字は、初回表示時にインターネットから書き順データを取得します。通信環境を確認して「もういちど ひらく」を押すか、未対応の漢字は設定のお手本登録から手書きで登録してください。</td>
+            <tr role="row">
+              <td role="cell" data-label="困ったこと"><strong>お手本が開けない（「ひらけなかったよ」と出る）</strong></td>
+              <td role="cell" data-label="確認・解決方法">名前・異体字（標準同梱）や長音・句読点、自作文字以外の一般的な文字は、初回表示時にインターネットから書き順データを取得します。通信環境を確認して「もういちど ひらく」を押すか、未対応の漢字は設定のお手本登録から手書きで登録してください。</td>
             </tr>
           </tbody>
         </table>

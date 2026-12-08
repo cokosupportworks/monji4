@@ -60,13 +60,17 @@
  }
  function unitAt(profile,index){let at=0;for(const unit of profile.units){const end=at+split(unit.text).length;if(index>=at&&index<end)return unit;at=end;}return null;}
  function foil(unit){return unit.other||((unit.reading||unit.audio)&&autoProfile(unit.text).units.every(u=>u.reading)?(hira(unit.reading)==='か'?'さ':'か'):'');}
+ function japaneseVoices(){try{return (root.speechSynthesis?.getVoices?.()||[]).filter(v=>/^ja(?:-|_)/i.test(v.lang));}catch{return [];}}
+ const voiceKey=voice=>voice&&(voice.voiceURI||voice.name);
  class Player{
   stop(){this.cancel?.();this.cancel=null;}
   play(reading,audio,before=()=>{}){
    this.stop();root.MonjiButtonAudio?.silence();before();return new Promise((resolve,reject)=>{
     let done=false,timer,media,release;
     const finish=(problem)=>{if(done)return;done=true;clearTimeout(timer);release?.();if(this.cancel===cancel)this.cancel=null;if(problem){try{media?.pause();}catch{}reject(new Error(problem));}else resolve();};
-    const cancel=()=>{try{media?.pause();root.speechSynthesis?.cancel();}catch{}finish('再生を停止しました。');};this.cancel=cancel;
+    // Mark this request finished before native cancel can synchronously emit an
+    // interrupted/error event. A rapid next tap must not show a false failure.
+    const cancel=()=>{finish('再生を停止しました。');try{media?.pause();root.speechSynthesis?.cancel();}catch{}};this.cancel=cancel;
     timer=setTimeout(()=>finish('音声を再生できませんでした。日本語音声か音声ファイルを確認してください。'),45000);
     if(audio){
      if(typeof root.Audio!=='function'){finish('この端末では音声を再生できません。');return;}
@@ -75,10 +79,31 @@
     }
     if(!reading||!root.speechSynthesis||!root.SpeechSynthesisUtterance){finish('日本語音声が利用できません。設定から音声ファイルを登録してください。');return;}
     if(!phonetic(reading)){finish('読みはひらがな・カタカナで設定してください。漢字は自動で読みません。');return;}
-    const utterance=new root.SpeechSynthesisUtterance(reading);utterance.lang='ja-JP';utterance.rate=.85;utterance.volume=root.MonjiAudioBalance?.levels.speech??1;
-    const voice=(root.speechSynthesis.getVoices?.()||[]).find(v=>/^ja(?:-|_)/i.test(v.lang)&&this.voiceURI&&(v.voiceURI||v.name)===this.voiceURI);if(voice)utterance.voice=voice;
-    this.utterance=utterance;utterance.onend=()=>finish();utterance.onerror=()=>finish('日本語音声を再生できませんでした。音声ファイルを登録することもできます。');
-    try{root.speechSynthesis.speak(utterance);}catch{finish('日本語音声を再生できませんでした。');}
+    const voices=japaneseVoices(),explicit=voices.find(v=>this.voiceURI&&voiceKey(v)===this.voiceURI);
+    const standard=!this.voiceURI&&(voices.find(v=>voiceKey(v)===this.standardVoiceURI)||voices.find(v=>v.default&&v.localService!==false)||voices.find(v=>/kyoko/i.test(v.name)&&v.localService!==false));
+    let attempts=0,active;
+    const speak=voice=>{
+     if(done)return;attempts++;
+     const utterance=new root.SpeechSynthesisUtterance(reading);active=this.utterance=utterance;utterance.lang='ja-JP';utterance.rate=.85;utterance.volume=root.MonjiAudioBalance?.levels.speech??1;if(voice)utterance.voice=voice;
+     const remember=()=>{if(!this.voiceURI&&voice)this.standardVoiceURI=voiceKey(voice);};
+     utterance.onstart=()=>{if(!done&&active===utterance)remember();};
+     utterance.onend=()=>{if(done||active!==utterance)return;remember();finish();};
+     const failed=event=>{
+      if(done||active!==utterance)return;
+      const code=event?.error||'unknown';this.lastSpeechError={code,voice:voiceKey(voice)||'standard',language:'ja-JP'};
+      if(code==='canceled'||code==='interrupted'){finish('再生を停止しました。');return;}
+      const canRetry=['unknown','voice-unavailable','language-unavailable','synthesis-failed','synthesis-unavailable','network'].includes(code);
+      const fallback=japaneseVoices().filter(v=>voiceKey(v)!==voiceKey(voice)&&v.localService!==false).sort((a,b)=>Number(/kyoko/i.test(b.name))-Number(/kyoko/i.test(a.name))||Number(!!b.default)-Number(!!a.default))[0];
+      if(attempts<2&&canRetry&&fallback){
+       utterance.onend=utterance.onerror=null;try{root.speechSynthesis.cancel();}catch{}
+       speak(fallback);return;
+      }
+      const message=code==='not-allowed'?'読み上げを開始できませんでした。もう一度スピーカーを押してください。':'読み上げを再生できませんでした。「読み・音声」で別の日本語音声を選んでください。';
+      finish(message);
+     };
+     utterance.onerror=failed;try{root.speechSynthesis.speak(utterance);}catch(e){failed({error:e?.name==='NotAllowedError'?'not-allowed':'synthesis-failed'});}
+    };
+    speak(explicit||standard||undefined);
    });
   }
  }
@@ -127,7 +152,7 @@
    const prefix=chars.slice(0,index+1).join(''),tail=prefix.match(/[ぁ-ゖァ-ヶ][ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ]?ー*$/u)?.[0]||char;return autoProfile(tail);
   }
   async listenRecord(record){
-   await this.ready;return this.playItem(this.recordItem(record));
+   if(!this.loaded)await this.ready;return this.playItem(this.recordItem(record));
   }
   async playItem(item){
    const generation=this.listenGeneration=(this.listenGeneration||0)+1;
@@ -148,7 +173,8 @@
    if(button.hidden!==!!hidden)button.hidden=!!hidden;if(button.disabled!==!!hidden)button.disabled=!!hidden;if(hidden)return;
    const r=card.getBoundingClientRect(),train=journey.display.train!==false,base=journey.display.mode==='fixed'?Math.max(28,Math.min(44,r.width*.16)):44;
    if((button.style.getPropertyValue?.('--speaker-base')??button.style['--speaker-base'])!==base+'px')button.style.setProperty('--speaker-base',base+'px');
-   const left=(r.left+(train?r.width*-.1:0)+4)+'px',top=(r.top+(train?r.width*-.17:0)+4)+'px';
+   const phone=root.innerWidth>0&&root.innerWidth<=700&&root.innerHeight>root.innerWidth;
+   const left=(phone?Math.max(4,r.left-base+8):r.left+(train?r.width*-.1:0)+4)+'px',top=(r.top+(train?r.width*-.17:0)+4)+'px';
    if(button.style.left!==left)button.style.left=left;if(button.style.top!==top)button.style.top=top;
    const index=String(journey.index??this.app.cIdx);if(button.dataset.carIndex!==index)button.dataset.carIndex=index;
   }
@@ -157,18 +183,19 @@
    const header=document.querySelector('header'),logo=document.querySelector('.logo'),actions=document.querySelector('.actions');if(!header||!logo||!actions)return;
    const h=header.getBoundingClientRect(),l=logo.getBoundingClientRect(),a=actions.getBoundingClientRect(),r=reference.getBoundingClientRect(),style=root.getComputedStyle(reference);
    for(const property of ['fontSize','fontFamily','fontWeight','lineHeight','padding','borderRadius'])button.style[property]=style[property];button.style.boxSizing='border-box';button.style.maxWidth='none';button.style.justifyContent='center';if(r.width>0)button.style.width=r.width+'px';if(r.height>0){button.style.height=r.height+'px';button.style.minHeight=r.height+'px';}
+   if(root.innerWidth>0&&root.innerWidth<=700&&root.innerHeight>root.innerWidth){button.style.left='';button.style.top='';return;}
    const low=l.right-h.left+12,high=a.top>=l.bottom?h.width-10:a.left-h.left-10,w=r.width||button.getBoundingClientRect().width;
    button.style.left=Math.max(8,Math.min(Math.max(low,h.width*.5-w*.5),Math.max(8,high-w)))+'px';button.style.top=Math.max(4,l.top-h.top+(l.height-(r.height||button.getBoundingClientRect().height))/2)+'px';
   }
   async palette(word,end){
-   await this.ready;if(this.state.palette===false)return;const generation=this.listenGeneration=(this.listenGeneration||0)+1;this.status('');
+   if(!this.loaded)await this.ready;if(this.state.palette===false)return;const generation=this.listenGeneration=(this.listenGeneration||0)+1;this.status('');
    const before=word.slice(0,end),chars=split(before);if(!chars.length)return;
    const char=chars.at(-1);if(!/^[ぁ-ゖァ-ヶ0-9０-９ー]+$/u.test(char))return;const item=char==='ー'?this.itemFor(word,chars.length-1):this.carItemFor(word,chars.length-1);if(!hasSound(item)||!/^[ぁ-ゖァ-ヶ0-9０-９ー]+$/u.test(item.text||item.word||''))return;
    try{await this.player.play(item.reading,item.audio,()=>this.beforeSound());}catch(e){if(this.listenGeneration===generation&&!/停止しました/.test(e.message))this.status(e.message);}
   }
   bind(){
-   const get=id=>document.getElementById(id);
-   const safely=fn=>()=>Promise.resolve().then(fn).catch(e=>this.status(e.message));
+   const get=id=>document.getElementById(id);japaneseVoices();
+   const safely=fn=>()=>{try{return Promise.resolve(fn()).catch(e=>{if(!/停止しました/.test(e.message))this.status(e.message);});}catch(e){this.status(e.message);}};
    get('btnDismissReadingStatus').onclick=()=>this.status('');
    get('btnReadingCurrent').onclick=safely(()=>this.listen(false));get('btnReadingWhole').onclick=safely(()=>this.listen(true));get('btnReadingQuiz').onclick=safely(()=>this.openQuiz());
    get('btnDraftReading').onclick=safely(()=>this.listen(true,this.app.lessonLibrary?.word.value));get('btnDraftQuiz').onclick=safely(()=>this.openQuiz(this.app.lessonLibrary?.word.value,true));
@@ -182,7 +209,7 @@
    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){if(get('modalReadingQuiz').classList.contains('open'))this.closeQuiz();else if(get('modalReadingSettings').classList.contains('open'))this.closeTeacher();}});
   }
   async listen(whole=false,word=this.app.word){
-   await this.ready;if(!word)return this.status('さきに おだいを えらんでね。');const item=whole?this.profile(word):this.carItemFor(word,this.app.cIdx||0);if(!whole&&!hasSound(item))return;return this.playItem(item);
+   if(!this.loaded)await this.ready;if(!word)return this.status('さきに おだいを えらんでね。');const item=whole?this.profile(word):this.carItemFor(word,this.app.cIdx||0);if(!whole&&!hasSound(item))return;return this.playItem(item);
   }
   onCharacter(){
    this.sync();if(!this.loaded||!this.state.enabled||!this.state.auto||this.app.practiceEnded?.()||this.app.preparingWord||this.app.awaitingArrival||this.app.transitioning||document.hidden||document.querySelector('.modal-overlay.open'))return;
@@ -255,7 +282,7 @@
    const optionRows=el('div','reading-preferences');for(const [key,text]of [['enabled','練習画面に読みボタンを表示'],['palette','文字ボタンを押すと読む'],['auto','次の文字で自動再生']]){const label=el('label'),check=el('input');check.type='checkbox';check.checked=this.state[key]!==false;if(key==='auto')check.checked=this.state.auto===true;check.onchange=async()=>{check.disabled=true;try{await this.update(s=>{s[key]=check.checked;});this.sync();}catch(e){check.checked=this.state[key];this.teacherStatus.textContent=e.message;}finally{check.disabled=false;}};label.append(check,el('span','',text));optionRows.append(label);}options.append(optionRows);
    const voiceLabel=el('label','reading-field'),voice=el('select');voice.setAttribute('aria-label','アプリの日本語読み上げ音声');voiceLabel.append(el('span','','読み上げの声'),voice);
    const populate=()=>{voice.replaceChildren();const o=el('option','','端末・ブラウザの標準');o.value='';voice.append(o);const voices=(root.speechSynthesis?.getVoices?.()||[]).filter(v=>/^ja(?:-|_)/i.test(v.lang));for(const v of voices){const o=el('option','',v.name);o.value=v.voiceURI||v.name;voice.append(o);}if(this.state.voiceURI&&!voices.some(v=>(v.voiceURI||v.name)===this.state.voiceURI)){const o=el('option','','保存した声はこの端末にありません');o.value=this.state.voiceURI;voice.append(o);}voice.value=this.state.voiceURI||'';};this.voiceRefresh=populate;populate();voice.onchange=async()=>{try{await this.update(s=>{s.voiceURI=voice.value;});this.teacherStatus.textContent='声を保存しました。';}catch(e){this.teacherStatus.textContent=e.message;}};
-   const voiceActions=el('div','reading-compact-actions');voiceActions.append(button('一覧を更新',populate),speechButton('声を聞く',async()=>{try{await this.player.play('あいうえお','',()=>this.beforeSound());}catch(e){this.teacherStatus.textContent=e.message;}}));options.append(voiceLabel,voiceActions);const credits=el('p','reading-note','漢字を含むお題は、教師が読みを入力するか録音して保存するまで読みません。漢字の車両には再生ボタンを表示しません。');options.append(credits);
+   const voiceActions=el('div','reading-compact-actions');voiceActions.append(button('一覧を更新',populate),speechButton('声を聞く',async()=>{try{await this.player.play('あいうえお','',()=>this.beforeSound());}catch(e){this.teacherStatus.textContent=e.message;}}));options.append(voiceLabel,voiceActions,el('p','reading-note','自動ではブラウザーで使える日本語の標準音声やKyokoを使います。端末のSiri設定とは別です。再生できない場合は、この一覧から別の日本語音声を選べます。'));const credits=el('p','reading-note','漢字を含むお題は、教師が読みを入力するか録音して保存するまで読みません。漢字の車両には再生ボタンを表示しません。');options.append(credits);
    const volume=el('section','reading-volume-options');volume.append(el('h3','','音量バランス'));for(const [key,label]of [['speech','読み上げ'],['file','ファイル音声・動画'],['effects','効果音']]){const row=el('label','reading-volume-row'),range=el('input'),value=el('output');range.type='range';range.min=0;range.max=100;range.step=5;range.value=String(Math.round((root.MonjiAudioBalance?.levels[key]??1)*100));value.textContent=range.value+'%';range.oninput=()=>{value.textContent=range.value+'%';root.MonjiAudioBalance?.configure({...root.MonjiAudioBalance.levels,[key]:Number(range.value)/100});this.app.saveSettings?.();};let pointer=null;const move=e=>{const r=range.getBoundingClientRect();range.value=String(Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*20)*5);range.oninput();};range.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();pointer=e.pointerId;range.setPointerCapture?.(pointer);move(e);});range.addEventListener('pointermove',e=>{if(e.pointerId===pointer){e.preventDefault();move(e);}});for(const name of ['pointerup','pointercancel','lostpointercapture'])range.addEventListener(name,()=>{pointer=null;});range.addEventListener('contextmenu',e=>e.preventDefault());row.append(el('span','',label),range,value);volume.append(row);}options.append(volume,el('p','reading-note','読み上げの上限は100%です。読み上げが小さい場合は、他の音を下げて端末の音量を上げてください。'));
    const history=el('section','reading-history');history.append(el('h3','','読みの練習記録'));const historyList=el('div','reading-history-list');let shown=0;const more=button('もっと表示',()=>appendHistory());const appendHistory=()=>{for(const a of this.state.attempts.slice(shown,shown+100))historyList.append(el('p','',`${new Date(a.date).toLocaleString('ja-JP')}　${a.word}／${a.target}　最初：${a.answers[0]||'未回答'}　再生${a.plays}回　ヒント${a.hint?'あり':'なし'}／援助${a.adultHelp?'あり':'なし'}`));shown+=100;more.hidden=shown>=this.state.attempts.length;};appendHistory();if(!this.state.attempts.length)historyList.append(el('p','','まだ記録はありません。'));history.append(historyList,more);records.append(history);
    const transfer=el('section','reading-transfer');transfer.append(el('h3','','保存・復元'),el('p','reading-note','読み・録音・練習記録を専用JSONで移せます。筆跡・自作字形は別の保存ファイルです。'));const exportButton=button('読みのファイルを保存',async()=>{await this.writes.catch(()=>{});this.app.downloadJSON({format:'monjibotaru4-reading',...this.state},'monjibotaru4-reading.json');}),file=el('input');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','読みの保存ファイル');
