@@ -5,7 +5,7 @@
  header .logo{font-size:clamp(13px,4vw,17px);max-width:100%;}
  header>.actions{grid-area:actions;width:100%;min-width:0;}
  header>.word-overview{grid-area:progress;min-width:0;}
- header>#btnReadingWhole{grid-area:reading;position:static!important;left:auto!important;top:auto!important;justify-self:end;align-self:center;max-width:100%!important;min-width:0;}
+ header>#btnReadingWhole{grid-area:reading;position:relative!important;left:auto!important;top:auto!important;justify-self:end;align-self:center;max-width:100%!important;min-width:0;}
  body>#btnReadingCurrent{--speaker-scale:1;}
  /* Feedback already appears in the coach panel. Do not duplicate it over ink. */
  .toast{display:none!important;}
