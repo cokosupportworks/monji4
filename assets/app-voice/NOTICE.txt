@@ -1,0 +1,8 @@
+App voice for もんじぼたる４
+HTS Voice "Mei" © 2009–2013 Nagoya Institute of Technology (MMDAgent Project Team), CC BY 3.0
+https://creativecommons.org/licenses/by/3.0/
+Voice source: https://github.com/r9y9/pyopenjtalk/tree/master/pyopenjtalk/htsvoice
+openjtalkjs 0.1.0 (BSD-3-Clause): https://github.com/keanu-thakalath/openjtalkjs
+Open JTalk and HTS Engine: see full accompanying notices.
+Modifications: self-authored kana-only lexicon, larger synthesis output cap, typed PCM output; pre-generated audio trimmed, normalized, and resampled to 22050 Hz.
+No kanji or name readings are included. This is not Kyoko or Siri. No endorsement is implied.
