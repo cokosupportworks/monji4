@@ -1,107 +1,108 @@
 {
-  "sourceVersion": "4.4.9",
-  "updatedAt": "2026-12-06",
+  "sourceVersion": "4.5.21",
+  "updatedAt": "2026-12-08",
   "images": [
     {
       "file": "01-main-overview.png",
-      "sha256": "4d1beb0148670632b26fceaba15837c68591f60765ce948fc094614ed39d5b2c"
+      "sha256": "8643a60f8199a22927c0767873cfcd5ec145b114d811821e37486510ac3806bf"
     },
     {
       "file": "02-select-modal.png",
-      "sha256": "0f1f1796a8322c2ecb88ff99f3df38ca63a2b673c97af1a539626711af47e222",
-      "previousSha256": "23a7bd4946b2f5f79b17263d431e187a237ed7570d223fd9bb110d84846523e7"
+      "sha256": "a44522a27c8693ae827c589659d59f262ea0e6df224973e007b36dd6ad97fe46"
     },
     {
       "file": "03-sequence-mode.png",
-      "sha256": "4c384fc2e864a5a009f1e85b997dde35400efe9be23dee5f0deb5edde9fcfb9e"
+      "sha256": "fdc53f0ea7e735fc93a37049b8fbcbbcc2a9e6fc0095e0161dcb6e48eeb1b047"
     },
     {
       "file": "04-tools-palette.png",
-      "sha256": "8fd221230fc9414dc1d17313924c6a93a31741c76c4be504196f4a4fefe94981"
+      "sha256": "cb3063146534a2aeec464cd7086f4d4f0caba87295fc01bed7684918f20ee376"
     },
     {
       "file": "05-finale-station.png",
-      "sha256": "a9dd0418e7bbd4cdad23e1797f120afa74b81959f9a25074919070734c037f3b"
+      "sha256": "1705d23bd7b458659fc93486b27821a4e4905915bf00e9e18b7b3504bc850b68"
     },
     {
       "file": "06-album-words.png",
-      "sha256": "508d3b42614b038e8faef23d106d3c3ea85d802c905aebfe918ae85f0136abc4",
-      "previousSha256": "052a163bfa6e5433be17c9ac75ba53ba0a82b6a7d69cf79968682d1d3d5aac61"
+      "sha256": "83b0080e3ef0fe1cae14c9419ec5962768d47a4be24a781d569e98f761ca2ce6"
     },
     {
       "file": "07-album-char.png",
-      "sha256": "6e063b0721c8b790a38934497f28b81775ff99761278ef0529a7827812144c6d",
-      "previousSha256": "27b999f79a816356377d1f0ad6de1c26dfecf8ebf994e6c185c05a6bed5c681c"
+      "sha256": "00f9cb289d56ed96df4b312c196a8ffbdbc4710cb0b193ef0793ea528d159287"
     },
     {
       "file": "08-settings-modal.png",
-      "sha256": "324d0528a13257274ff8039639acffe9824864af78518fc810cb2e85ae55b5ef"
+      "sha256": "b867d6dbeee4b1007869e69dd840bc83afce7c6a8c6915f6289fc21d0f6faaea"
     },
     {
       "file": "09-custom-step1-draw.png",
-      "sha256": "22bee202791ff88f70062ac5cc32eec836847b1df67c9fdf6c88f027df34a9bf"
+      "sha256": "e681cb6cb4a0253d3d0ce003dd2f93bcbcad4b11171de2eac0c5bfee267ba832"
     },
     {
       "file": "10-custom-step2-saved.png",
-      "sha256": "08f7ff0674bd24c1127c85ba193f23140b66915a71f239f728a2282c7c711095"
+      "sha256": "fbe6923e353b8b6da03af70963547910b447b851ac9f73d3336ac0c6a775e81e"
     },
     {
       "file": "11-custom-step3-palette.png",
-      "sha256": "4fce1d67fdcdfe988663c2e23ce12c50e8abd5e0c68eb0b4fe0b77cd0f4512c4"
+      "sha256": "63d78f7a4d8186e8ce743ecc99302a67f321cf8f0b862f65f4b1aa130f7bc639"
     },
     {
       "file": "12-custom-step4-practice.png",
-      "sha256": "a77a1592acace367139bf6e7bdd8b4e1c13b27ffc7a790e770aee8bee6d32cdd"
+      "sha256": "defbc885d9b677fc58b4bec0de49d58231f331186bd0336ebbe53b7d29732945"
     },
     {
       "file": "13-size-control.png",
-      "sha256": "19aaccfa1ff1fca8c827cb70ef78002f2f8e02f9549700eb82515f891fe04e7c"
+      "sha256": "7a02fd763cd6b467eece3de8075cfbe784b93f2ed99da022803545adf26b5f9f"
     },
     {
       "file": "14-horizontal-small.png",
-      "sha256": "052122f607ad0c8c1b4139fc662d26b24223ec19c7f077dec8f76d5409c58ec0"
+      "sha256": "af18c682ad3189ac34ad5f63126bf2aa68070fcf6545dded44977ad5d263f87e"
     },
     {
       "file": "15-vertical-medium.png",
-      "sha256": "8fbf38ffb89a849441f75ed4b6fe17dbe52d46701f157b1750d44e5ded68e86b",
-      "previousSha256": "950b09d0870666bf1e7872a13711a8c5857915a7f27a008d7866ffbbce02ab9a"
+      "sha256": "6d5f6dc4bd9a7c3f3ba0c94cf405dbd057ce008d2e2e425496d07b46d8dc6d45"
     },
     {
       "file": "16-fixed-settings.png",
-      "sha256": "aa2d2660eefd734e38f2248aa8c52dc67d4f44c0d29b7d584291ff40f690ebdd"
+      "sha256": "1b485a47331c75cdd7e2be790eb67d262c1cbac4ebab994bec80b1011b9c9c73"
     },
     {
       "file": "17-fixed-practice.png",
-      "sha256": "cce9dcd69e63e51aaebcb3af559a5b89db48e765afc30a044bf5e03a523ff67b"
+      "sha256": "0204f32f4d3bead8bd178f56a40ec3a853cd3b449318aa8b8ef7c0a69a327917"
     },
     {
       "file": "18-stroke-feedback.png",
-      "sha256": "bbc7f94561e7f9b7030e41552cbca4ef6cf99a9923caf32c4ef6ae13c82727de"
-    },
-    {
-      "file": "19-select-portrait.png",
-      "sha256": "f707fd1dd7f5a09e3fad1d797547752df935eecf0b4630626e31b17e5644740d"
-    },
-    {
-      "file": "20-manual-return.png",
-      "sha256": "962e93bdbedbfe473642ad326217f37a20239919bd63ea67724ac0bbedfda9d7"
+      "sha256": "9a2925275555d06bc6881b97cd0652684ca69c07772aec501cd761a1daca5784"
     },
     {
       "file": "21-played-lessons.png",
-      "sha256": "ebcb91732f49a3d168eea5da3c6fcdf0ac834515ad8e2275f7e983625ab5120e"
+      "sha256": "b3e64bd9a704c79f8ea86572e1a4fd2227964f8ff4766441aa976eaeab660dc8"
     },
     {
       "file": "22-lesson-book.png",
-      "sha256": "b22e5f0e212f2a90db07e4cd6e37d42b0cafe69412284b38c0d397cde4f9fffe"
+      "sha256": "de590bce9e01f688145002acbb44498daba08024a2f74e2ada5310e33d09364c"
     },
     {
       "file": "23-stamp-word-detail.png",
-      "sha256": "72621d4e9559fa4a6b5113e5758ad62d5a527b73e9d60dbc512551e1b89ef01b",
-      "previousSha256": "4989508c10972a7e4a38ffd15693f53fbb2c7c8b42d1a8b1788a2c74d9c352ba"
+      "sha256": "725292ce0752f8fb669d2ea4e18fa8a0aaedae7ca4dd00ad8bc0e49b7cc929d0"
     },
     {
       "file": "24-manual-finish.png",
-      "sha256": "d76cb52b8938cbc35ff2fa9f0d1499f4670d94604718ce6a14fab311ed1ef262"
+      "sha256": "71fcc0f7e97c48ac48ba4044a99e9ab3f910a1a715f11e47dd194fd92b7e3984"
+    },
+    {
+      "file": "25-repeat-active.png",
+      "sha256": "c419523877598860b5c9ad507fc77046fd6293a3ef5c978c579a4504a5c622c4"
+    },
+    {
+      "file": "26-reading-library.png",
+      "sha256": "93553e372749e5d9a4d428ee2f15e9fc3740def0c731d32742ca3e72fe08961e",
+      "previousSha256": "939bcb8a4faaaa2071768dc46da459e4ab059b7146e76c9d11c156e2bf475c24"
+    },
+    {
+      "file": "27-reading-voice-settings.png",
+      "sha256": "544e6193983d63d591583dd8b5e8c5cc7020aee56dd8f91cf215814e50e4be0b",
+      "previousSha256": "ee76463bf5f3bff4d9c8af7b390dd3ac7866a2259b8962c855ce9638d1e0fb10"
     }
   ]
 }
