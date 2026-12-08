@@ -708,7 +708,13 @@
           try{document.getElementById('btnOpenSelect').click();}finally{this.keepDepartureTailOnSelect=false;}
         }
       }
-      silenceForReading(){speech.cancel();sound.stopScene();sound.stopFeedback?.();clearTimeout(this.stopRequestTimer);}
+      silenceForReading(releaseAudioSession=false){
+        speech.cancel();sound.stopScene();sound.stopFeedback?.();sound.stopButton?.();clearTimeout(this.stopRequestTimer);
+        if(releaseAudioSession){
+          try{if(sound.ctx?.state==='running')Promise.resolve(sound.ctx.suspend?.()).catch(()=>{});}catch{}
+          globalThis.MonjiAudioBalance?.suspend?.();
+        }
+      }
       pauseForReading(){
         this.silenceForReading();clearTimeout(this.autoAdvanceTimer);this.stopHotaru();this.stopAnim();this.isDown=false;this.pointerId=null;this.drawing=[];this.renderDrawing();this.saveDraft();
       }
