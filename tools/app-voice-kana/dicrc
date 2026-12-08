@@ -1,0 +1,5 @@
+cost-factor = 700
+bos-feature = BOS/EOS,*,*,*,*,*,*,*,*,*,*,*
+eval-size = 8
+unk-eval-size = 4
+config-charset = UTF-8

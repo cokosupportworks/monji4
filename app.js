@@ -201,6 +201,7 @@
       }
     }
     const sound = new Sound();
+    globalThis.MonjiAppVoice?.install(sound);
 
     // User-supplied recordings share the same unlocked audio context as the effects.
     class RecordedVoice {

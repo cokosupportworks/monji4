@@ -1,0 +1,10 @@
+{
+  "openjtalkjs": "@keanu-thakalath/openjtalkjs@0.1.0",
+  "npmIntegrity": "sha512-Mud5msXc83++jes/DDDz4huDuo/KH5TeTwy4LhLKdSahdAwwCZ9CVu8KL2Kp7MOJBNR755R4vW4mpFaFEfUgKg==",
+  "voice": "https://github.com/r9y9/pyopenjtalk/tree/master/pyopenjtalk/htsvoice",
+  "sha256": {
+    "assets/app-voice/openjtalk.wasm": "b7733926d488d28d3e80d9590e1d9fd286dc880e8c4b70505ca15bd10dcdca27",
+    "assets/app-voice/engine.mjs": "9c6063d8f77f36edc20e99b3438da43ed07a36b8d3723147c3980d3cfd53fb68",
+    "assets/app-voice/mei.htsvoice": "f3be49a6838904a6c218790b64e07c3e83c1886e995dca284b413caab19184de"
+  }
+}
