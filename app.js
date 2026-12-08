@@ -510,57 +510,51 @@
 
       startHotaru() {
         if (!this.orientationReady() || this.awaitingArrival || this.preparingWord || !this.hotaru.enabled || this.transitioning || this.loading || this.sIdx >= this.strokes.length || document.hidden || document.querySelector('.modal-overlay.open')) return;
+        this.cancelHotaruWork();
         this.hotaru.startTime = performance.now();
-        if (!this.hotaruAnimId) {
-          const loop = (time) => {
-            if (!this.hotaru.enabled) {
-              this.hotaruAnimId = null;
-              this.applyModelOpacity(this.baseOpacity);
-              return;
-            }
-            const elapsed = (time - this.hotaru.startTime) / 1000;
-            if (this.hotaru.once && elapsed >= this.hotaru.visibleSec) {
-              this.applyModelOpacity(0);
-              this.hotaruAnimId = null;
-              return;
-            }
-            const cycle = this.hotaru.visibleSec + this.hotaru.hiddenSec;
-            const phaseTime = elapsed % cycle;
-            
-            // 蛍のような滑らかなフェードを計算（0.3秒間でフェードイン/アウト）
-            // 設定時間が短すぎる場合は半分の時間でフェード
-            const fadeDur = Math.min(0.3, this.hotaru.visibleSec / 2, this.hotaru.hiddenSec / 2);
-            
-            let val = 0;
-            if (phaseTime < this.hotaru.visibleSec) {
-              // 見えている時間帯
-              if (phaseTime < fadeDur) {
-                // フェードイン中
-                val = phaseTime / fadeDur;
-              } else if (phaseTime > this.hotaru.visibleSec - fadeDur) {
-                // フェードアウト中
-                val = (this.hotaru.visibleSec - phaseTime) / fadeDur;
-              } else {
-                // 完全表示
-                val = 1.0;
-              }
-            } else {
-              // 消えている時間帯は完全に0
-              val = 0.0;
-            }
-            
-            this.applyModelOpacity(val * this.baseOpacity);
-            this.hotaruAnimId = requestAnimationFrame(loop);
-          };
-          this.hotaruAnimId = requestAnimationFrame(loop);
-        }
+        this.hotaruRunning = true;
+        const generation = this.hotaruGeneration;
+        const loop = (time) => {
+          if (generation !== this.hotaruGeneration) return;
+          this.hotaruAnimId = this.hotaruWaitTimer = null;
+          if (!this.hotaru.enabled || document.hidden || !this.orientationReady() || this.awaitingArrival || this.preparingWord || this.transitioning || this.loading || this.sIdx >= this.strokes.length || document.querySelector('.modal-overlay.open')) {
+            this.stopHotaru();
+            return;
+          }
+          const elapsed = Math.max(0, (time - this.hotaru.startTime) / 1000);
+          const visible = this.hotaru.visibleSec, hidden = this.hotaru.hiddenSec;
+          if (this.hotaru.once && elapsed >= visible) {
+            this.applyModelOpacity(0);
+            this.hotaruRunning = false;
+            return;
+          }
+          // Absolute time keeps phase timing correct even when a timeout is late.
+          const phase = elapsed % (visible + hidden);
+          const fade = Math.min(0.3, visible / 2, hidden / 2);
+          let value, wait = 0;
+          if (phase < fade) value = phase / fade;
+          else if (phase < visible - fade) { value = 1; wait = visible - fade - phase; }
+          else if (phase < visible) value = (visible - phase) / fade;
+          else { value = 0; wait = visible + hidden - phase; }
+          this.applyModelOpacity(value * this.baseOpacity);
+          if (wait > 0) {
+            // Stable visible/hidden periods do not need an animation frame.
+            this.hotaruWaitTimer = setTimeout(() => loop(performance.now()), Math.max(1, Math.ceil(wait * 1000)));
+          } else this.hotaruAnimId = requestAnimationFrame(loop);
+        };
+        this.hotaruAnimId = requestAnimationFrame(loop);
+      }
+
+      cancelHotaruWork() {
+        this.hotaruGeneration = (this.hotaruGeneration || 0) + 1;
+        if (this.hotaruAnimId != null) cancelAnimationFrame(this.hotaruAnimId);
+        if (this.hotaruWaitTimer != null) clearTimeout(this.hotaruWaitTimer);
+        this.hotaruAnimId = this.hotaruWaitTimer = null;
+        this.hotaruRunning = false;
       }
 
       stopHotaru() {
-        if (this.hotaruAnimId) {
-          cancelAnimationFrame(this.hotaruAnimId);
-          this.hotaruAnimId = null;
-        }
+        this.cancelHotaruWork();
         this.applyModelOpacity(this.baseOpacity);
       }
 
@@ -1433,7 +1427,7 @@
           this.sessions[this.cIdx] = { ...(this.sessions[this.cIdx] || {}), archived: false, id: null, date: null };
           this.hanamaru.classList.remove('show');
           document.getElementById('curStroke').textContent = this.sIdx + 1;
-          if (this.hotaru.enabled && !this.hotaruAnimId) this.startHotaru();
+          if (this.hotaru.enabled && !this.hotaruRunning) this.startHotaru();
           this.renderPills(); this.render(); this.saveDraft();
         };
         document.getElementById('btnReset').onclick = () => this.resetAttempt();
