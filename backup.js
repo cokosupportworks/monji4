@@ -57,6 +57,7 @@
     const strokes=lines(raw.strokes||[]),skipped=flags(raw.skipped,strokes.length);
     const strokeIndex=raw.strokeIndex==null?strokes.length:raw.strokeIndex;
     if(!Number.isInteger(strokeIndex)||strokeIndex<0||strokeIndex>strokes.length||strokeIndex>128)fail('練習途中の画数が正しくありません。');
+    if(raw.repeatOnly===true){if(strokes.length||strokeIndex)fail('リピート練習の筆跡は復元できません。');return {strokes:[],skipped:[],strokeIndex:0,complete:raw.complete===true,archived:true,repeatOnly:true};}
     const item={strokes,skipped,strokeIndex,complete:raw.complete===true,archived:false};
     if(raw.id)item.id=text(raw.id,'記録番号');if(raw.date)item.date=date(raw.date);
     if(item.complete){

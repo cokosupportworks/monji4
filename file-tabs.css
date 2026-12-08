@@ -1,0 +1,28 @@
+/* Tabs are flat file dividers, not raised glass action buttons. Their existing
+   dimensions, label fitting, click handlers and selection attributes stay intact. */
+button:is(.tab-btn,.selection-source-tabs>.btn,.practice-mode-tabs>.btn,.archive-tabs>.btn[role="tab"],.reading-workspace-tabs>.btn,.reading-target-tabs>.btn){
+ --file-tab-ink:#53684d;
+ background:#e6ebdd!important;
+ background-image:none!important;
+ color:var(--file-tab-ink)!important;
+ border-color:#bdcdb1!important;
+ border-bottom-color:transparent!important;
+ border-radius:12px 12px 0 0!important;
+ box-shadow:inset 0 1px 0 #c2cfb6,inset 1px 0 0 #c2cfb6,inset -1px 0 0 #c2cfb6!important;
+ transform:none!important;
+}
+button:is(.tab-btn,.selection-source-tabs>.btn,.practice-mode-tabs>.btn,.archive-tabs>.btn[role="tab"],.reading-workspace-tabs>.btn,.reading-target-tabs>.btn):is(.active,[aria-pressed="true"],[aria-selected="true"]){
+ --file-tab-ink:#304f3b;
+ background:#fffdf5!important;
+ border-color:#9cb38b!important;
+ border-bottom-color:#fffdf5!important;
+ box-shadow:inset 0 3px 0 #6b8d5c,inset 1px 0 0 #b8c9aa,inset -1px 0 0 #b8c9aa!important;
+}
+button:is(.tab-btn,.selection-source-tabs>.btn,.practice-mode-tabs>.btn,.archive-tabs>.btn[role="tab"],.reading-workspace-tabs>.btn,.reading-target-tabs>.btn).glass-lettered{color:transparent!important;}
+/* The label's accessible source remains in the same box; no extra margin or
+   padding can change the height of the adjacent lists or practice area. */
+.tab-bar{padding-bottom:0;}
+.selection-source-tabs,.practice-mode-tabs,.archive-tabs,.reading-workspace-tabs,.reading-target-tabs{border-bottom:1px solid #bdcdb1;}
+@media(forced-colors:active){
+ button:is(.tab-btn,.selection-source-tabs>.btn,.practice-mode-tabs>.btn,.archive-tabs>.btn[role="tab"],.reading-workspace-tabs>.btn,.reading-target-tabs>.btn){background:Canvas!important;box-shadow:none!important;}
+}

@@ -107,8 +107,8 @@
       for(const [slot,card]of this.cards.entries()){
         const active=fixed?slot===index:slot===2;
         card.car.classList.toggle('current-car',active);
-        card.label.setAttribute('aria-pressed',String(active));
-        if(active)card.car.append(this.stage);
+        card.label.setAttribute('aria-pressed',String(active));card.label.disabled=fixed&&!active;card.label.setAttribute('aria-disabled',String(fixed&&!active));
+        if(active){card.car.append(this.stage);const speaker=this.readingSpeaker||(this.readingSpeaker=document.getElementById('btnReadingCurrent'));if(speaker){const root=document.querySelector('body');if(root&&speaker.parentNode!==root)root.append(speaker);speaker.dataset.carIndex=String(index);}}
       }
       this.progress.textContent=`${index+1} ／ ${this.chars?.length||1} もじ`;
     }
@@ -156,7 +156,7 @@
     showFinale(sessions,actions){
       this.revealPrepared();this.clearFinale();this.viewport.classList.add('word-finished');
       const panel=document.createElement('section');panel.className='journey-finale';panel.setAttribute('aria-label','かきおわった でんしゃ');
-      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=4.4.9")`;}
+      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=${root.MonjiImages?.version||'4.5.21'}")`;}
       const strip=document.createElement('div');strip.className='whole-train';strip.style.setProperty('--train-count',String(this.chars.length+1));
       const art=artwork(this.display.direction);
       const engine=document.createElement('div');engine.className='whole-train-car locomotive-car';

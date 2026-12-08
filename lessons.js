@@ -57,7 +57,7 @@
     }
     this.syncDraft();try{if(this.word.value)normalize({word:this.word.value});this.say('');}catch(error){this.say(error.childMessage);}
    };this.word.onkeydown=e=>{if(this.deletePrivate(e))return;if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();this.mode==='single'?this.start.click():this.queueStart.click();}};
-   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&!document.querySelector('#orientationPopup.open')&&get('modalSelect').classList.contains('open'))get('btnCloseSelect').click();});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&!document.querySelector('#orientationPopup.open')&&!document.querySelector('.reading-modal.open')&&get('modalSelect').classList.contains('open'))get('btnCloseSelect').click();});
    this.drawQueue();this.setMode('single');this.setSource('keys');
    this.historyReady=this.loadPlayed();
    if(root.ResizeObserver){this.composerObserver=new root.ResizeObserver(()=>this.queueLabelFit());const panel=document.querySelector('#modalSelect .selection-composer');if(panel)this.composerObserver.observe(panel);}
@@ -161,7 +161,7 @@
    if(letters(next).length>20){this.say('１つの おだいは 20もじまでだよ。');return;}
    this.word.value=next;
    const prefix=norm(before+(sep&&inserted.endsWith(sep)?inserted.slice(0,-1):inserted));
-   this.paletteCaret={value:next,start:prefix.length,end:prefix.length};this.syncDraft();
+   this.paletteCaret={value:next,start:prefix.length,end:prefix.length};this.syncDraft();this.options.onCharacter?.(next,prefix.length);
    try{normalize({word:this.word.value});this.say('');}catch(error){this.say(error.childMessage||'');}
   }
   modifyLast(kind){
@@ -177,7 +177,7 @@
     if(allowed.includes(plain)){const marked=(plain+(kind==='dakuten'?'\u3099':'\u309a')).normalize('NFC');next=last===marked?plain:marked;}
    }
    if(!next){this.say('この もじは かえられないよ。ほかの もじを えらんでね。');return;}
-   chars[chars.length-1]=next;this.word.value=root.MonjiText?.join?root.MonjiText.join(chars):chars.join('');this.syncDraft();this.say('');
+   chars[chars.length-1]=next;this.word.value=root.MonjiText?.join?root.MonjiText.join(chars):chars.join('');this.syncDraft();this.say('');this.options.onCharacter?.(this.word.value,this.word.value.length);
   }
   choose(record){if(this.busy)return;this.lockKeyboard();this.selectedLessonId=record.id;this.updateSelection();this.editingId=null;this.cancel.hidden=true;this.save.textContent='おだいブックにセーブする';this.word.value=record.word;this.label.value='';this.syncDraft();this.say('おだいに いれたよ。たしかめてから「はじめる」を おしてね。');}
   syncDraft(){
@@ -193,7 +193,7 @@
    const count=this.queue.length+(this.word.value.trim()?1:0);
    this.queueStart.disabled=this.busy||count===0||count>20||!!this.word.value.trim()&&!valid;
    this.queueStart.textContent=count?count+'この おだいで はじめる':'ならべた おだいで はじめる';
-   this.renderQueue();this.queueLabelFit();
+   this.renderQueue();this.queueLabelFit();this.options.onDraftChange?.();
   }
   addQueue(word){if(this.queue.length>=20){this.say('おだいは 20こまで ならべられるよ。');return false;}this.queue.push(word);this.drawQueue();return true;}
   drawQueue(){this.syncDraft();}

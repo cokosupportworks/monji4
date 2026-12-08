@@ -27,7 +27,15 @@
   const slot=document.createElement('span');slot.className='teacher-stamp-slot';slot.dataset.stampIds=JSON.stringify(records.filter(Boolean).map(r=>r.id));slot.dataset.stampKind=kind;slot.dataset.stampLimit=String(limit);paintStamps(slot,records);host.append(slot);return slot;
  }
  function recordDirection(record){const value=record?.settings?.display?.direction;return value==='vertical'||value==='horizontal'?value:'unknown';}
- function previewDirection(preview,records){const values=[...new Set(records.filter(Boolean).map(recordDirection))];preview.dataset.direction=values.length===1?values[0]:'unknown';}
+ function previewDirection(preview,records){
+  const values=[...new Set(records.filter(Boolean).map(recordDirection))];preview.dataset.direction=values.length===1?values[0]:'unknown';
+  // The 112px cover has 4px padding above/below. Fit the actual number of
+  // cells, not three reserved rows for even a one-character word. Preserve
+  // whole writing cells: small kana and punctuation keep their recorded place.
+  const rows=Math.max(1,Math.min(3,records.length));
+  preview.style.setProperty('--preview-rows',String(rows));
+  preview.style.setProperty('--preview-cell',Math.min(70,(104-(rows-1)*3)/rows)+'px');
+ }
  function directionLabel(host,record){
   if(!root.MonjiCore?.directionSensitive(record?.char))return;
   const label=document.createElement('span');label.className='writing-direction-label';const direction=recordDirection(record);label.textContent=direction==='vertical'?'たて':direction==='horizontal'?'よこ':'むき不明';host.append(label);
@@ -201,6 +209,7 @@
    const heading=document.createElement('h3');heading.className='album-word-heading';heading.textContent=entry.word;
    const headingBar=document.createElement('div');headingBar.className='album-word-heading-bar';headingBar.append(back,heading);this.container.append(headingBar);
    const history=document.createElement('button');history.className='btn album-show-history';history.textContent='ぜんぶを いちらん';history.onclick=()=>this.drawHistory(entry,selected);headingBar.append(history);
+   if(this.historyActions.readWord){const listen=document.createElement('button');listen.type='button';listen.className='btn reading-whole-button album-read-word';listen.textContent='おだいを きく';listen.onclick=()=>this.historyActions.readWord(entry.word);this.historyActions.watchRead?.(listen,entry.word);headingBar.append(listen);}
    if(entry.attempts.length){
     const picker=document.createElement('label');picker.className='word-attempts';
     const prompt=document.createElement('span');prompt.textContent='いつの さくひん？';

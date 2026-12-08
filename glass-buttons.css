@@ -1,0 +1,43 @@
+/* Glass finish is paint only: existing button boxes still own all layout. */
+button:is(.btn,.tool-btn,.tab-btn,.char-card) {
+  position:relative;
+  --glass-finish:linear-gradient(180deg,rgba(255,255,255,.46) 0%,rgba(255,255,255,.14) 41%,rgba(255,255,255,0) 45%,rgba(0,0,0,.11) 100%);
+  background-image:var(--glass-finish)!important;
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.8),inset 0 -2px 3px rgba(0,0,0,.13),0 3px 0 rgba(38,66,44,.25),0 5px 8px rgba(38,66,44,.09)!important;
+  border-radius:22px!important;
+}
+button:is(.tool-btn,.char-card){border-radius:12px!important;}
+button:is(.btn,.tool-btn,.tab-btn,.char-card):not(:disabled):active {
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.19),0 1px 0 rgba(38,66,44,.25)!important;
+}
+button:is(.btn,.tool-btn,.tab-btn,.char-card):disabled {
+  --glass-finish:linear-gradient(180deg,rgba(255,255,255,.3),rgba(0,0,0,.035));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.65),0 1px 0 rgba(38,66,44,.12)!important;
+}
+button#btnReadingCurrent,button#btnRepeatCurrent{border-radius:50%!important;}
+/* The yellow reading button has an existing important hover shorthand. */
+button.reading-whole-button,button.reading-whole-button:hover{background-image:var(--glass-finish)!important;}
+/* Keep the genuine text (and its intrinsic sizing/accessibility) in place.
+   The one-line face has only 2px/3px of visual inset and never handles input. */
+button.glass-lettered{color:transparent!important;text-shadow:none!important;}
+button.reading-whole-button.glass-lettered:hover{color:transparent!important;}
+button.glass-lettered::after {
+  content:attr(data-glass-label);
+  position:absolute;inset:2px 3px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:inherit;font-weight:inherit;font-style:inherit;
+  font-size:var(--glass-font);line-height:1.15;
+  letter-spacing:var(--glass-spacing,normal);
+  color:var(--glass-ink);-webkit-text-fill-color:var(--glass-ink);
+  text-shadow:0 1px 1px rgba(255,255,255,.15);
+  white-space:nowrap;overflow:visible;text-overflow:clip;
+  pointer-events:none;user-select:none;
+}
+/* Tool icons keep their existing position and size, above the single text line. */
+button.tool-btn.glass-lettered>span{color:var(--glass-ink)!important;}
+button.tool-btn.glass-lettered::after{inset:var(--glass-label-top) 3px 2px;}
+@media(forced-colors:active){
+ button:is(.btn,.tool-btn,.tab-btn,.char-card){background-image:none!important;box-shadow:none!important;}
+ button.glass-lettered::after{color:ButtonText;-webkit-text-fill-color:ButtonText;text-shadow:none;}
+ button.glass-lettered:disabled::after{color:GrayText;-webkit-text-fill-color:GrayText;}
+}

@@ -4,7 +4,7 @@
   active:false,started:false,finished:false,progressing:false,
   start(){
    if(this.started)return;this.started=true;this.active=true;
-   this.screen=document.getElementById('openingScreen');this.video=document.getElementById('openingVideo');this.button=document.getElementById('btnPlayOpening');
+   this.screen=document.getElementById('openingScreen');this.video=document.getElementById('openingVideo');this.button=document.getElementById('btnPlayOpening');this.status=document.getElementById('openingStatus');
    let fromManual=false;
    try{
     const params=new URLSearchParams(root.location?.search||'');
@@ -25,7 +25,7 @@
    this.button.onclick=()=>this.play(true);
    this.screen.addEventListener('click',event=>{if((event.target===this.screen||event.target===this.video)&&!this.progressing)this.play(true);});
    this.watchdog=setInterval(()=>{
-    if(this.finished||document.hidden)return;
+    if(this.finished||this.preparingImages||this.imageError||document.hidden)return;
     this.observeProgress();
     if(performance.now()-this.lastProgress>=2000)this.showPlay();
    },500);
@@ -34,6 +34,7 @@
    this.play();
   },
   showPlay(){
+   if(this.preparingImages||this.imageError)return;
    this.progressing=false;this.button.hidden=false;this.button.disabled=false;
    const loading=typeof this.video.readyState==='number'&&this.video.readyState<2;
    if(!loading)this.retryLoad=false;
@@ -50,17 +51,20 @@
   },
   play(fromTap=false){
    if(this.finished)return;
+   if(this.preparingImages||this.imageError){if(!this.preparingImages)this.finish();return;}
    if(fromTap){this.userRequested=true;this.needsGesture=false;this.attemptAt=performance.now();if(this.retryLoad){this.retryLoad=false;try{this.video.load();}catch{}}}
    this.showPlay();
    // Keep the button available while Safari leaves its play promise pending.
-   try{Promise.resolve(this.video.play()).catch(error=>{
+   try{if(!this.balanceAttached&&root.MonjiAudioBalance){MonjiAudioBalance.attach(this.video,'file');this.balanceAttached=true;}root.MonjiAudioBalance?.resume();Promise.resolve(this.video.play()).catch(error=>{
     if(this.finished)return;
     if(error?.name==='NotAllowedError'||error?.name==='AbortError'){this.needsGesture=true;this.showPlay();}
     else this.finish();
    });}catch{this.finish();}
   },
   finish(){
-   if(this.finished)return;this.finished=true;this.active=false;
+   if(this.finished||this.preparingImages)return;
+   if(root.MonjiImages&&!root.MonjiImages.criticalReady){this.preparingImages=true;this.imageError=false;try{this.video?.pause();}catch{}if(this.button){this.button.hidden=true;this.button.disabled=true;}if(this.status){this.status.hidden=false;this.status.textContent='がぞうを じゅんびしているよ。';}root.MonjiImages.prepareCritical().then(()=>{this.preparingImages=false;this.finish();},()=>{this.preparingImages=false;this.imageError=true;if(this.status){this.status.hidden=false;this.status.textContent='がぞうを よみこめなかったよ。もういちど ためしてね。';}if(this.button){this.button.hidden=false;this.button.disabled=false;this.button.textContent='がぞうを もういちど よみこむ';this.button.onclick=()=>this.finish();}});return;}
+   this.finished=true;this.active=false;
    clearInterval(this.watchdog);
    try{this.video?.pause();}catch{}
    this.screen?.remove();document.querySelector('body')?.classList.remove('opening-active');

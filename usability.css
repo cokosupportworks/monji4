@@ -1,3 +1,4 @@
+:root{--monji-task-font:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"MonjiPrivateGlyphs",sans-serif;}
 /* Adult-only archive actions. */
 #modalRecord .album-grownup .archive-delete {display:inline-flex;margin:0;color:#8c3c31;border-color:#c99181;}
 #modalRecord .archive-delete-target,#modalRecord .archive-delete-status {font-size:13px;line-height:1.6;}
@@ -61,9 +62,9 @@
 
 /* One native text field for both character keys and hardware/software keyboards. */
 #modalSelect .lesson-draft-preview {display:block;padding:0;min-height:64px;max-height:none;overflow:hidden;}
-#modalSelect #customInput {display:block;box-sizing:border-box;width:100%;height:64px;min-height:0;border:0;border-radius:14px;padding:10px 12px;background:transparent;color:#304f3b;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"MonjiPrivateGlyphs",sans-serif;font-size:26px;font-weight:400;line-height:1.4;user-select:text;-webkit-user-select:text;}
+#modalSelect #customInput {display:block;box-sizing:border-box;width:100%;height:64px;min-height:0;border:0;border-radius:14px;padding:10px 12px;background:transparent;color:#304f3b;font-family:var(--monji-task-font);font-size:26px;font-weight:400;font-synthesis:none;line-height:1.4;user-select:text;-webkit-user-select:text;}
 #modalSelect .lesson-draft-preview:focus-within {border-color:#466c50;box-shadow:0 0 0 2px #466c5026;}
-#modalSelect .char-card {font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"MonjiPrivateGlyphs",sans-serif;font-weight:400;font-synthesis:none;}
+#modalSelect .char-card {font-family:var(--monji-task-font);font-weight:400;font-synthesis:none;}
 @media(orientation:portrait) and (max-width:700px){
  #modalSelect .lesson-draft-preview {min-height:44px;max-height:none;padding:0;}
  #modalSelect #customInput {height:44px;font-size:20px;padding:6px 9px;}

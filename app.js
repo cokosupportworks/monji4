@@ -6,7 +6,7 @@
     class Sound {
       constructor() { this.ctx = null; this.on = true; }
       retire(){
-        this.stopScene();this.stopFeedback?.();this.stopFeedback=null;
+        this.stopScene();this.stopButton?.();this.stopButton=null;this.stopFeedback?.();this.stopFeedback=null;this.releaseBalance?.();this.releaseBalance=null;this.output=null;
         const ctx=this.ctx;this.ctx=null;this.noiseBuffer=null;this.airBuffer=null;this.railNoiseBuffer=null;this.ready=null;
         try{Promise.resolve(ctx?.close?.()).catch(()=>{});}catch{}
       }
@@ -16,6 +16,7 @@
           if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)this.ctx=new AC();}
           if(!this.ctx)return;
           const ctx=this.ctx;
+          if(!this.output&&globalThis.MonjiAudioBalance&&ctx.createGain){this.output=ctx.createGain();this.releaseBalance=MonjiAudioBalance.connect(this.output,ctx,'effects');}
           if(ctx.state==='suspended'||ctx.state==='interrupted')this.ready=Promise.resolve(ctx.resume()).catch(error=>{this.lastError=error;return false;});
           else this.ready=Promise.resolve(true);
         }catch(error){this.lastError=error;}
@@ -25,30 +26,31 @@
         const run=()=>{if(this.on&&this.ctx===ctx&&(!ctx.state||ctx.state==='running')&&active())play(ctx);};
         if(!ctx.state||ctx.state==='running')run();else Promise.resolve(this.ready).then(run).catch(error=>{this.lastError=error;});
       }
-      success() {
-        if(!this.on)return;this.init();const requested=performance.now();
-        this.whenReady(ctx=>{
-          try{
-            const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
-            o.type='sine';o.frequency.setValueAtTime(988,t);
-            g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.12,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.115);
-            o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.12);
-            this.stopFeedback=()=>{try{o.stop();}catch(e){}};
-            o.onended=()=>{o.disconnect?.();g.disconnect?.();};
-          }catch(error){this.lastError=error;}
-        },()=>performance.now()-requested<400);
+      // SFX Vibe Forge Studio (© 2026 ココサポートワークス).
+      // Exponential ramps require a positive target, so 0 is represented by 0.0001.
+      preset(kind,slot){
+        const feedback=slot==='stopFeedback';if(!feedback)this[slot]?.();if(!this.on)return;this.init();const requested=performance.now(),sources=[],nodes=[];let active=true,remaining=0;
+        const stop=()=>{if(!active)return;active=false;for(const source of sources)try{source.stop();}catch{}for(const node of nodes)node.disconnect?.();if(feedback)this.feedbackStops?.delete(stop);else if(this[slot]===stop)this[slot]=null;};if(feedback){this.feedbackStops||=new Set();this.feedbackStops.add(stop);this.stopFeedback=()=>{for(const end of [...this.feedbackStops])end();};}else this[slot]=stop;
+        const spec=kind==='correct'?{wave:'sine',volume:.60,attack:.003,decay:.353,duration:.503,from:659,to:659,glide:.100,voices:[[1,0],[1.2599,.110]]}:kind==='cancel'?{wave:'triangle',volume:.38,attack:.002,decay:.092,duration:.122,from:450,to:210,glide:.080,voices:[[1,0],[.7492,.060]]}:{wave:'sine',volume:.50,attack:.003,decay:.133,duration:.163,from:380,to:540,glide:.060,voices:[[1,0],[2,.020]]};
+        this.whenReady(ctx=>{try{const now=ctx.currentTime,main=ctx.createGain();nodes.push(main);main.gain.setValueAtTime(spec.volume,now);main.connect(this.output||ctx.destination);remaining=spec.voices.length;
+          for(const [factor,offset]of spec.voices){const t=now+offset,gain=ctx.createGain(),src=ctx.createOscillator();nodes.push(gain,src);sources.push(src);gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(1,t+spec.attack);gain.gain.exponentialRampToValueAtTime(.0001,t+spec.decay);gain.gain.exponentialRampToValueAtTime(.0001,t+spec.duration);src.type=spec.wave;src.frequency.setValueAtTime(spec.from*factor,t);if(kind==='correct')src.frequency.linearRampToValueAtTime(spec.to*factor,t+spec.glide);else src.frequency.exponentialRampToValueAtTime(spec.to*factor,t+spec.glide);src.connect(gain);gain.connect(main);src.onended=()=>{if(--remaining===0)stop();};src.start(t);src.stop(t+spec.duration+.05);}
+        }catch(error){this.lastError=error;stop();}},()=>active&&performance.now()-requested<400);return stop;
       }
+      success(){return this.preset('correct','stopFeedback');}
+      decision(){return this.preset('decision','stopButton');}
+      cancelButton(){return this.preset('cancel','stopButton');}
+      repeatRoll(duration=1.2){return this.railwayEffect('stopRepeatRoll',duration,({now,master,filter,tone})=>{const f=filter('lowpass',900,.7);if(f)f.connect(master);tone('triangle',190,130,now,duration,.035,f||master);for(let i=0;i<6;i++)tone('triangle',320,110,now+i*.18,.075,.027,f||master);});}
       fail() {
         if (!this.on) return; this.init(); if (!this.ctx) return;
         try {
           const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
           o.type = 'triangle'; o.frequency.setValueAtTime(329.63, t); o.frequency.linearRampToValueAtTime(261.63, t + 0.2);
           g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-          o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.25);
+          o.connect(g); g.connect(this.output||this.ctx.destination); o.start(t); o.stop(t + 0.25);
         } catch(e){}
       }
       stopScene(keepTrain=false){
-        for(const slot of ['stopTrain','stopAir','stopDoor','stopBell','stopChime']){if(keepTrain&&slot==='stopTrain')continue;this[slot]?.();this[slot]=null;}
+        for(const slot of ['stopTrain','stopAir','stopDoor','stopBell','stopChime','stopRepeatRoll']){if(keepTrain&&slot==='stopTrain')continue;this[slot]?.();this[slot]=null;}
       }
       // Every scene uses the existing gesture-unlocked context and owns all its sources.
       railwayEffect(slot,duration,build){
@@ -61,7 +63,7 @@
         this.whenReady(ctx=>{
           try{
             const now=ctx.currentTime,end=now+duration,master=ctx.createGain();
-            master.gain.setValueAtTime(.72,now);master.connect(ctx.destination);nodes.push(master);
+            master.gain.setValueAtTime(.72,now);master.connect(this.output||ctx.destination);nodes.push(master);
             const gain=(value,target=master)=>{const g=ctx.createGain();g.gain.setValueAtTime(value,now);g.connect(target);nodes.push(g);return g;};
             const filter=(type,freq,q=1)=>{if(!ctx.createBiquadFilter)return null;const f=ctx.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(freq,now);f.Q.setValueAtTime(q,now);nodes.push(f);return f;};
             const play=(source,at,length)=>{
@@ -158,9 +160,10 @@
         });
       }
       approach(){
-        return this.railwayEffect('stopChime',1.68,({now,master,filter,tone})=>{
-          const f=filter('bandpass',1100,1.2);if(f)f.connect(master);
-          [659.25,523.25,659.25,523.25].forEach((hz,i)=>tone('sine',hz,hz,now+i*.36,.6,.13,f||master));
+        return this.railwayEffect('stopChime',1.55,({now,master,filter,tone})=>{
+          const f=filter('lowpass',2400,.7);if(f)f.connect(master);
+          const notes=[[659.25,0,.2],[783.99,.14,.2],[1046.5,.28,.28],[987.77,.49,.2],[783.99,.63,.2],[880,.77,.28],[783.99,.98,.2],[1046.5,1.12,.36]];
+          for(const [hz,at,length]of notes){tone('sine',hz,hz,now+at,length,.095,f||master);tone('sine',hz*2,hz*2,now+at,.08,.018,f||master);}
         });
       }
       bell(){
@@ -192,7 +195,7 @@
             const o = this.ctx.createOscillator(), g = this.ctx.createGain();
             o.type = 'triangle'; o.frequency.setValueAtTime(f, t + i * 0.09);
             g.gain.setValueAtTime(0.18, t + i * 0.09); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.09 + 0.6);
-            o.connect(g); g.connect(this.ctx.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.6);
+            o.connect(g); g.connect(this.output||this.ctx.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.6);
           });
         } catch(e){}
       }
@@ -218,16 +221,17 @@
       cancel(){this.generation++;if(this.current){try{this.current.stop();}catch{}this.current=null;}}
       play(kind,onStarted){
         this.cancel();if(!this.enabled||!sound.on||!this.paths[kind])return;
-        this.kind=kind;sound.init();this.unlock();const token=this.generation,ctx=sound.ctx,pending=this.buffers.get(kind),requested=performance.now();if(!pending)return;
+        this.kind=kind;sound.init();this.unlock();const token=this.generation,ctx=sound.ctx,pending=this.buffers.get(kind),requested=performance.now();if(!pending)return;globalThis.MonjiButtonAudio?.silence();
         const active=()=>token===this.generation&&this.enabled&&sound.on&&!document.hidden&&performance.now()-requested<4000;
         pending.then(buffer=>{if(!active()||sound.ctx!==ctx)return;sound.whenReady(()=>{
           if(!active())return;
-          try{const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);this.current=source;source.onended=()=>{source.disconnect?.();if(this.current===source)this.current=null;};source.start();onStarted?.();}
+          try{const source=ctx.createBufferSource();source.buffer=buffer;const release=globalThis.MonjiAudioBalance?MonjiAudioBalance.connect(source,ctx,'file'):(source.connect(ctx.destination),()=>{});this.current=source;globalThis.MonjiButtonAudio?.silence();source.onended=()=>{release();source.disconnect?.();if(this.current===source)this.current=null;};source.start();onStarted?.();}
           catch(error){this.lastError=error;}
         },active);}).catch(error=>{this.lastError=error;});
       }
     }
     const speech = new RecordedVoice();
+    globalThis.MonjiButtonAudio?.install(sound,()=>!!speech.current||!!window.app?.reading?.player.cancel||!!window.app?.reading?.audioEditor?.previewAudio);
 
     // 2. Preset Lists
     const PRESETS = {
@@ -452,7 +456,7 @@
           this.templateStore.ready.then(()=>{if(this.currentCategoryTab==='names')this.populateGrid('names');}).catch(()=>{});
         }
         if(globalThis.MonjiLessons)this.lessonLibrary=new MonjiLessons.LessonLibrary({
-          archive:this.archive,currentWord:()=>this.word,
+          archive:this.archive,currentWord:()=>this.word,onCharacter:(word,end)=>this.reading?.palette(word,end),onDraftChange:()=>this.reading?.sync(),
           canStart:()=>this.orientationReady(),
           onOrientationRequired:button=>this.showOrientationPrompt(button),
           startSequence:words=>this.startSequence(words),
@@ -461,8 +465,9 @@
             this.setWord(word);document.getElementById('modalSelect').classList.remove('open');return true;
           }
         });
+        if(globalThis.MonjiReading)this.reading=new MonjiReading.Controller(this);
         this.journey = new JourneyView(this.stage, () => { this.resize(); this.render(); }, (index,event) => this.selectFixed(index,event));
-        this.journey.apply(this.display); this.resize();
+        this.journey.apply(this.display);if(globalThis.MonjiRepeat)this.repeat=new MonjiRepeat.Controller(this,sound);this.resize();
         this.bindJourneyEvents();
         if(typeof ResizeObserver==='function'){
           this.coachResizeObserver=new ResizeObserver(()=>this.fitCoachMessage());
@@ -708,10 +713,14 @@
           try{document.getElementById('btnOpenSelect').click();}finally{this.keepDepartureTailOnSelect=false;}
         }
       }
+      silenceForReading(){speech.cancel();sound.stopScene();sound.stopFeedback?.();clearTimeout(this.stopRequestTimer);}
+      pauseForReading(){
+        this.silenceForReading();clearTimeout(this.autoAdvanceTimer);this.stopHotaru();this.stopAnim();this.isDown=false;this.pointerId=null;this.drawing=[];this.renderDrawing();this.saveDraft();
+      }
       async setWord(w, draft = null, keepSequence = false) {
         this.clearStrokeAccepted();
         if (!w || !w.trim() || this.finishing || this.transitioning) return;
-        clearTimeout(this.autoAdvanceTimer);clearTimeout(this.stopRequestTimer);
+        this.repeat?.reset();clearTimeout(this.autoAdvanceTimer);clearTimeout(this.stopRequestTimer);
         const wordToken=this.wordLoadToken=(this.wordLoadToken||0)+1;
         this.wordDataReady=false;this.loading=true;this.loadGeneration=(this.loadGeneration||0)+1;this.journey?.setDataLoading(true);
         this.preparingWord=true;this.awaitingArrival=!draft;this.stopHotaru();this.stopAnim();sound.stopScene();
@@ -721,7 +730,9 @@
         this.welcomeVoicePending=false;speech.cancel();speech.unlock();
         if(draft?.sequence?.length){this.lessonSequence=[...draft.sequence];this.lessonIndex=draft.sequenceIndex||0;}
         else if(!keepSequence){this.lessonSequence=[];this.lessonIndex=0;}
+        this.reading?.player.stop();
         this.word = globalThis.MonjiText?MonjiText.normalize(w.trim()):w.trim().normalize('NFC');
+        this.reading?.sync();
         document.getElementById('btnTools').disabled=false;
         this.chars = (globalThis.MonjiText?.split||Array.from)(this.word);
         const matchingDraft = draft?.word === this.word;this.awaitingArrival=!matchingDraft;
@@ -753,7 +764,7 @@
         this.journey?.setTheme(this.trainTheme);
         if(!matchingDraft)this.journey?.prepareArrival();
         try {
-          await preload;
+          await Promise.all([preload,globalThis.MonjiImages?.ready()]);
           if(wordToken!==this.wordLoadToken)return;
           await this.loadChar();
           if(this.loadedIndex===null)throw new Error('おてほんを ひらけなかったよ');
@@ -767,9 +778,9 @@
         } catch(error){
           if(wordToken!==this.wordLoadToken)return;
           this.loading=false;this.loadedIndex=null;this.wordDataReady=false;
-          this.journey?.setDataError(error.character?`「${error.character}」の おてほんが ないよ。せっていで おとなのひとに とうろくしてもらってね。`:'もじの データを よみこめなかったよ。もういちど ためしてね。',()=>this.setWord(this.word,null,true));
+          this.journey?.setDataError(error.assetURL?'がぞうを よみこめなかったよ。もういちど ためしてね。':error.character?`「${error.character}」の おてほんが ないよ。せっていで おとなのひとに とうろくしてもらってね。`:'もじの データを よみこめなかったよ。もういちど ためしてね。',()=>this.setWord(this.word,null,true));
         } finally {
-          if(practice===this.practiceId){this.preparingWord=false;this.updateOrientation();}
+          if(practice===this.practiceId){this.preparingWord=false;this.updateOrientation();this.reading?.onCharacter();}
         }
 
       }
@@ -794,7 +805,7 @@
         finally {
           this.transitioning=false;this.journey.viewport.classList.remove('moving');
           if(practice===this.practiceId && kind==='arrival' && !this.awaitingArrival) {
-            this.coachSay('とまったよ。かたちを おもいうかべて、かいてみよう');
+            this.coachSay('とまったよ。かたちを おもいうかべて、かいてみよう');this.reading?.onCharacter();
             if(this.inputEnabled() && this.hotaru.enabled)this.startHotaru();
           }
         }
@@ -833,11 +844,11 @@
             else if (reuse) MonjiWords.paintRecord(thumb,null);
             thumb.dataset.signature=signature;
           }
-          button.onclick=()=>this.travelTo(index);
-          button.disabled=this.practiceEnded();
+          button.onclick=()=>{if(this.display.mode==='fixed'&&index!==this.cIdx)return;this.travelTo(index);};
+          button.disabled=this.practiceEnded()||(this.display.mode==='fixed'&&index!==this.cIdx);
         });
         document.getElementById('wordProgress').textContent=`いま ${this.cIdx+1}/${this.chars.length}　かけた ${completed}/${this.chars.length}`;
-        this.updatePracticeTools();
+        this.updatePracticeTools();this.reading?.sync();
       }
 
       templateLines(paths) {
@@ -899,6 +910,7 @@
         this.hanamaru.classList.remove('show');
         this.renderPills();
           this.strokes = strokes; this.loading = false; this.loadedIndex = index;
+          if(this.sessions[index]?.repeatOnly&&!this.repeat?.enabled)this.sessions[index]={};
           const previous = this.sessions[index] || {};
           this.sIdx = Math.min(strokes.length, previous.strokeIndex || 0);
           this.userStrokes = MonjiCore.unpack(previous.strokes || [], this.W, this.H);
@@ -909,7 +921,7 @@
           this.timeOffset = maxTime;
           document.getElementById('curStroke').textContent = Math.min(strokes.length, this.sIdx + 1);
           document.getElementById('totalStroke').textContent = strokes.length;
-          this.setNotice(''); this.render(); this.saveDraft();
+          this.setNotice(''); this.render(); this.saveDraft();this.reading?.onCharacter();
           this.journey?.refresh(this.chars, index, this.sessions, this.practiceLoader||loader, sampleCharacterPath);
           if (this.sIdx >= strokes.length) {
             this.hanamaru.classList.remove('show');
@@ -918,24 +930,19 @@
       }
 
       selectFixed(index, event) {
+        if(index!==this.cIdx)return;
+        if(this.inputMethod==='pen'&&event?.pointerType==='touch'){event.preventDefault?.();return;}
         if(this.isDown&&event?.pointerType==='pen'&&this.activePointerType==='touch')this.cancelStroke?.();
         if (this.practiceEnded() || this.display.mode !== 'fixed' || !Number.isInteger(index) || index < 0 || index >= this.chars.length ||
             this.loading || this.finishing || this.transitioning || this.isDown) return;
         if (event && ((event.pointerType === 'mouse' && event.button !== 0) || this.pointerId != null)) return;
-        if (index !== this.cIdx) {
-          const paths = this.journey.materials.get(this.chars[index]);
-          if (!paths) { this.showToast('おてほんが でてから かいてみよう'); this.travelTo(index); return; }
-          clearTimeout(this.autoAdvanceTimer);
-          this.rememberCurrent(); this.stopHotaru(); this.stopAnim();
-          this.journey.focus(index); this.resize(); this.installChar(index, paths);
-        }
         if (event) this.beginPointer(event);
       }
 
       sampleStroke(d,w,h){return sampleCharacterPath(d,w,h,this.chars[this.cIdx],this.strokes,this.display.direction);}
 
       render() {
-        this.updatePracticeTools();
+        this.updatePracticeTools();this.reading?.positionSpeaker();this.repeat?.position();
         // 描画エンジンを分離し、必要なレイヤーだけを更新できるように最適化
         this.renderTemplate();
         this.renderCompleted();
@@ -1072,6 +1079,8 @@
       }
 
       bindEvents() {
+        const blockRestingHand=event=>{if(this.inputMethod==='pen'&&event.target?.closest?.('main')&&!event.target?.closest?.('button,input,select,textarea,a'))event.preventDefault();};
+        for(const type of ['touchstart','touchmove'])document.addEventListener(type,blockRestingHand,{capture:true,passive:false});
         const c = this.drwCanvas;
         const addPoint = (event,bounds) => {
           if(!Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
@@ -1097,11 +1106,12 @@
           this.checkStroke();
         };
         this.beginPointer=event=>{
+          if(this.inputMethod==='pen'&&event.pointerType==='touch'){event.preventDefault?.();return;}
           if(!this.inputEnabled()||(event.pointerType==='mouse'&&event.button!==0))return;
           // A resting finger must not own the stroke once the Pencil touches down.
           if(this.pointerId!=null){if(event.pointerType==='pen'&&this.activePointerType==='touch')cancelStroke();else return;}
           if(event.pointerType==='touch'&&performance.now()-(this.lastPenAt??-Infinity)<350)return;
-          this.fadeStrokeAccepted();
+          this.reading?.player.stop();this.fadeStrokeAccepted();
           event.preventDefault();sound.init();this.pointerId=event.pointerId;this.activePointerType=event.pointerType||'touch';this.isDown=true;this.drawing=[];
           this.lastSampleTime=null;this.penHadContact=event.pointerType==='pen'&&(event.buttons===1||event.pressure>0);
           this.speedPoints=[];this.armStopRequest();try{c.setPointerCapture(event.pointerId);}catch{}
@@ -1254,6 +1264,7 @@
 
       restoreSettings(saved) {
         this.archive = window.monjiArchive;
+        globalThis.MonjiAudioBalance?.configure(saved.audioBalance||{});
         this.display = { mode: saved.display?.mode === 'fixed' ? 'fixed' : 'flow', direction: saved.display?.direction === 'vertical' ? 'vertical' : 'horizontal',
           train: saved.display?.train !== false, reduced: saved.display?.reduced === true,
           size: ['small','medium','large'].includes(saved.display?.size)?saved.display.size:'large',
@@ -1268,6 +1279,8 @@
         this.requests = { speed: saved.requests?.speed !== false, pause: saved.requests?.pause !== false,
           voice: saved.requests?.voice !== false, speedLimit: Math.max(0.5, Math.min(4, saved.requests?.speedLimit || 1.8)),
           pauseMs: Math.max(1500, Math.min(10000, saved.requests?.pauseMs || 2500)) };
+        this.inputMethod=saved.inputMethod==='pen'?'pen':'auto';
+        document.getElementById('practice-input-method').value=this.inputMethod;document.querySelector('body')?.classList.toggle('pen-input-mode',this.inputMethod==='pen');
         this.loading = true;
         this.loadGeneration = 0;
         this.loadedIndex = null;
@@ -1324,7 +1337,7 @@
       saveSettings() {
         const settings = { baseOpacity: this.baseOpacity, level: this.level, params: this.params,
           hotaru: { enabled: this.hotaru.enabled, once: !!this.hotaru.once, visibleSec: this.hotaru.visibleSec, hiddenSec: this.hotaru.hiddenSec },
-          showGuide: this.showGuide, showGrid: this.showGrid, sound: sound.on, requests: this.requests, display: this.display };
+          showGuide: this.showGuide, showGrid: this.showGrid, sound: sound.on, requests: this.requests, display: this.display,inputMethod:this.inputMethod||'auto',audioBalance:{...globalThis.MonjiAudioBalance?.levels} };
         this.archive.saveState('settings', settings).catch(() => this.storageStatus(false));
       }
 
@@ -1343,7 +1356,7 @@
       }
 
       rememberCurrent() {
-        if (this.loadedIndex === null || this.loading || !this.strokes.length) return;
+        if (this.loadedIndex === null || this.loading || !this.strokes.length||this.repeat?.enabled||this.sessions[this.loadedIndex]?.repeatOnly&&this.sessions[this.loadedIndex]?.complete) return;
         const old = this.sessions[this.loadedIndex] || {};
         this.sessions[this.loadedIndex] = { ...old, template:this.practiceTemplates?.[this.chars[this.loadedIndex]], strokeIndex: this.sIdx,
           strokes: MonjiCore.pack(this.userStrokes, this.W, this.H),
@@ -1354,17 +1367,18 @@
       saveDraft() {
         if(!this.word)return;
         this.rememberCurrent();
-        const draft = { templates:this.practiceTemplates||{}, word: this.word, index: this.cIdx, items: this.sessions, practiceId: this.practiceId, practiceStartedAt: this.practiceStartedAt, sequence:this.lessonSequence||[],sequenceIndex:this.lessonIndex||0,trainTheme:this.trainTheme,stationCounted:!!this.stationCounted,stationScene:this.stationScene,trainHasLeft:!!this.trainHasLeft,finished:this.departedPractice===this.practiceId };
+        const draft = { templates:this.practiceTemplates||{}, word: this.word, index: this.cIdx, items: this.repeat?this.repeat.snapshot(this.sessions):this.sessions, practiceId: this.practiceId, practiceStartedAt: this.practiceStartedAt, sequence:this.lessonSequence||[],sequenceIndex:this.lessonIndex||0,trainTheme:this.trainTheme,stationCounted:!!this.stationCounted,stationScene:this.stationScene,trainHasLeft:!!this.trainHasLeft,finished:this.departedPractice===this.practiceId };
         const copy = typeof structuredClone === 'function' ? structuredClone(draft) : JSON.parse(JSON.stringify(draft));
         this.archive.saveState('draft', copy).catch(() => this.storageStatus(false));
       }
 
       inputEnabled() {
-        return !this.practiceEnded() && this.wordDataReady!==false && this.orientationReady() && !this.preparingWord && !this.awaitingArrival && !this.transitioning && !this.loading && !this.finishing && this.strokes.length > 0 && this.sIdx < this.strokes.length &&
+        return !this.repeat?.rolling && !this.practiceEnded() && this.wordDataReady!==false && this.orientationReady() && !this.preparingWord && !this.awaitingArrival && !this.transitioning && !this.loading && !this.finishing && this.strokes.length > 0 && this.sIdx < this.strokes.length &&
           !document.hidden && !document.getElementById('manualViewer') && !document.querySelector('.modal-overlay.open');
       }
 
       askGently(kind) {
+        if(this.reading?.player.cancel||document.querySelector('.reading-modal.open'))return;
         if (!this.inputEnabled() || !this.isDown || performance.now() - (this.lastRequest || -20000) < 15000) return;
         this.lastRequest = performance.now();
         const message = kind === 'speed' ? 'もうすこし、ゆっくり かいてみよう' :
@@ -1435,6 +1449,7 @@
           this.travelTo(this.cIdx - 1);
         };
         document.getElementById('btnNext').onclick = () => {
+          if(this.repeat?.enabled)return this.repeat.advance();
           if(!this.display.auto&&this.cIdx===this.chars.length-1)return this.finishPractice();
           this.travelTo(this.cIdx + 1);
         };
@@ -1446,6 +1461,8 @@
         for (const key of ['speed','pause','voice']) document.getElementById('request-' + key).onchange = e => { this.requests[key] = e.target.checked; this.saveSettings(); };
         document.getElementById('request-wait').onchange = e => { this.requests.pauseMs = Number(e.target.value) * 1000; this.saveSettings(); };
         document.getElementById('request-speed-limit').onchange = e => { this.requests.speedLimit = Number(e.target.value); this.saveSettings(); };
+        const inputMethod=document.getElementById('practice-input-method');
+        inputMethod.onchange=()=>{this.cancelStroke?.();this.inputMethod=inputMethod.value==='pen'?'pen':'auto';document.querySelector('body')?.classList.toggle('pen-input-mode',this.inputMethod==='pen');this.saveSettings();};
         const settings = document.getElementById('modalSettings');
         settings.addEventListener('input', () => this.saveSettings());
         settings.addEventListener('change', () => this.saveSettings());
@@ -1479,14 +1496,14 @@
           suspend();
           const viewer=document.createElement('div');viewer.id='manualViewer';viewer.className='manual-viewer';viewer.setAttribute('role','dialog');viewer.setAttribute('aria-label','操作マニュアル');
           const close=document.createElement('button');close.className='btn';close.textContent='← アプリにもどる';
-          const frame=document.createElement('iframe');frame.title='操作マニュアル';frame.src='manual.html?embedded=1';
+          const frame=document.createElement('iframe');frame.title='操作マニュアル';frame.src='manual.html?embedded=1';frame.addEventListener('load',()=>{try{globalThis.MonjiButtonAudio?.attach(frame.contentDocument);}catch{}});
           const receive=event=>{if(event.source===frame.contentWindow&&event.data==='monji-close-manual')dismiss();};
           const dismiss=()=>{window.removeEventListener('message',receive);viewer.remove();this.resize();this.render();this.updateOrientation();btnOpenManual.focus?.();};
           close.onclick=dismiss;window.addEventListener('message',receive);viewer.append(close,frame);document.body.append(viewer);close.focus?.();
         };
         document.getElementById('btnExportPending').onclick = () => {
           this.rememberCurrent();
-          this.downloadJSON({ format: 'monjibotaru4-recovery', version: 1, templates:this.practiceTemplates||{},privateModels:(this.templateStore?.privateModels?.()||(this.templateStore?.models||[]).filter(m=>m.custom)),notices:globalThis.MonjiTemplateNotices||{}, date: new Date().toISOString(), word: this.word, items: this.sessions, practiceId: this.practiceId, practiceStartedAt: this.practiceStartedAt, unsavedRecords: Object.values(this.unsavedRecords),index:this.cIdx,sequence:this.lessonSequence||[],sequenceIndex:this.lessonIndex||0 }, 'monjibotaru4-recovery.json');
+          this.downloadJSON({ format: 'monjibotaru4-recovery', version: 1, templates:this.practiceTemplates||{},privateModels:(this.templateStore?.privateModels?.()||(this.templateStore?.models||[]).filter(m=>m.custom)),notices:globalThis.MonjiTemplateNotices||{}, date: new Date().toISOString(), word: this.word, items: this.repeat?this.repeat.snapshot(this.sessions,true):this.sessions, practiceId: this.practiceId, practiceStartedAt: this.practiceStartedAt, unsavedRecords: Object.values(this.unsavedRecords),index:this.cIdx,sequence:this.lessonSequence||[],sequenceIndex:this.lessonIndex||0 }, 'monjibotaru4-recovery.json');
         };
       }
 
@@ -1550,7 +1567,7 @@
       bindPracticeTools(){
         const button=document.getElementById('btnTools'),modal=document.getElementById('modalTools'),panel=modal.querySelector('.modal'),handle=document.getElementById('toolsDragHandle');
         const opening=()=>globalThis.MonjiOpening?.active||document.querySelector('body')?.classList.contains('opening-active');
-        const close=()=>{modal.classList.remove('open');button.setAttribute('aria-expanded','false');button.focus?.();};
+        const close=()=>{modal.classList.remove('open');button.classList.remove('tools-open');button.setAttribute('aria-expanded','false');button.focus?.();};
         const position=(point=null)=>{
           if(!modal.classList.contains('open'))return;
           const vv=window.visualViewport,vx=vv?.offsetLeft||0,vy=vv?.offsetTop||0,vw=vv?.width||window.innerWidth||800,vh=vv?.height||window.innerHeight||600,edge=8;
@@ -1564,15 +1581,15 @@
           modal.style.left=x+'px';modal.style.top=y+'px';modal.style.setProperty('--tools-space',Math.max(40,vy+vh-y-edge)+'px');
           if(point||this.toolsPosition)this.toolsPosition={x,y};
         };
-        this.positionPracticeTools=position;
+        this.positionPracticeTools=position;this.openPracticeTools=()=>{if(opening())return;modal.classList.add('open');button.classList.add('tools-open');button.setAttribute('aria-expanded','true');position();};
         button.onclick=()=>{
           if(modal.classList.contains('open')){close();return;}
           if(!this.word||this.isDown||this.transitioning||opening())return;
-          modal.classList.add('open');button.setAttribute('aria-expanded','true');position();handle.focus?.();
+          this.openPracticeTools();handle.focus?.();
         };
         for(const id of ['btnDemo','btnUndo','btnReset','btnGrid','btnGuide','btnPrev','btnNext','btnSkip']){
           const tool=document.getElementById(id),action=tool.onclick;
-          tool.onclick=event=>{if(tool.disabled||this.isDown||!this.word||globalThis.MonjiOpening?.active||this.practiceEnded()&&!['btnReset','btnGrid','btnGuide'].includes(id))return;return action?.call(tool,event);};
+          tool.onclick=event=>{if(tool.disabled||this.repeat?.rolling&&id!=='btnNext'||this.isDown||!this.word||globalThis.MonjiOpening?.active||this.practiceEnded()&&!['btnReset','btnGrid','btnGuide'].includes(id))return;return action?.call(tool,event);};
         }
         // A nonmodal palette does not trap Tab or pause writing, fireflies, or the train.
         modal.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();}});
@@ -1612,20 +1629,20 @@
 
       practiceEnded(){return !!this.practiceId&&this.departedPractice===this.practiceId;}
       updatePracticeTools(){
-        const ended=this.practiceEnded(),lastManual=!this.display?.auto&&this.chars?.length>0&&this.cIdx===this.chars.length-1;
+        const ended=this.practiceEnded(),lastManual=(!this.display?.auto||this.repeat?.enabled)&&this.chars?.length>0&&this.cIdx===this.chars.length-1;
         for(const id of ['btnDemo','btnUndo','btnReset','btnGrid','btnGuide','btnPrev','btnNext','btnSkip']){
           const button=document.getElementById(id);if(!button)continue;
-          button.disabled=ended&&!['btnReset','btnGrid','btnGuide'].includes(id);
+          button.disabled=ended&&!['btnReset','btnGrid','btnGuide'].includes(id)||!!this.repeat?.enabled&&id==='btnPrev';
           if(id==='btnNext'){
             const label=lastManual?'かきおわり':'つぎの もじ';
             if(button.getAttribute('aria-label')!==label){const icon=document.createElement('span');icon.textContent=lastManual?'✅':'➡️';const text=document.createElement('span');text.textContent=label;button.replaceChildren(icon,text);button.setAttribute('aria-label',label);}
-            if(!ended&&lastManual)button.disabled=!!this.finishing||!this.strokes?.length||this.sIdx<this.strokes.length||!this.chars.every((_,i)=>this.sessions[i]?.complete);
+            if(!ended&&lastManual&&!this.repeat?.enabled)button.disabled=!!this.finishing||!this.strokes?.length||this.sIdx<this.strokes.length||!this.chars.every((_,i)=>this.sessions[i]?.complete);
           }
         }
       }
       scheduleAdvance() {
         clearTimeout(this.autoAdvanceTimer);
-        if(!this.chars.length||this.practiceEnded())return;
+        if(!this.chars.length||this.practiceEnded()||this.repeat?.enabled)return;
         const allDone=this.chars.every((_,i)=>this.sessions[i]?.complete);
         if(allDone && this.display?.auto && this.departedPractice!==this.practiceId) {
           this.finishPractice();
@@ -1639,9 +1656,10 @@
       }
 
       async travelTo(index) {
-        if (this.practiceEnded() || !this.orientationReady() || !Number.isInteger(index) || index < 0 || index >= this.chars.length || index === this.cIdx ||
+        if (this.repeat?.enabled || this.practiceEnded() || !this.orientationReady() || !Number.isInteger(index) || index < 0 || index >= this.chars.length || index === this.cIdx ||
           this.loading || this.finishing || this.isDown || this.transitioning) return;
         clearTimeout(this.autoAdvanceTimer); clearTimeout(this.stopRequestTimer);
+        this.reading?.player.stop();
         this.transitioning = true; this.stopHotaru(); this.stopAnim(); this.rememberCurrent();
         const previous = this.cIdx;
         const token = this.travelGeneration = (this.travelGeneration || 0) + 1;
@@ -1662,7 +1680,7 @@
           this.journey?.refresh(this.chars, previous, this.sessions, this.practiceLoader||loader, sampleCharacterPath);
         } finally {
           this.travelLoading = false; this.transitioning = false;
-          this.journey?.viewport.classList.remove('moving');
+          this.journey?.viewport.classList.remove('moving');this.reading?.onCharacter();
           if (this.hotaru.enabled && this.inputEnabled()) this.startHotaru();
         }
       }
@@ -1768,15 +1786,16 @@
           if(!wordMode)this.renderCharacterArchive(records,charPage,record?.id,record=>setDeleteTarget({kind:'record',id:record.id,value:record.char,date:record.date}),decorateCard,{reset:()=>setSelecting(false),choose:()=>{setSelecting(true);body.scrollTop=0;},stamp:saveStamp});
           syncCheckboxes();
         };
-        this.wordAlbum=new MonjiWords.WordAlbum(wordPage,records,record=>select(false,record),entry=>setDeleteTarget(entry?{kind:'word',value:entry.word}:null),decorateCard,{reset:()=>setSelecting(false),choose:()=>{setSelecting(true);body.scrollTop=0;},stamp:saveStamp});
+        this.wordAlbum=new MonjiWords.WordAlbum(wordPage,records,record=>select(false,record),entry=>setDeleteTarget(entry?{kind:'word',value:entry.word}:null),decorateCard,{reset:()=>setSelecting(false),choose:()=>{setSelecting(true);body.scrollTop=0;},stamp:saveStamp,readWord:word=>this.reading?.listen(true,word),watchRead:(button,word)=>this.reading?.watchButton(button,()=>this.reading.profile(word))});
         words.onclick=()=>select(true);characters.onclick=()=>select(false);select(true);
       }
 
       renderCharacterArchive(records, container, selectedId, onSelected, onCard, historyActions={}) {
+        const specialSelection=records.find(r=>r.id===selectedId&&['、','。','ー'].includes(r.char)&&!MonjiWords.isFullyAssisted(r));
         const excludedSelection=records.some(record=>record.id===selectedId&&MonjiWords.isFullyAssisted(record));
-        records=records.filter(record=>!MonjiWords.isFullyAssisted(record));
+        records=records.filter(record=>!MonjiWords.isFullyAssisted(record)&&!['、','。','ー'].includes(record.char));
         container.replaceChildren();
-        if(!records.length){const p=document.createElement('p');p.className='album-empty';p.textContent='もじを かいたら、ここに あつまるよ。';container.append(p);return;}
+        if(!records.length&&!specialSelection){const p=document.createElement('p');p.className='album-empty';p.textContent='もじを かいたら、ここに あつまるよ。';container.append(p);return;}
         const list = document.createElement('div'); list.className = 'archive-list';
         const detail = document.createElement('div'); detail.className = 'archive-detail';
         const sidebar=document.createElement('div');sidebar.className='archive-sidebar';sidebar.append(list);
@@ -1829,6 +1848,7 @@
           };
           const message=document.createElement('p');message.className='album-inline-status';message.setAttribute('role','status');
           const controls=document.createElement('div');controls.className='album-piece-controls';controls.append(replay,star);
+          if(this.reading&&!['、','。','ー'].includes(record.char)){const listen=document.createElement('button');listen.type='button';listen.className='btn reading-whole-button album-read-character';listen.textContent='よみを きく';listen.onclick=()=>this.reading.listenRecord(record);this.reading.watchButton(listen,()=>this.reading.recordItem(record));controls.append(listen);}
           const allDates=document.createElement('button');allDates.className='btn album-show-history';allDates.textContent='ぜんぶを いちらん';
           allDates.onclick=()=>{
             this.replayGeneration++;history.replaceChildren();history.hidden=false;sidebar.hidden=true;list.hidden=true;detail.hidden=true;more.hidden=true;container.classList.add('archive-history-mode');
@@ -1860,7 +1880,7 @@
         const selected=records.find(record=>record.id===selectedId);if(selected&&records.indexOf(selected)>=60)addCard(selected);
         if(excludedSelection){
           const note=document.createElement('p');note.className='album-empty';note.textContent='この もじは、ぜんぶ おてつだいで かいたよ。１もじずつの きろくには いれていないよ。';detail.append(note);
-        }else show(records.find(record => record.id === selectedId) || records[0]);
+        }else show(specialSelection||records.find(record => record.id === selectedId) || records[0]);
       }
 
       setStrict(lvl) {
@@ -1902,17 +1922,17 @@
         g.replaceChildren();
         const kana=tab==='hiragana'||tab==='katakana';g.dataset.layout=kana?'kana':tab==='numbers'?'numbers':'kanji';
         document.getElementById('kanaModifiers').hidden=!kana;
-        const symbols=document.getElementById('commonSymbols');
-        if(symbols&&!symbols.children.length)for(const ch of ['ー','、','。']){const button=document.createElement('button');button.type='button';button.className='btn';button.textContent=ch;button.setAttribute('aria-label',({'ー':'のばす おと','、':'てん','。':'まる'})[ch]+'を おだいに いれる');button.onclick=()=>this.lessonLibrary.appendCharacter(ch);symbols.append(button);}
-
         const key=(ch,variant=null)=>{
           const style=variant?.id?variant:null;
           if(!ch){const gap=document.createElement('span');gap.className='kana-gap';gap.setAttribute('aria-hidden','true');g.append(gap);return;}
           const b=document.createElement('button');b.className='char-card';b.textContent=ch;b.type='button';b.setAttribute('aria-label',((tab==='names'&&globalThis.MonjiNameStrokes?.[ch]?.label)||globalThis.MonjiPrivateFont?.describe(ch)||ch)+'を おだいに いれる');b.onclick=async()=>{if(!style){this.lessonLibrary.appendCharacter(ch);return;}if(b.disabled||this.lessonLibrary.busy)return;b.disabled=true;try{await this.templateStore.ready;let m=this.templateStore.models.find(m=>m.id===style.id);if(!m)m=await this.templateStore.save({...style,char:'',custom:true});this.lessonLibrary.appendCharacter(m.char);if(this.currentCategoryTab==='names')this.populateGrid('names');}catch(error){this.lessonLibrary.say('字形のお手本を追加できませんでした。'+error.message);}finally{b.disabled=false;}};
           if(style){b.dataset.variantId=style.id;b.setAttribute('aria-label',style.label+'を おだいに いれる');}
-          if(tab==='names'){
+          // Native and generated Unicode glyphs use the exact same font stack as
+          // the draft input. Only an unsaved, non-Unicode variant needs a preview.
+          if(tab==='names'&&style){
             const selected=this.templateStore?.models?.find(m=>style?m.id===style.id:m.char===ch&&m.id===this.templateStore.selected[ch]);
-            const paths=selected?globalThis.MonjiTemplates.svg(selected.lines):style?.paths||globalThis.MonjiNameStrokes?.[ch]?.paths;
+            if(selected&&globalThis.MonjiPrivateFont?.isPrivate(selected.char)){b.textContent=selected.char;}
+            const paths=selected?null:style.paths;
             if(paths){const img=document.createElement('img');img.alt='';img.setAttribute('aria-hidden','true');
               img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 109 109"><g fill="none" stroke="#304f3b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'+paths.map(d=>'<path d="'+d+'"/>').join('')+'</g></svg>');
               b.classList.add('model-glyph-key');b.append(img);}
@@ -1923,7 +1943,7 @@
         const katakana=text=>tab==='katakana'?Array.from(text,ch=>String.fromCodePoint(ch.codePointAt(0)+0x60)).join(''):text;
         if(kana){
           heading(tab==='katakana'?'ア・カ・サ… の じゅん':'あ・か・さ… の じゅん');
-          for(const row of ['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','や ゆ よ','らりるれろ','わ   を','ん    '])for(const ch of row)key(ch===' '?null:katakana(ch));
+          for(const row of ['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','や ゆ よ','らりるれろ','わ   を','ん ー、。'])for(const ch of row)key(ch===' '?null:['ー','、','。'].includes(ch)?ch:katakana(ch));
           heading('てんてん・まる');
           for(const ch of 'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ')key(katakana(ch));
           // ヴ and ゔ are both supported, alongside the usual contracted sounds.
@@ -1974,6 +1994,7 @@
       }
 
       async finishChar() {
+        if(this.repeat?.enabled)return this.repeat.complete();
         if (this.finishing) return;
         this.finishing = true; this.stopHotaru(); this.stopAnim(); this.rememberCurrent();
         this.ensurePractice();

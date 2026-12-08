@@ -1,8 +1,9 @@
-/* Adult controls follow reading order: hotaru, judgement, train, requests. */
+/* Independent columns let shorter settings use the space beside longer groups. */
 #modalSettings>.modal {width:min(1120px,96vw);max-width:1120px;max-height:96dvh;}
 #modalSettings .modal-head {padding:12px 18px;}
 #modalSettings .modal-body {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;padding:12px 18px;align-items:start;font-size:13px;}
 #modalSettings .modal-body>div,#modalSettings fieldset {min-width:0;margin:0!important;}
+#modalSettings .settings-column{display:flex;flex-direction:column;gap:12px;min-width:0;}
 #modalSettings .request-settings,#hotaruSettings {padding:9px 12px!important;border-radius:12px;gap:4px;}
 #modalSettings .request-settings label {margin:4px 0;gap:6px;font-size:13px;}
 #modalSettings .request-settings small {font-size:11px;line-height:1.45;}
@@ -15,7 +16,19 @@
 #modalSettings .grownup-records {grid-column:1/-1;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 10px;border-top:1px solid #d5ded4;}
 #modalSettings .grownup-records p {flex:1;min-width:200px;margin:0;font-size:11px;}
 #modalSettings .grownup-records small {font-size:10px;}
-#modalSettings .opacity-settings {grid-column:1/-1;}
+#modalSettings .opacity-settings {box-sizing:border-box;width:100%;max-width:360px;margin-top:12px!important;padding-top:10px;border-top:1px solid #d5ded4;}
+#modalSettings .opacity-settings>div{gap:12px;}
+#modalSettings .settings-shortcuts{display:flex;flex-direction:column;gap:12px;}
+#modalSettings .settings-shortcuts>div,#modalSettings .settings-shortcuts>section{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:0;padding:0;background:none;border:0;}
+#modalSettings .settings-shortcuts p,#modalSettings .settings-shortcuts small{margin:0;font-size:11px;line-height:1.45;}
+#modalSettings .settings-shortcuts .btn{max-width:100%;}
 #modalSettings .manual-settings {display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px;border-radius:12px;background:#f4f7f2;border:1px solid #d5ded4;}
 #modalSettings .manual-settings small {font-size:11px;line-height:1.45;color:#475569;}
-@media(max-width:650px){#modalSettings .modal-body{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px;}#modalSettings>.modal{max-height:96dvh;}}
+@media(max-width:650px){
+ #modalSettings .modal-body{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px;}
+ #modalSettings .settings-column{display:contents;}
+ #hotaruSettings{order:1;}#judgementSettings{order:2;}#displaySettings{order:3;}
+ #modalSettings .settings-right>fieldset:not(#judgementSettings):not(#settingsShortcuts){order:4;}
+ #settingsShortcuts{order:5;}#modalSettings .grownup-records{order:6;}
+ #modalSettings>.modal{max-height:96dvh;}
+}

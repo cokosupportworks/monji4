@@ -1,0 +1,15 @@
+/* UI sound routing for static and dynamically created buttons. */
+(function(root){
+ 'use strict';
+ const routing={sound:null,pending:null,timer:null,bound:false,isVoice:()=>false,documents:new WeakSet(),
+  attach(doc){if(!doc||this.documents.has(doc))return;this.documents.add(doc);doc.addEventListener('click',event=>this.capture(event),true);},
+  install(sound,isVoice){this.sound=sound;this.isVoice=isVoice||(()=>false);if(this.bound)return;this.bound=true;this.attach(document);root.addEventListener?.('pagehide',()=>this.silence());document.addEventListener('visibilitychange',()=>{if(document.hidden)this.silence();});},
+  silence(){if(this.pending)this.pending.silent=true;clearTimeout(this.timer);this.timer=null;this.pending=null;this.sound?.stopButton?.();},
+  classify(button){const forced=button.dataset?.sfx;if(forced)return forced;const compact=(button.textContent+' '+(button.getAttribute('aria-label')||'')+' '+(button.getAttribute('title')||'')).replace(/\s/g,'');if(['btnReadingCurrent','btnReadingWhole','btnDraftReading'].includes(button.id)||button.classList.contains('album-read-word')||button.classList.contains('album-read-character'))return 'speech';if(['char-card','reading-library-item','saved-lesson-choice','word-book-entry','archive-letter-card','word-pill'].some(c=>button.classList.contains(c))||button.closest('.reading-target-tabs'))return 'decision';
+   const stamp=button.closest('.teacher-stamp-controls');if(stamp?.querySelector('.stamp-label-select')?.value==='')return 'cancel';
+   if(/cancel|close|clear|delete|remove|undo|dismiss|stop|backspace/i.test(button.id)||/キャンセル|取消|取り消|とりけ|けす|消去|削除|消す|とじる|閉じる|はずす|外す|止める|停止|もどる|戻る|戻す|書き直す|リセット|はじめから|かくす|解除/.test(compact)||/^[×✕✖❌]$/.test(compact)||button.getAttribute('aria-expanded')==='true'||button.id==='btnRepeatCurrent'&&button.getAttribute('aria-pressed')==='true'||button.tagName==='SUMMARY'&&button.parentNode?.open)return 'cancel';return 'decision';},
+  capture(event){const target=event.target,button=target?.closest?.('button')||target?.closest?.('[role="button"]')||target?.closest?.('input[type="button"]')||target?.closest?.('input[type="submit"]')||target?.closest?.('input[type="reset"]')||target?.closest?.('summary');if(!button||button.disabled||button.getAttribute('aria-disabled')==='true')return;for(let n=button;n;n=n.parentNode)if(n.hidden)return;const kind=this.classify(button);if(kind==='speech'||kind==='none'){this.silence();return;}const previous=this.pending;this.pending={kind:previous?.kind==='cancel'?'cancel':kind,silent:false,button,pressed:button.getAttribute('aria-pressed')};clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),0);if(this.sound?.on)this.sound.init();},
+  flush(){clearTimeout(this.timer);this.timer=null;const pending=this.pending;this.pending=null;if(!pending||pending.silent||!this.sound?.on||document.hidden||this.isVoice()||root.speechSynthesis?.speaking)return;if(pending.pressed==='true'&&pending.button.getAttribute('aria-pressed')==='false')pending.kind='cancel';this.sound?.[pending.kind==='cancel'?'cancelButton':'decision']?.();}
+ };
+ root.MonjiButtonAudio=routing;
+})(globalThis);

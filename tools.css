@@ -27,3 +27,11 @@ main {grid-template-columns:minmax(0,1fr);}
 #modalTools .tools-drag-handle::after{content:"";width:42px;height:3px;border-radius:2px;background:#bdcdb7;}
 #modalTools .tools-drag-handle:focus-visible{outline:2px solid #45684d;outline-offset:3px;}
 body.opening-active #modalTools{display:none!important;}
+#btnTools.tools-open{background:#d7f0fb;border-color:#8abbd0;color:#294d59;}
+body>#btnRepeatCurrent{position:fixed;z-index:950;width:var(--repeat-size,53px);height:var(--repeat-size,53px);min-width:0;min-height:0;padding:0;border-radius:50%;border:2px solid #b9c9b2;background:#fffbed;color:#344e3b;font-size:calc(var(--repeat-size,53px)*.6);line-height:1;display:flex;align-items:center;justify-content:center;overflow:visible;touch-action:manipulation;}
+body>#btnRepeatCurrent.active{background:#f5c7d5;border-color:#d58da7;color:#633b4b;}
+body>#btnRepeatCurrent[hidden]{display:none!important;}
+.repeat-roll-window{position:absolute;inset:0;overflow:hidden;border-radius:inherit;z-index:8;pointer-events:none;background:transparent;}
+.stage.repeat-rolling>canvas{visibility:hidden;}
+.repeat-roll-strip{height:200%;width:100%;display:flex;flex-direction:column;will-change:transform;}
+.repeat-roll-strip>canvas{display:block!important;position:static!important;flex:0 0 50%;width:100%!important;height:50%!important;background:transparent;}
