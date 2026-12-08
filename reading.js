@@ -145,9 +145,12 @@
    this.app.repeat?.position();const button=document.getElementById('btnReadingCurrent'),journey=this.app.journey;if(!button||!journey)return;
    const card=journey.cards?.find(c=>c.car.classList.contains('current-car'))?.car;
    const hidden=!this.loaded||!this.state.enabled||!this.app.word||!hasSound(this.carItemFor(this.app.word,this.app.cIdx||0))||!card||this.app.practiceEnded?.()||this.app.loading||this.app.preparingWord||this.app.awaitingArrival||journey.viewport.classList.contains('moving')||journey.viewport.classList.contains('journey-preparing')||!!document.querySelector('.modal-overlay.open')||document.querySelector('body')?.classList.contains('opening-active');
-   if(button.hidden!==!!hidden)button.hidden=!!hidden;button.disabled=!!hidden;if(hidden)return;
+   if(button.hidden!==!!hidden)button.hidden=!!hidden;if(button.disabled!==!!hidden)button.disabled=!!hidden;if(hidden)return;
    const r=card.getBoundingClientRect(),train=journey.display.train!==false,base=journey.display.mode==='fixed'?Math.max(28,Math.min(44,r.width*.16)):44;
-   button.style.setProperty('--speaker-base',base+'px');button.style.left=(r.left+(train?r.width*-.1:0)+4)+'px';button.style.top=(r.top+(train?r.width*-.17:0)+4)+'px';button.dataset.carIndex=String(journey.index??this.app.cIdx);
+   if((button.style.getPropertyValue?.('--speaker-base')??button.style['--speaker-base'])!==base+'px')button.style.setProperty('--speaker-base',base+'px');
+   const left=(r.left+(train?r.width*-.1:0)+4)+'px',top=(r.top+(train?r.width*-.17:0)+4)+'px';
+   if(button.style.left!==left)button.style.left=left;if(button.style.top!==top)button.style.top=top;
+   const index=String(journey.index??this.app.cIdx);if(button.dataset.carIndex!==index)button.dataset.carIndex=index;
   }
   positionHeaderButton(){
    if(!root.getComputedStyle)return;const button=document.getElementById('btnReadingWhole'),reference=document.getElementById('btnOpenRecord');if(!button||button.hidden||!reference)return;
@@ -170,7 +173,9 @@
    get('btnReadingCurrent').onclick=safely(()=>this.listen(false));get('btnReadingWhole').onclick=safely(()=>this.listen(true));get('btnReadingQuiz').onclick=safely(()=>this.openQuiz());
    get('btnDraftReading').onclick=safely(()=>this.listen(true,this.app.lessonLibrary?.word.value));get('btnDraftQuiz').onclick=safely(()=>this.openQuiz(this.app.lessonLibrary?.word.value,true));
    get('btnReadingSettings').onclick=()=>this.openTeacher();get('btnCloseReadingSettings').onclick=()=>this.closeTeacher();get('btnCloseReadingQuiz').onclick=()=>this.closeQuiz();
-   root.addEventListener?.('resize',()=>{this.positionHeaderButton();this.positionSpeaker();});root.addEventListener?.('scroll',()=>this.positionSpeaker(),true);root.visualViewport?.addEventListener('resize',()=>this.positionSpeaker());root.visualViewport?.addEventListener('scroll',()=>this.positionSpeaker());if(root.MutationObserver){this.speakerObserver=new root.MutationObserver(()=>this.positionSpeaker());const body=document.querySelector('body');if(body)this.speakerObserver.observe(body,{subtree:true,attributes:true,attributeFilter:['class','hidden']});}document.fonts?.ready?.then(()=>this.positionHeaderButton());
+   root.addEventListener?.('resize',()=>{this.positionHeaderButton();this.positionSpeaker();});root.addEventListener?.('scroll',()=>this.positionSpeaker(),true);root.visualViewport?.addEventListener('resize',()=>this.positionSpeaker());root.visualViewport?.addEventListener('scroll',()=>this.positionSpeaker());if(root.MutationObserver){const body=document.querySelector('body');this.speakerObserver=new root.MutationObserver(records=>{
+    if(records.some(({target})=>target===body||target===this.app.journey?.viewport||target.classList?.contains('journey-car')||target.classList?.contains('modal-overlay')||target.id==='openingScreen'))this.positionSpeaker();
+   });if(body)this.speakerObserver.observe(body,{subtree:true,attributes:true,attributeFilter:['class','hidden']});}document.fonts?.ready?.then(()=>this.positionHeaderButton());
    for(const id of ['btnOpenSelect','btnOpenRecord','btnCloseRecord','btnSettings'])get(id)?.addEventListener('click',()=>this.player.stop());
    root.speechSynthesis?.addEventListener?.('voiceschanged',()=>this.voiceRefresh?.());
    document.addEventListener('visibilitychange',()=>{if(document.hidden)this.player.stop();});root.addEventListener?.('pagehide',()=>this.player.stop());
