@@ -1,4 +1,4 @@
-もんじぼたる４ 内蔵単音音声バンク（assets/kana-voice/bank.m4a, bank.json）
+もんじぼたる４ 内蔵単音音声バンク（assets/kana-voice/bank.adpcm, bank.json）
 
 クレジット表記:
 VOICEVOX:九州そら
@@ -6,6 +6,6 @@ VOICEVOX:九州そら
 詳細:
 - 使用音声ライブラリ: VOICEVOX「九州そら（ノーマル）」
 - 収録内容: かな単音・濁音・半濁音・拗音・長音・数字（0〜99）の計364音
-- 加工内容: 各音の前後の無音トリミング・音量均一化・5msフェード処理・AAC（M4A）圧縮
+- 加工内容: 各音の前後の無音トリミング・音量均一化・5msフェード処理・22.05kHz IMA-ADPCM 圧縮
 - VOICEVOX 利用規約: https://voicevox.hiroshiba.jp/term/
 - 東北ずん子・ずんだもんプロジェクト（九州そら）利用規約: https://zunko.jp/guideline.html
