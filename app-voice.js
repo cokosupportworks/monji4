@@ -1,109 +1,48 @@
-/* Local IMA-ADPCM single-syllable bank player (VOICEVOX:九州そら).
- * Never uses decodeAudioData() (avoids iOS Safari long-file decode failures),
- * never calls external APIs, and never writes to IndexedDB. */
+/* Local PCM speech. Never calls speechSynthesis and never sends text to a server. */
 (function(root){
  'use strict';
- const base='assets/kana-voice/',version=root.MonjiAppVersion||'4.5.30';
- const STEP_TABLE=new Int16Array([
-  7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,
-  34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,
-  157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,
-  724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,
-  3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,
-  15289,16818,18500,20350,22385,24623,27086,29794,32767
- ]);
- const INDEX_TABLE=new Int8Array([-1,-1,-1,-1,2,4,6,8,-1,-1,-1,-1,2,4,6,8]);
- let sound,bankPromise,bankData;
- const cache=new Map();
+ const base='assets/app-voice/',version='4.5.31',cache=new Map(),pending=new Map();let sound,bankPromise,worker,sequence=0,warmTimer,warmKey,bankReady=false,cacheBytes=0;
  const supported=typeof root.fetch==='function'&&!!(root.AudioContext||root.webkitAudioContext);
- function decodeImaAdpcm(bytes,offset,sampleCount){
-  let predictor=0,index=0;
-  const out=new Float32Array(sampleCount);
-  for(let i=0;i<sampleCount;i++){
-   const b=bytes[offset+(i>>1)];
-   const code=(i&1)===0?(b&0x0f):((b>>4)&0x0f);
-   const step=STEP_TABLE[index];
-   let vpdiff=step>>3;
-   if(code&4)vpdiff+=step;
-   if(code&2)vpdiff+=step>>1;
-   if(code&1)vpdiff+=step>>2;
-   predictor=(code&8)?(predictor-vpdiff):(predictor+vpdiff);
-   if(predictor>32767)predictor=32767;
-   else if(predictor<-32768)predictor=-32768;
-   index+=INDEX_TABLE[code];
-   if(index<0)index=0;
-   else if(index>88)index=88;
-   out[i]=predictor/32768;
-  }
-  return out;
- }
  async function loadBank(){
-  if(bankData)return bankData;
-  if(!bankPromise)bankPromise=Promise.all([root.fetch(base+'bank.json?v='+version),root.fetch(base+'bank.adpcm?v='+version)]).then(async([a,b])=>{
-   if(!a.ok||!b.ok)throw new Error(`内蔵音声を読み込めませんでした（${a.status}/${b.status}）。`);
-   const [index,raw]=await Promise.all([a.json(),b.arrayBuffer()]);
-   if(!index?.entries||index.encoding!=='ima-adpcm'||!index.sampleRate||!raw?.byteLength)throw new Error('内蔵音声の形式が不正です。');
-   if(root.crypto?.subtle&&index.sha256){
-    const hash=await root.crypto.subtle.digest('SHA-256',raw);
-    const hex=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
-    if(hex!==index.sha256)throw new Error('内蔵音声が破損しています。');
-   }
-   const bytes=new Uint8Array(raw);
-   for(const e of Object.values(index.entries)){
-    if(!Number.isInteger(e.offset)||!Number.isInteger(e.bytes)||!Number.isInteger(e.samples)||e.offset<0||e.bytes<=0||e.samples<=0||e.offset+e.bytes>bytes.byteLength)throw new Error('内蔵音声の範囲が不正です。');
-   }
-   bankData={index,bytes};api.lastError='';return bankData;
-  }).catch(error=>{bankPromise=null;api.lastError=error?.message||String(error);throw error;});
-  return bankPromise;
+  if(!bankPromise)bankPromise=Promise.all([root.fetch(base+'bank.json?v='+version),root.fetch(base+'bank.pcm?v='+version)]).then(async([a,b])=>{
+   if(!a.ok||!b.ok)throw new Error('同梱音声を読み込めませんでした。再読込してください。');const [index,bytes]=await Promise.all([a.json(),b.arrayBuffer()]);
+   if(index.sampleRate!==22050||index.encoding!=='s16le'||bytes.byteLength%2)throw new Error('同梱音声の形式が不正です。');
+   if(root.crypto?.subtle){const hash=await root.crypto.subtle.digest('SHA-256',bytes),hex=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');if(hex!==index.sha256)throw new Error('同梱音声が破損しています。');}
+   const samples=new DataView(bytes);for(const entry of Object.values(index.entries))if(!Number.isInteger(entry.offset)||!Number.isInteger(entry.length)||entry.offset<0||entry.length<=0||(entry.offset+entry.length)*2>bytes.byteLength)throw new Error('同梱音声の範囲が不正です。');bankReady=true;api.lastError='';return {index,samples};
+  }).catch(error=>{bankPromise=null;bankReady=false;api.lastError=error.message;throw error;});return bankPromise;
+ }
+ function remember(key,result){
+  const previous=cache.get(key);if(previous)cacheBytes-=previous.samples.byteLength;cache.delete(key);cache.set(key,result);cacheBytes+=result.samples.byteLength;
+  while(cacheBytes>8*1024*1024&&cache.size>1){const first=cache.keys().next().value;cacheBytes-=cache.get(first).samples.byteLength;cache.delete(first);}return result;
+ }
+ function failWorker(message){const error=new Error(message);for(const item of pending.values()){clearTimeout(item.timer);item.reject(error);}pending.clear();worker?.terminate();worker=null;}
+ async function synthesize(text){
+  if(typeof root.Worker!=='function')throw new Error('このブラウザーは同梱音声の作成に対応していません。録音を登録してください。');
+  if(!worker){worker=new root.Worker(base+'worker.mjs?v='+version,{type:'module'});worker.onmessage=event=>{const {id,samples,sampleRate,error}=event.data||{},item=pending.get(id);if(!item)return;pending.delete(id);clearTimeout(item.timer);if(error)item.reject(new Error(error));else if(!(samples instanceof Float32Array)||sampleRate!==22050||!samples.length)item.reject(new Error('音声データが不正です。'));else item.resolve({samples,sampleRate});};worker.onerror=()=>failWorker('同梱音声の作成に失敗しました。再読込してください。');}
+  return new Promise((resolve,reject)=>{const id=++sequence,timer=setTimeout(()=>failWorker('同梱音声の作成が完了しませんでした。再読込してください。'),15000);pending.set(id,{resolve,reject,timer});worker.postMessage({id,text});});
  }
  async function prepare(text){
-  const key=root.MonjiAppVoiceCodec.canonical(text);
-  if(cache.has(key))return cache.get(key);
-  const {index,bytes}=await loadBank();
-  const entry=index.entries[key];
-  if(!entry)throw new Error('この読みは内蔵音声に含まれていません。');
-  const result={samples:decodeImaAdpcm(bytes,entry.offset,entry.samples),sampleRate:index.sampleRate};
-  cache.set(key,result);
-  return result;
+  const key=root.MonjiAppVoiceCodec.canonical(text);if(cache.has(key)){const result=cache.get(key);cache.delete(key);cache.set(key,result);return result;}
+  const {index,samples}=await loadBank(),entry=index.entries[key];if(entry){const values=new Float32Array(entry.length);for(let i=0;i<values.length;i++)values[i]=samples.getInt16((entry.offset+i)*2,true)/32768;return remember(key,{samples:values,sampleRate:index.sampleRate});}
+  // One full-utterance job per phonetic reading. Rendering/input remains on the main thread.
+  if(!api.jobs.has(key)){const job=synthesize(key).then(result=>remember(key,result));api.jobs.set(key,job);job.finally(()=>api.jobs.delete(key)).catch(()=>{});}return api.jobs.get(key);
  }
- function canPlay(text){
-  if(!supported||!sound||!root.MonjiAppVoiceCodec)return false;
-  if(!root.MonjiAppVoiceCodec.isBankKey(text))return false;
-  if(bankData){try{return !!bankData.index.entries[root.MonjiAppVoiceCodec.canonical(text)];}catch{return false;}}
-  return true;
- }
- function preload(){
-  if(!supported||bankData||bankPromise)return;
-  loadBank().catch(()=>{});
- }
+ function warm(text){if(!supported||!text)return;let key;try{key=root.MonjiAppVoiceCodec.canonical(text);}catch{return;}if(cache.has(key)||warmKey===key)return;clearTimeout(warmTimer);warmKey=key;warmTimer=setTimeout(()=>{warmKey=null;warmTimer=null;prepare(key).catch(error=>{api.lastError=error.message;});},180);}
  function play(text){
   sound?.init();const ctx=sound?.ctx;let cancelled=false,source,release,rejectDone,ended=false;
-  const cleanup=()=>{release?.();release=null;try{source?.disconnect?.();}catch{}};
-  const done=new Promise((resolve,reject)=>{
-   rejectDone=reject;
-   if(!ctx){const err=new Error('音声を開始できませんでした。もう一度押してください。');api.lastError=err.message;reject(err);return;}
-   // Request AudioContext resume synchronously inside the user tap before awaits (exact same flow as 4.5.27 Mei).
+  const cleanup=()=>{release?.();release=null;source?.disconnect?.();};
+  const done=new Promise((resolve,reject)=>{rejectDone=reject;if(!ctx){reject(new Error('音声を開始できませんでした。もう一度押してください。'));return;}
+   // Resume is requested inside the original tap, before asset/worker awaits.
    const ready=ctx.state==='suspended'||ctx.state==='interrupted'?ctx.resume():Promise.resolve();
    Promise.all([prepare(text),ready]).then(([result])=>{
-    if(cancelled)return;
-    if(ctx.state&&ctx.state!=='running')throw new Error('音声を開始できませんでした。もう一度押してください。');
-    const buffer=ctx.createBuffer(1,result.samples.length,result.sampleRate);
-    buffer.getChannelData(0).set(result.samples);
-    source=ctx.createBufferSource();source.buffer=buffer;
+    if(cancelled)return;if(ctx.state&&ctx.state!=='running')throw new Error('音声を開始できませんでした。もう一度押してください。');
+    const buffer=ctx.createBuffer(1,result.samples.length,result.sampleRate);buffer.getChannelData(0).set(result.samples);source=ctx.createBufferSource();source.buffer=buffer;
     release=root.MonjiAudioBalance?root.MonjiAudioBalance.connect(source,ctx,'speech'):(source.connect(ctx.destination),()=>{});
-    source.onended=()=>{if(ended)return;ended=true;cleanup();resolve();};
-    source.start();
-   }).catch(error=>{if(!cancelled){ended=true;cleanup();api.lastError=error?.message||String(error);reject(error);}});
+    source.onended=()=>{if(ended)return;ended=true;cleanup();resolve();};source.start();
+   }).catch(error=>{if(!cancelled){ended=true;cleanup();reject(error);}});
   });
   return {done,stop(){if(ended||cancelled)return;cancelled=true;ended=true;if(source){source.onended=null;try{source.stop();}catch{}}cleanup();rejectDone(new Error('再生を停止しました。'));}};
  }
- const api={
-  supported,credit:'VOICEVOX:九州そら',lastError:'',
-  get loaded(){return !!bankData;},
-  canPlay,preload,loadBank,prepare,play,
-  install(shared){sound=shared;},
-  reset(){bankPromise=null;bankData=null;cache.clear();api.lastError='';},
-  suspend(){}
- };
+ const api={supported,lastError:'',get loaded(){return bankReady;},preload(){if(supported)loadBank().catch(error=>{api.lastError=error.message;});},jobs:new Map(),prepare,warm,play,loadBank,install(shared){sound=shared;},suspend(){clearTimeout(warmTimer);warmKey=null;warmTimer=null;failWorker('再生を停止しました。');}};
  root.MonjiAppVoice=api;
 })(globalThis);

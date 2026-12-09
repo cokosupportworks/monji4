@@ -558,7 +558,7 @@
         </div>
         <p class="hero-sub">「ほたるモード」と電車の旅、音声読み上げ・リピート練習・教師スタンプで書字の成長を支える学習アプリ</p>
         <p class="hero-meta">
-          <span>対象バージョン：version 4.5.21</span>
+          <span>対象バージョン：version 4.5.31</span>
           <span>©️2026 ココサポートワークス</span>
         </p>
       </div>
@@ -842,7 +842,7 @@
           <li><strong>音のまとまりを半角スラッシュ <code>/</code> で区切る</strong>：たとえば「今日子」を <code>今日/子</code> と入力すると、「今日」「子」「お題全体」のタブが即時に作られます。各タブを選んでひらがなで読み（例：「きょう」「こ」）を入力すれば合成音声で読めます（「今日」に読みを登録すると、「今」「日」どちらの車両からも「きょう」を聞けます）。</li>
           <li><strong>教師や自分の声を録音する（<span class="ui">録音・編集</span>）</strong>：合成音声だけでなく、<strong>先生や保護者、子ども自身の声をマイクで直接録音</strong>して読み上げに使えます。3秒カウントダウン後に最長30秒まで録音でき、不要な無音部分の切り出しや音量調整（ノーマライズ）を行って登録できます。手持ちの音声ファイルも <span class="ui">ファイル</span> から登録できます。</li>
           <li><strong>保存とブック登録</strong>：<span class="ui ui-primary">聞く</span> で確かめたら <span class="ui ui-primary">保存</span> を押します。まだおだいブックにないお題なら、仕切り線下に表示される <span class="ui">おだいブックにセーブする</span> からそのままブックへも保存できます。</li>
-          <li><strong>読み上げの声</strong>：1文字・数字（文字ボタンや車両スピーカー）はアプリ内蔵の単音音声（VOICEVOX:九州そら）で遅延なく再生し、言葉全体（「おだいを きく」）は端末の日本語音声（「声・動作」で選択可能）で読み上げます。入力した文字や読みは外部へ送信しません。漢字を自動で読む機能はなく、教師が登録した読みだけを使います。教師が登録した録音は、引き続き優先して再生します。</li>
+          <li><strong>読み上げの声（iPhone と iPad の初期設定の違い）</strong>：「声・動作」の初期設定（「自動」）では、<strong>iPad では端末の日本語音声（Kyoko 優先／一覧にない場合は端末の標準日本語音声）</strong>を使用します。一方、<strong>iPhone 版は現在の仕様では端末自体の合成音声を安定して使用することが困難なため、初期状態ではアプリ独自の合成音声「Mei」を用いています</strong>。「声・動作」タブの一覧から「アプリの声（Mei）」や端末音声へ切り替えることもできます。アプリ独自の声（Mei）は短い読みを同梱音声で再生し、お題全体は入力済みの読みから端末内で合成するため、入力した文字や読みを外部へ送信しません。なお、漢字は教師が読みを設定するまで読み上げず、教師が登録した録音は常に最優先で再生されます。<br><small>※アプリ独自の音声：HTS Voice “Mei” © Nagoya Institute of Technology (MMDAgent Project Team), CC BY 3.0（前後の無音・音量・サンプルレートを調整しています）。</small></li>
           <li><strong>音量バランスと移行</strong>：「声・動作」タブでは読み上げ（初期100%）・ファイル音声（45%）・効果音（35%）のバランスや自動再生（初期OFF）を調整できます。「記録・移行」タブでは読みと録音の専用ファイル（<code>monjibotaru4-reading.json</code>）を書き出し・取り込みできます。</li>
         </ol>
       </section>
@@ -1101,6 +1101,10 @@
               <td role="cell" data-label="確認・解決方法">端末の消音スイッチや音量を確認し、設定の「読み・音声」→「声・動作」の音量バランス（読み上げ100%・効果音35%等）を調整してください。</td>
             </tr>
             <tr role="row">
+              <td role="cell" data-label="困ったこと"><strong>iPhone と iPad で読み上げの声が違う</strong></td>
+              <td role="cell" data-label="確認・解決方法">iPhone 版は現在の仕様では端末自体の合成音声を安定して使用することが困難なため、初期状態ではアプリ独自の音声「Mei」を使用しています（iPad 版は端末の Kyoko 優先）。変更したい場合は設定の「読み・音声」→「声・動作」から選べます。</td>
+            </tr>
+            <tr role="row">
               <td role="cell" data-label="困ったこと"><strong>Apple Pencil 描画中に手が当たって線が引かれる</strong></td>
               <td role="cell" data-label="確認・解決方法">設定の「文字の列と電車」→「入力方法」を<strong>「ペンで書く」</strong>に変更すると、指での誤描画を防ぎつつボタン操作は指のまま行えます。</td>
             </tr>
@@ -1113,7 +1117,7 @@
 
         <footer class="footer-return">
           <a href="./index.html?return=manual" id="btnReturnBottom" class="btn-return">← アプリにもどる</a>
-          <span class="footer-copy">もんじぼたる４ 操作マニュアル（version 4.5.21）　©️2026 ココサポートワークス</span>
+          <span class="footer-copy">もんじぼたる４ 操作マニュアル（version 4.5.31）　©️2026 ココサポートワークス</span>
         </footer>
       </section>
     </div>

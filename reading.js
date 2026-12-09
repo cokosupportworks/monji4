@@ -60,8 +60,23 @@
  }
  function unitAt(profile,index){let at=0;for(const unit of profile.units){const end=at+split(unit.text).length;if(index>=at&&index<end)return unit;at=end;}return null;}
  function foil(unit){return unit.other||((unit.reading||unit.audio)&&autoProfile(unit.text).units.every(u=>u.reading)?(hira(unit.reading)==='か'?'さ':'か'):'');}
- const APP_VOICE_URI='__app__',SYSTEM_VOICE_URI='__system__',DEFAULT_ROUTE='__default__';
- const systemVoiceMode=uri=>!uri||uri===SYSTEM_VOICE_URI||uri===APP_VOICE_URI;
+ const APP_VOICE_URI='__app__',SYSTEM_VOICE_URI='__system__',KYOKO_VOICE_URI='__kyoko__',DEFAULT_ROUTE='__default__';
+ function deviceVoiceDefault(){
+  const n=root.navigator||{},ua=n.userAgent||'';if(/iPhone|iPod/.test(ua))return APP_VOICE_URI;
+  if(/iPad/.test(ua))return KYOKO_VOICE_URI;
+  if(/Mac/.test(n.platform||'')&&n.maxTouchPoints>1){
+   const {width,height}=root.screen||{};
+   // Use the physical screen, not split-view/viewport width, for desktop-mode iOS.
+   if(width>0&&height>0&&Math.min(width,height)<600)return APP_VOICE_URI;
+   return KYOKO_VOICE_URI;
+  }
+  return SYSTEM_VOICE_URI;
+ }
+ const resolveVoiceURI=uri=>uri||deviceVoiceDefault();
+ const appVoiceMode=uri=>resolveVoiceURI(uri)===APP_VOICE_URI;
+ const systemVoiceMode=uri=>!uri||uri===SYSTEM_VOICE_URI||uri===KYOKO_VOICE_URI;
+ function deviceVoiceLabel(){const choice=deviceVoiceDefault();return choice===APP_VOICE_URI?'自動（iPhone：Mei）':choice===KYOKO_VOICE_URI?'自動（iPad：Kyoko優先）':'自動（端末の日本語音声）';}
+
  function japaneseVoices(){try{return (root.speechSynthesis?.getVoices?.()||[]).filter(v=>/^ja(?:$|-|_)/i.test(v.lang));}catch{return [];}}
  const voiceKey=voice=>voice?(voice.voiceURI||voice.name):DEFAULT_ROUTE;
  const iosSpeech=()=>/iPad|iPhone|iPod/.test(root.navigator?.userAgent||'')||(/Mac/.test(root.navigator?.platform||'')&&root.navigator?.maxTouchPoints>1);
@@ -72,7 +87,11 @@
  function buildCandidates(voices,systemMode,requestedURI,remembered,dead,preferApple){
   const local=voices.filter(v=>v.localService!==false),natural=local.filter(v=>!eloquenceVoice(v)),ordered=[];
   const push=v=>{const k=voiceKey(v);if(dead?.has(k)||ordered.some(x=>voiceKey(x)===k))return;ordered.push(v);};
-  if(!systemMode){
+  if(requestedURI===KYOKO_VOICE_URI){
+   const kyoko=local.find(compactKyoko)||local.find(kyokoVoice);if(kyoko)push(kyoko);
+   // Safari may omit Kyoko from getVoices; keep the native Japanese route available.
+   push(undefined);
+  }else if(!systemMode){
    const explicit=voices.find(v=>voiceKey(v)===requestedURI);
    if(explicit)push(explicit);
    if(preferApple)push(undefined);
@@ -109,22 +128,17 @@
    if(hadPending)try{root.speechSynthesis?.cancel();}catch{}
   }
   play(reading,audio,before=()=>{},options={}){
-   // Hybrid speech: 364 single-syllable / number readings use the bundled M4A bank (VOICEVOX:九州そら)
-   // via Web Audio for 0ms latency on iPhone/iPad; multi-character words use device speechSynthesis.
-   if(!options.skipBank&&!audio&&reading&&root.MonjiAppVoice?.canPlay?.(reading)){
-    if(this.cancel){this.cancel();this.cancel=null;}
-    root.MonjiButtonAudio?.silence();before();
+   // Resolve the selected voice before routing, including a choice just saved
+   // in the editor. Use the same route for single syllables and whole words.
+   const setup=before;let prepared=false;before=()=>{if(!prepared){prepared=true;setup();}};before();
+   const requestedURI=resolveVoiceURI(this.voiceURI);
+   if(!audio&&reading&&!phonetic(reading))return Promise.reject(new Error('読みはひらがな・カタカナで設定してください。漢字は自動で読みません。'));
+   if(!audio&&root.MonjiAppVoice&&appVoiceMode(requestedURI)){
+    this.stop();root.MonjiButtonAudio?.silence();
+    if(!root.MonjiAppVoice.supported)return Promise.reject(new Error('このブラウザーではMeiを再生できません。読み・音声で端末音声を選んでください。'));
     const playback=root.MonjiAppVoice.play(reading);
-    let stopped=false;
-    const cancelBank=()=>{stopped=true;playback.stop();};
-    this.cancel=cancelBank;
-    return playback.done.then(()=>{
-     if(this.cancel===cancelBank)this.cancel=null;
-    },error=>{
-     if(this.cancel===cancelBank)this.cancel=null;
-     if(stopped||/停止しました/.test(error?.message||''))throw error;
-     return this.play(reading,audio,()=>{},{...options,skipBank:true});
-    });
+    const cancelApp=()=>playback.stop();this.cancel=cancelApp;
+    return playback.done.then(()=>{if(this.cancel===cancelApp)this.cancel=null;},error=>{if(this.cancel===cancelApp)this.cancel=null;throw error;});
    }
    const ios=iosSpeech();
    let didBefore=false;
@@ -136,9 +150,9 @@
     return new Promise((resolve,reject)=>{
      this.deadVoices||=new Set();
      this.pendingIosUtterances||=new Set();
-     if(this.lastRequestedURI!==this.voiceURI){this.lastRequestedURI=this.voiceURI;if(this.voiceURI)this.deadVoices.delete(this.voiceURI);}
-     const systemMode=systemVoiceMode(this.voiceURI);
-     const candidates=buildCandidates(japaneseVoices(),systemMode,this.voiceURI,this.standardVoiceURI,this.deadVoices,true);
+     if(this.lastRequestedURI!==requestedURI){this.lastRequestedURI=requestedURI;if(requestedURI)this.deadVoices.delete(requestedURI);}
+     const systemMode=systemVoiceMode(requestedURI);
+     const candidates=buildCandidates(japaneseVoices(),systemMode,requestedURI,this.standardVoiceURI,this.deadVoices,true);
      const voice=candidates[0];
      const utterance=new root.SpeechSynthesisUtterance(reading);
      this.utterance=utterance;
@@ -200,9 +214,9 @@
     if(!reading||!root.speechSynthesis||!root.SpeechSynthesisUtterance){finish('日本語音声が利用できません。設定から音声ファイルを登録してください。');return;}
     if(!phonetic(reading)){finish('読みはひらがな・カタカナで設定してください。漢字は自動で読みません。');return;}
     this.deadVoices||=new Set();
-    if(this.lastRequestedURI!==this.voiceURI){this.lastRequestedURI=this.voiceURI;if(this.voiceURI)this.deadVoices.delete(this.voiceURI);}
-    const systemMode=systemVoiceMode(this.voiceURI),ios=iosSpeech();
-    const candidates=buildCandidates(japaneseVoices(),systemMode,this.voiceURI,this.standardVoiceURI,this.deadVoices,ios);
+    if(this.lastRequestedURI!==requestedURI){this.lastRequestedURI=requestedURI;if(requestedURI)this.deadVoices.delete(requestedURI);}
+    const systemMode=systemVoiceMode(requestedURI),ios=iosSpeech();
+    const candidates=buildCandidates(japaneseVoices(),systemMode,requestedURI,this.standardVoiceURI,this.deadVoices,ios);
     let attempts=0;
     const speak=voice=>{
      if(done)return;clearTimeout(startTimer);clearTimeout(watchTimer);attempts++;started=false;
@@ -233,7 +247,7 @@
        this.deadVoices.add(key);if(this.standardVoiceURI===key)this.standardVoiceURI=null;
       }
       const canRetry=['unknown','voice-unavailable','language-unavailable','synthesis-failed','synthesis-unavailable','network','start-timeout'].includes(code);
-      const nextCandidates=buildCandidates(japaneseVoices(),systemMode,this.voiceURI,this.standardVoiceURI,this.deadVoices,ios).filter(v=>voiceKey(v)!==key);
+      const nextCandidates=buildCandidates(japaneseVoices(),systemMode,requestedURI,this.standardVoiceURI,this.deadVoices,ios).filter(v=>voiceKey(v)!==key);
       const hasFallback=nextCandidates.length>0,fallback=nextCandidates[0];
       if(attempts<2&&canRetry&&(hasFallback||code==='start-timeout')){
        utterance.onstart=utterance.onboundary=utterance.onend=utterance.onerror=null;active=null;try{this.recoveryCancelledAt=Date.now();root.speechSynthesis.cancel();}catch{}
@@ -309,6 +323,7 @@
    const draft=document.getElementById('btnDraftReading'),word=this.app.lessonLibrary?.word.value||'';if(draft){const can=this.loaded&&!!word&&hasSound(this.profile(word));draft.hidden=!can;draft.disabled=!can;}
    for(const [button,resolve]of this.readButtons||[]){if(button.isConnected===false){this.readButtons.delete(button);continue;}const can=hasSound(resolve());button.hidden=!can;button.disabled=!can;}
    this.positionHeaderButton();this.positionSpeaker();
+   if(appVoiceMode(this.state.voiceURI)){root.MonjiAppVoice?.preload?.();const text=word||this.app.word,item=text&&this.profile(text);if(item?.reading&&!item.audio)root.MonjiAppVoice?.warm?.(item.reading);}
   }
   positionSpeaker(){
    this.app.repeat?.position();const button=document.getElementById('btnReadingCurrent'),journey=this.app.journey;if(!button||!journey)return;
@@ -339,7 +354,7 @@
   }
   bind(){
    const get=id=>document.getElementById(id);japaneseVoices();
-   const primeVoices=()=>{for(const type of ['pointerdown','touchend','keydown'])document.removeEventListener?.(type,primeVoices,true);japaneseVoices();root.MonjiAppVoice?.preload?.();};
+   const primeVoices=()=>{for(const type of ['pointerdown','touchend','keydown'])document.removeEventListener?.(type,primeVoices,true);japaneseVoices();if(appVoiceMode(this.state.voiceURI))root.MonjiAppVoice?.preload?.();};
    for(const type of ['pointerdown','touchend','keydown'])document.addEventListener?.(type,primeVoices,true);
    const safely=fn=>()=>{try{return Promise.resolve(fn()).catch(e=>{if(!/停止しました/.test(e.message))this.status(e.message);});}catch(e){this.status(e.message);}};
    get('btnDismissReadingStatus').onclick=()=>this.status('');
@@ -427,8 +442,8 @@
    };
    const optionRows=el('div','reading-preferences');for(const [key,text]of [['enabled','練習画面に読みボタンを表示'],['palette','文字ボタンを押すと読む'],['auto','次の文字で自動再生']]){const label=el('label'),check=el('input');check.type='checkbox';check.checked=this.state[key]!==false;if(key==='auto')check.checked=this.state.auto===true;check.onchange=async()=>{check.disabled=true;try{await this.update(s=>{s[key]=check.checked;});this.sync();}catch(e){check.checked=this.state[key];this.teacherStatus.textContent=e.message;}finally{check.disabled=false;}};label.append(check,el('span','',text));optionRows.append(label);}options.append(optionRows);
    const voiceLabel=el('label','reading-field'),voice=el('select');voice.setAttribute('aria-label','アプリの日本語読み上げ音声');voiceLabel.append(el('span','','読み上げの声'),voice);
-   const voiceNote=el('p','reading-note');const populate=()=>{voice.replaceChildren();const system=el('option','','端末・ブラウザの標準');system.value='';voice.append(system);const voices=japaneseVoices();for(const v of voices){const o=el('option','',v.name+'（'+v.lang+'）');o.value=v.voiceURI||v.name;voice.append(o);}const saved=systemVoiceMode(this.state.voiceURI)?'':this.state.voiceURI||'';if(saved&&!voices.some(v=>(v.voiceURI||v.name)===saved)){const o=el('option','','保存した声はこの端末にありません');o.value=saved;voice.append(o);}voice.value=saved;voiceNote.textContent=voices.some(v=>/kyoko/i.test(v.name))?'言葉全体の読み上げに端末の日本語音声（Kyoko優先）を使用します。一覧から別の声も選べます。':'言葉全体の読み上げに端末の標準日本語音声を使用します。';};this.voiceRefresh=populate;populate();voice.onchange=async()=>{try{await this.update(s=>{s.voiceURI=voice.value;});this.teacherStatus.textContent='声を保存しました。';}catch(e){this.teacherStatus.textContent=e.message;}};
-   const voiceActions=el('div','reading-compact-actions');voiceActions.append(button('一覧を更新',populate),speechButton('声を聞く',async()=>{try{await this.player.play('あいうえお','',()=>this.beforeSound(false));}catch(e){this.teacherStatus.textContent=e.message;}}));options.append(voiceLabel,voiceActions,voiceNote,el('p','reading-note','1文字・数字（文字ボタン・車両スピーカー）は内蔵音声で即座に読み上げ、言葉全体（「おだいを きく」）は端末の日本語音声で読み上げます。'));const bankState=root.MonjiAppVoice?.loaded?'読み込み済み':root.MonjiAppVoice?.lastError?`読み込みエラー（${root.MonjiAppVoice.lastError}）`:'初回再生時に読み込みます';const appCredit=el('p','reading-note',`内蔵単音音声：VOICEVOX:九州そら（状態：${bankState}／前後の無音と音量を調整しています）。`);options.append(appCredit);const credits=el('p','reading-note','漢字を含むお題は、教師が読みを入力するか録音して保存するまで読みません。音のまとまりに読みを登録した漢字の車両では、その読みを再生できます。');options.append(credits);
+   const voiceNote=el('p','reading-note');const populate=()=>{voice.replaceChildren();const automatic=el('option','',deviceVoiceLabel());automatic.value='';voice.append(automatic);const app=el('option','','アプリの声（Mei）');app.value=APP_VOICE_URI;voice.append(app);const system=el('option','','端末・ブラウザの標準');system.value=SYSTEM_VOICE_URI;voice.append(system);const voices=japaneseVoices();for(const v of voices){const o=el('option','',v.name+'（'+v.lang+'）');o.value=v.voiceURI||v.name;voice.append(o);}const saved=this.state.voiceURI||'';if(saved&&saved!==APP_VOICE_URI&&saved!==SYSTEM_VOICE_URI&&!voices.some(v=>(v.voiceURI||v.name)===saved)){const o=el('option','','保存した声はこの端末にありません');o.value=saved;voice.append(o);}voice.value=saved;voiceNote.textContent='自動ではiPhoneはMei、iPadはKyokoを優先します。文字ボタン・車両・お題全体・作品帳で同じ設定を使います。iPadでKyokoが一覧にない場合は端末の日本語標準音声を使います。';};this.voiceRefresh=populate;populate();voice.onchange=async()=>{try{await this.update(s=>{s.voiceURI=voice.value;});this.teacherStatus.textContent='声を保存しました。';}catch(e){this.teacherStatus.textContent=e.message;}};
+   const voiceActions=el('div','reading-compact-actions');voiceActions.append(button('一覧を更新',populate),speechButton('声を聞く',async()=>{try{await this.player.play('あいうえお','',()=>this.beforeSound());}catch(e){this.teacherStatus.textContent=e.message;}}));options.append(voiceLabel,voiceActions,voiceNote);const appCredit=el('p','reading-note','HTS Voice “Mei” © Nagoya Institute of Technology (MMDAgent Project Team), CC BY 3.0。音声の前後の無音と音量を調整しています。');options.append(appCredit);const credits=el('p','reading-note','漢字を含むお題は、教師が読みを入力するか録音して保存するまで読みません。音のまとまりに読みを登録した漢字の車両では、その読みを再生できます。');options.append(credits);
    const volume=el('section','reading-volume-options');volume.append(el('h3','','音量バランス'));for(const [key,label]of [['speech','読み上げ'],['file','ファイル音声・動画'],['effects','効果音']]){const row=el('label','reading-volume-row'),range=el('input'),value=el('output');range.type='range';range.min=0;range.max=100;range.step=5;range.value=String(Math.round((root.MonjiAudioBalance?.levels[key]??1)*100));value.textContent=range.value+'%';range.oninput=()=>{value.textContent=range.value+'%';root.MonjiAudioBalance?.configure({...root.MonjiAudioBalance.levels,[key]:Number(range.value)/100});this.app.saveSettings?.();};let pointer=null;const move=e=>{const r=range.getBoundingClientRect();range.value=String(Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*20)*5);range.oninput();};range.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();pointer=e.pointerId;range.setPointerCapture?.(pointer);move(e);});range.addEventListener('pointermove',e=>{if(e.pointerId===pointer){e.preventDefault();move(e);}});for(const name of ['pointerup','pointercancel','lostpointercapture'])range.addEventListener(name,()=>{pointer=null;});range.addEventListener('contextmenu',e=>e.preventDefault());row.append(el('span','',label),range,value);volume.append(row);}options.append(volume,el('p','reading-note','読み上げの上限は100%です。読み上げが小さい場合は、他の音を下げて端末の音量を上げてください。'));
    const history=el('section','reading-history');history.append(el('h3','','読みの練習記録'));const historyList=el('div','reading-history-list');let shown=0;const more=button('もっと表示',()=>appendHistory());const appendHistory=()=>{for(const a of this.state.attempts.slice(shown,shown+100))historyList.append(el('p','',`${new Date(a.date).toLocaleString('ja-JP')}　${a.word}／${a.target}　最初：${a.answers[0]||'未回答'}　再生${a.plays}回　ヒント${a.hint?'あり':'なし'}／援助${a.adultHelp?'あり':'なし'}`));shown+=100;more.hidden=shown>=this.state.attempts.length;};appendHistory();if(!this.state.attempts.length)historyList.append(el('p','','まだ記録はありません。'));history.append(historyList,more);records.append(history);
    const transfer=el('section','reading-transfer');transfer.append(el('h3','','保存・復元'),el('p','reading-note','読み・録音・練習記録を専用JSONで移せます。筆跡・自作字形は別の保存ファイルです。'));const exportButton=button('読みのファイルを保存',async()=>{await this.writes.catch(()=>{});this.app.downloadJSON({format:'monjibotaru4-reading',...this.state},'monjibotaru4-reading.json');}),file=el('input');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','読みの保存ファイル');
@@ -467,6 +482,6 @@
   async finishQuiz(completed){const q=this.quiz;if(!q)return;this.quiz=null;this.player.stop();if(completed)q.completed=true;if(q.plays||q.answers.length)try{await this.persistQuestion(q);}catch(e){this.status(e.message);}}
   async closeQuiz(){await this.finishQuiz(false);document.getElementById('modalReadingQuiz').classList.remove('open');this.quizReturn?.focus?.();this.app.updateOrientation?.();}
  }
- root.MonjiReading={APP_VOICE_URI,SYSTEM_VOICE_URI,phonetic,numberReading,composeUnits,hasSound,BASIC,hira,autoProfile,normalizeProfile,normalizeState,normalizeAttempt,unitAt,foil,Player,Controller};
+ root.MonjiReading={deviceVoiceDefault,resolveVoiceURI,KYOKO_VOICE_URI,APP_VOICE_URI,SYSTEM_VOICE_URI,phonetic,numberReading,composeUnits,hasSound,BASIC,hira,autoProfile,normalizeProfile,normalizeState,normalizeAttempt,unitAt,foil,Player,Controller};
  if(typeof module!=='undefined')module.exports=root.MonjiReading;
 })(globalThis);
