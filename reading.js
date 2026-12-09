@@ -134,6 +134,7 @@
     if(!reading||!root.speechSynthesis||!root.SpeechSynthesisUtterance){finish('日本語音声が利用できません。設定から音声ファイルを登録してください。');return;}
     if(!phonetic(reading)){finish('読みはひらがな・カタカナで設定してください。漢字は自動で読みません。');return;}
     this.deadVoices||=new Set();
+    if(this.lastRequestedURI!==this.voiceURI){this.lastRequestedURI=this.voiceURI;if(this.voiceURI)this.deadVoices.delete(this.voiceURI);}
     const systemMode=systemVoiceMode(this.voiceURI),ios=iosSpeech();
     const candidates=buildCandidates(japaneseVoices(),systemMode,this.voiceURI,this.standardVoiceURI,this.deadVoices,ios);
     let attempts=0;
