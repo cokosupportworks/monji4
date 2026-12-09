@@ -1,6 +1,6 @@
 # もんじぼたる４のバージョン管理
 
-現在の版は4.5.28。教師スタンプ追加以前の小規模修正で4.4.0へ上げた判断は誤りだった。現在の4.4系列は教師スタンプの新機能追加による。
+現在の版は4.5.29。教師スタンプ追加以前の小規模修正で4.4.0へ上げた判断は誤りだった。現在の4.4系列は教師スタンプの新機能追加による。
 
 今後、小規模な変更・修正はパッチを1増やす（4.3.8→4.3.9）。文言・色・配置・表示・お手本データの調整、既存の登録機能への個別削除の追加などではマイナーを上げない。新しい学習方法や独立した大きな機能など、実質的な機能拡張の場合のみマイナーを1増やし、パッチを0に戻す。
 
@@ -117,3 +117,5 @@ package.json / package-lock.json、index.htmlのappVersion、HTMLと動的背景
 4.5.27：iPhone 16 Pro Max／iPhone 17の最新iOSで短間隔の連続タップ時にspeechSynthesis.cancel()がOSの音声キューを詰まらせる問題への検証・対策。iOSの端末読み上げでは通常タップ時にspeechSynthesis.cancel()やJS側待機キュー・80ms遅延を一切挟まず、タップハンドラー内で直接speechSynthesis.speak()へネイティブキュー投入する方式へ変更。4.5.25で追加したAudioContext.suspend()も外し、OS標準の連続発話挙動に委ねる。明示的なstop()（モーダル終了・ページ離脱等）時のみ保留中の発話を中止する。
 
 4.5.28：Mei一式（assets/app-voice/・OpenJTalk WASM・6MB PCM・Worker）を完全削除し、単音・数字364音はVOICEVOX:九州そら（ノーマル）の軽量M4Aバンク（assets/kana-voice/bank.m4a・約1.45MB、HTTPキャッシュ＋一時メモリのみ・IndexedDB不使用）をWeb Audioで0ms遅延再生し、2文字以上の言葉全体読みは端末の日本語音声（speechSynthesis）で再生するハイブリッド構成へ刷新。読み込み・デコード失敗時は端末音声へ自動フォールバック。旧voiceURI=__app__は標準モードへ自動移行。設定画面・マニュアル・assets/kana-voice/NOTICE.txtにVOICEVOX:九州そらのクレジット表記を明記。配布ZIPを約6.2MB軽量化。
+
+4.5.29：iPhone 16 Pro Max実機で4.5.28の252秒M4AファイルがiOS SafariのdecodeAudioData()で一括デコード失敗しKyokoへフォールバックしていた問題を修正。decodeAudioData()を一切使わず、実機実績のあるctx.createBuffer()直接再生方式（22.05kHz IMA-ADPCM、assets/kana-voice/bank.adpcm・約2.04MB、1音ずつ0.05msで展開しメモリキャッシュ）へ刷新。設定の「声・動作」に内蔵音声の読み込み状態も表示。

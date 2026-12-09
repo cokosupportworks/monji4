@@ -1,3 +1,12 @@
+# もんじぼたる４ version 4.5.29 — iPhone Safariでの九州そら単音バンク再生修正（`decodeAudioData()`廃止・IMA-ADPCM直接再生）
+
+iPhone 16 Pro Max 実機で version 4.5.28 の252秒M4Aファイルが iOS Safari の `AudioContext.decodeAudioData()` で一括デコード失敗し、端末の Kyoko へフォールバックしていた問題を修正しました。
+
+1. **`decodeAudioData()` を一切使用しない直接再生方式へ刷新**：音声バンクを 22.05kHz IMA-ADPCM（`assets/kana-voice/bank.adpcm`・約2.04MB）へ変更し、タップした1音だけを純粋JSで0.05ms展開して `ctx.createBuffer()` で即座に再生します（iOS Safari の長尺M4Aデコード失敗や大量メモリ確保を根本回避）。
+2. **状態表示の追加**：「読み・音声」→「声・動作」タブに内蔵単音音声（VOICEVOX:九州そら）の読み込み状態を表示します。
+
+---
+
 # もんじぼたる４ version 4.5.28 — ハイブリッド音声読み上げ（単音364音：VOICEVOX:九州そら M4Aバンク ＋ 全体読み：端末音声）＆ Mei削除による約6MB軽量化
 
 iPhone 16 Pro Max / iPhone 17 での短間隔タップ時の無音・遅延問題を根本解消するため、同梱の HTS Voice “Mei” 一式（約7.7MB：Open JTalk WASM・6MB無圧縮PCM・Worker）を撤去し、軽量・高安定のハイブリッド読み上げ構成へ刷新しました。
