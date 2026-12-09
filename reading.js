@@ -101,17 +101,71 @@
   return ordered;
  }
  class Player{
-  stop(){const queued=this.queued;this.queued=null;queued?.reject(new Error('再生を停止しました。'));this.cancel?.();this.cancel=null;}
+  stop(){
+   const queued=this.queued;this.queued=null;queued?.reject(new Error('再生を停止しました。'));
+   const hadPending=this.pendingIosUtterances?.size>0;
+   if(this.pendingIosUtterances){for(const entry of [...this.pendingIosUtterances])entry.abort();this.pendingIosUtterances.clear();}
+   this.cancel?.();this.cancel=null;
+   if(hadPending)try{root.speechSynthesis?.cancel();}catch{}
+  }
   play(reading,audio,before=()=>{},options={}){
-   // Only coalesce sub-420ms bursts while the previous syllable is genuinely still speaking.
-   // Normal 0.5-2s taps on iPhone must speak immediately inside the user's tap gesture,
-   // because iOS 18 often omits onend for short single-mora syllables.
+   const ios=iosSpeech();
+   let didBefore=false;
+   // On iOS (iPhone 16/17), calling speechSynthesis.cancel() before speak() locks or drops
+   // rapid short utterances. Push directly to the native iOS speechSynthesis queue without cancel().
+   if(ios&&!audio&&phonetic(reading)&&root.speechSynthesis&&root.SpeechSynthesisUtterance){
+    root.MonjiButtonAudio?.silence();before();didBefore=true;
+    if(this.voiceURI!==APP_VOICE_URI){
+     if(this.cancel){this.cancel();this.cancel=null;}
+     return new Promise((resolve,reject)=>{
+      this.deadVoices||=new Set();
+      this.pendingIosUtterances||=new Set();
+      if(this.lastRequestedURI!==this.voiceURI){this.lastRequestedURI=this.voiceURI;if(this.voiceURI)this.deadVoices.delete(this.voiceURI);}
+      const systemMode=systemVoiceMode(this.voiceURI);
+      const candidates=buildCandidates(japaneseVoices(),systemMode,this.voiceURI,this.standardVoiceURI,this.deadVoices,true);
+      const voice=candidates[0];
+      const utterance=new root.SpeechSynthesisUtterance(reading);
+      this.utterance=utterance;
+      utterance.lang=(voice?.lang||'ja-JP').replace('_','-');
+      utterance.rate=.85;
+      utterance.volume=root.MonjiAudioBalance?.levels.speech??1;
+      if(voice)utterance.voice=voice;
+      const key=voiceKey(voice);
+      let done=false,timer;
+      const entry={abort(){if(done)return;done=true;clearTimeout(timer);utterance.onstart=utterance.onboundary=utterance.onend=utterance.onerror=null;reject(new Error('再生を停止しました。'));}};
+      this.pendingIosUtterances.add(entry);
+      const finish=(problem)=>{
+       if(done)return;done=true;clearTimeout(timer);
+       this.pendingIosUtterances.delete(entry);
+       utterance.onstart=utterance.onboundary=utterance.onend=utterance.onerror=null;
+       if(problem)reject(new Error(problem));else resolve();
+      };
+      const remember=()=>{this.deadVoices.delete(key);if(systemMode)this.standardVoiceURI=key;};
+      utterance.onstart=remember;
+      utterance.onboundary=remember;
+      utterance.onend=()=>{remember();finish();};
+      utterance.onerror=event=>{
+       const code=event?.error||'unknown';
+       this.lastSpeechError={code,voice:key==='__default__'?'standard':key,language:utterance.lang};
+       if(code==='canceled'||code==='interrupted'){finish('再生を停止しました。');return;}
+       finish(code==='not-allowed'?'読み上げを開始できませんでした。もう一度スピーカーを押してください。':'読み上げを再生できませんでした。「読み・音声」で別の日本語音声を選んでください。');
+      };
+      timer=setTimeout(()=>finish(),Math.min(45000,Math.max(4000,Array.from(reading).length*550+1800)));
+      try{
+       if(root.speechSynthesis.paused)root.speechSynthesis.resume?.();
+       root.speechSynthesis.speak(utterance);
+      }catch(e){
+       finish(e?.name==='NotAllowedError'?'読み上げを開始できませんでした。もう一度スピーカーを押してください。':'読み上げを再生できませんでした。「読み・音声」で別の日本語音声を選んでください。');
+      }
+     });
+    }
+   }
    if(options.queue&&this.cancel){
     const elapsed=Date.now()-(this.activeAt||0),hasSpeakingProp=root.speechSynthesis&&'speaking' in root.speechSynthesis;
     const stillSpeaking=hasSpeakingProp?!!(root.speechSynthesis.speaking||root.speechSynthesis.pending):true;
     if(elapsed<420&&stillSpeaking)return new Promise((resolve,reject)=>{this.queued?.reject(new Error('再生を停止しました。'));this.queued={reading,audio,before,resolve,reject};});
    }
-   this.stop();root.MonjiButtonAudio?.silence();before();return new Promise((resolve,reject)=>{
+   this.stop();if(!didBefore){root.MonjiButtonAudio?.silence();before();}return new Promise((resolve,reject)=>{
     let done=false,timer,startTimer,watchTimer,settleTimer,media,release,active,started=false;
     this.activeAt=Date.now();
     const finish=(problem)=>{if(done)return;done=true;clearTimeout(timer);clearTimeout(startTimer);clearTimeout(watchTimer);clearTimeout(settleTimer);release?.();if(this.cancel===cancel)this.cancel=null;if(problem){try{media?.pause();}catch{}reject(new Error(problem));}else resolve();const next=this.queued;this.queued=null;if(next)this.play(next.reading,next.audio,next.before).then(next.resolve,next.reject);};
@@ -216,7 +270,7 @@
   watchButton(button,resolve){this.readButtons||=new Map();this.readButtons.set(button,resolve);button.classList.add('reading-availability');button.dataset.sfx='speech';const can=hasSound(resolve());button.hidden=!can;button.disabled=!can;}
   recordItem(record){const word=record.word||record.char,index=Number.isInteger(record.index)&&split(word)[record.index]===record.char?record.index:null;return index===null?this.profile(record.char):this.itemFor(word,index);}
 
-  beforeSound(hasFile=false){const uri=this.state.voiceURI||'';this.player.voiceURI=uri;this.app.silenceForReading?.(!hasFile&&uri!==APP_VOICE_URI&&iosSpeech());}
+  beforeSound(){const uri=this.state.voiceURI||'';this.player.voiceURI=uri;this.app.silenceForReading?.();}
   status(message){const n=document.getElementById('readingStatus'),text=document.getElementById('readingStatusText');if(n&&text){text.textContent=message;n.hidden=!message;}}
   itemFor(word,index){
    const p=this.profile(word),unit=unitAt(p,index);if(hasSound(unit))return unit;const shared=unit&&this.sharedReading(unit.text);if(shared&&!shared.conflict)return shared;
