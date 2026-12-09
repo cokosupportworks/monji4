@@ -61,7 +61,7 @@
  function unitAt(profile,index){let at=0;for(const unit of profile.units){const end=at+split(unit.text).length;if(index>=at&&index<end)return unit;at=end;}return null;}
  function foil(unit){return unit.other||((unit.reading||unit.audio)&&autoProfile(unit.text).units.every(u=>u.reading)?(hira(unit.reading)==='か'?'さ':'か'):'');}
  const APP_VOICE_URI='__app__',SYSTEM_VOICE_URI='__system__',DEFAULT_ROUTE='__default__';
- const systemVoiceMode=uri=>!uri||uri===SYSTEM_VOICE_URI;
+ const systemVoiceMode=uri=>!uri||uri===SYSTEM_VOICE_URI||uri===APP_VOICE_URI;
  function japaneseVoices(){try{return (root.speechSynthesis?.getVoices?.()||[]).filter(v=>/^ja(?:$|-|_)/i.test(v.lang));}catch{return [];}}
  const voiceKey=voice=>voice?(voice.voiceURI||voice.name):DEFAULT_ROUTE;
  const iosSpeech=()=>/iPad|iPhone|iPod/.test(root.navigator?.userAgent||'')||(/Mac/.test(root.navigator?.platform||'')&&root.navigator?.maxTouchPoints>1);
@@ -109,56 +109,71 @@
    if(hadPending)try{root.speechSynthesis?.cancel();}catch{}
   }
   play(reading,audio,before=()=>{},options={}){
+   // Hybrid speech: 364 single-syllable / number readings use the bundled M4A bank (VOICEVOX:九州そら)
+   // via Web Audio for 0ms latency on iPhone/iPad; multi-character words use device speechSynthesis.
+   if(!audio&&reading&&root.MonjiAppVoice?.canPlay?.(reading)){
+    if(this.cancel){this.cancel();this.cancel=null;}
+    root.MonjiButtonAudio?.silence();before();
+    const playback=root.MonjiAppVoice.play(reading);
+    let stopped=false;
+    const cancelBank=()=>{stopped=true;playback.stop();};
+    this.cancel=cancelBank;
+    return playback.done.then(()=>{
+     if(this.cancel===cancelBank)this.cancel=null;
+    },error=>{
+     if(this.cancel===cancelBank)this.cancel=null;
+     if(stopped||/停止しました/.test(error?.message||''))throw error;
+     return this.play(reading,audio,()=>{},options);
+    });
+   }
    const ios=iosSpeech();
    let didBefore=false;
    // On iOS (iPhone 16/17), calling speechSynthesis.cancel() before speak() locks or drops
    // rapid short utterances. Push directly to the native iOS speechSynthesis queue without cancel().
    if(ios&&!audio&&phonetic(reading)&&root.speechSynthesis&&root.SpeechSynthesisUtterance){
     root.MonjiButtonAudio?.silence();before();didBefore=true;
-    if(this.voiceURI!==APP_VOICE_URI){
-     if(this.cancel){this.cancel();this.cancel=null;}
-     return new Promise((resolve,reject)=>{
-      this.deadVoices||=new Set();
-      this.pendingIosUtterances||=new Set();
-      if(this.lastRequestedURI!==this.voiceURI){this.lastRequestedURI=this.voiceURI;if(this.voiceURI)this.deadVoices.delete(this.voiceURI);}
-      const systemMode=systemVoiceMode(this.voiceURI);
-      const candidates=buildCandidates(japaneseVoices(),systemMode,this.voiceURI,this.standardVoiceURI,this.deadVoices,true);
-      const voice=candidates[0];
-      const utterance=new root.SpeechSynthesisUtterance(reading);
-      this.utterance=utterance;
-      utterance.lang=(voice?.lang||'ja-JP').replace('_','-');
-      utterance.rate=.85;
-      utterance.volume=root.MonjiAudioBalance?.levels.speech??1;
-      if(voice)utterance.voice=voice;
-      const key=voiceKey(voice);
-      let done=false,timer;
-      const entry={abort(){if(done)return;done=true;clearTimeout(timer);utterance.onstart=utterance.onboundary=utterance.onend=utterance.onerror=null;reject(new Error('再生を停止しました。'));}};
-      this.pendingIosUtterances.add(entry);
-      const finish=(problem)=>{
-       if(done)return;done=true;clearTimeout(timer);
-       this.pendingIosUtterances.delete(entry);
-       utterance.onstart=utterance.onboundary=utterance.onend=utterance.onerror=null;
-       if(problem)reject(new Error(problem));else resolve();
-      };
-      const remember=()=>{this.deadVoices.delete(key);if(systemMode)this.standardVoiceURI=key;};
-      utterance.onstart=remember;
-      utterance.onboundary=remember;
-      utterance.onend=()=>{remember();finish();};
-      utterance.onerror=event=>{
-       const code=event?.error||'unknown';
-       this.lastSpeechError={code,voice:key==='__default__'?'standard':key,language:utterance.lang};
-       if(code==='canceled'||code==='interrupted'){finish('再生を停止しました。');return;}
-       finish(code==='not-allowed'?'読み上げを開始できませんでした。もう一度スピーカーを押してください。':'読み上げを再生できませんでした。「読み・音声」で別の日本語音声を選んでください。');
-      };
-      timer=setTimeout(()=>finish(),Math.min(45000,Math.max(4000,Array.from(reading).length*550+1800)));
-      try{
-       if(root.speechSynthesis.paused)root.speechSynthesis.resume?.();
-       root.speechSynthesis.speak(utterance);
-      }catch(e){
-       finish(e?.name==='NotAllowedError'?'読み上げを開始できませんでした。もう一度スピーカーを押してください。':'読み上げを再生できませんでした。「読み・音声」で別の日本語音声を選んでください。');
-      }
-     });
-    }
+    if(this.cancel){this.cancel();this.cancel=null;}
+    return new Promise((resolve,reject)=>{
+     this.deadVoices||=new Set();
+     this.pendingIosUtterances||=new Set();
+     if(this.lastRequestedURI!==this.voiceURI){this.lastRequestedURI=this.voiceURI;if(this.voiceURI)this.deadVoices.delete(this.voiceURI);}
+     const systemMode=systemVoiceMode(this.voiceURI);
+     const candidates=buildCandidates(japaneseVoices(),systemMode,this.voiceURI,this.standardVoiceURI,this.deadVoices,true);
+     const voice=candidates[0];
+     const utterance=new root.SpeechSynthesisUtterance(reading);
+     this.utterance=utterance;
+     utterance.lang=(voice?.lang||'ja-JP').replace('_','-');
+     utterance.rate=.85;
+     utterance.volume=root.MonjiAudioBalance?.levels.speech??1;
+     if(voice)utterance.voice=voice;
+     const key=voiceKey(voice);
+     let done=false,timer;
+     const entry={abort(){if(done)return;done=true;clearTimeout(timer);utterance.onstart=utterance.onboundary=utterance.onend=utterance.onerror=null;reject(new Error('再生を停止しました。'));}};
+     this.pendingIosUtterances.add(entry);
+     const finish=(problem)=>{
+      if(done)return;done=true;clearTimeout(timer);
+      this.pendingIosUtterances.delete(entry);
+      utterance.onstart=utterance.onboundary=utterance.onend=utterance.onerror=null;
+      if(problem)reject(new Error(problem));else resolve();
+     };
+     const remember=()=>{this.deadVoices.delete(key);if(systemMode)this.standardVoiceURI=key;};
+     utterance.onstart=remember;
+     utterance.onboundary=remember;
+     utterance.onend=()=>{remember();finish();};
+     utterance.onerror=event=>{
+      const code=event?.error||'unknown';
+      this.lastSpeechError={code,voice:key==='__default__'?'standard':key,language:utterance.lang};
+      if(code==='canceled'||code==='interrupted'){finish('再生を停止しました。');return;}
+      finish(code==='not-allowed'?'読み上げを開始できませんでした。もう一度スピーカーを押してください。':'読み上げを再生できませんでした。「読み・音声」で別の日本語音声を選んでください。');
+     };
+     timer=setTimeout(()=>finish(),Math.min(45000,Math.max(4000,Array.from(reading).length*550+1800)));
+     try{
+      if(root.speechSynthesis.paused)root.speechSynthesis.resume?.();
+      root.speechSynthesis.speak(utterance);
+     }catch(e){
+      finish(e?.name==='NotAllowedError'?'読み上げを開始できませんでした。もう一度スピーカーを押してください。':'読み上げを再生できませんでした。「読み・音声」で別の日本語音声を選んでください。');
+     }
+    });
    }
    if(options.queue&&this.cancel){
     const elapsed=Date.now()-(this.activeAt||0),hasSpeakingProp=root.speechSynthesis&&'speaking' in root.speechSynthesis;
@@ -181,9 +196,6 @@
      if(typeof root.Audio!=='function'){finish('この端末では音声を再生できません。');return;}
      media=new root.Audio(audio);release=root.MonjiAudioBalance?.attach(media,'file');media.onended=()=>finish();media.onerror=()=>finish('音声ファイルを再生できませんでした。');
      try{const p=media.play();p?.catch(()=>finish('音声を再生できませんでした。もう一度「きく」を押してください。'));}catch{finish('音声を再生できませんでした。');}return;
-    }
-    if(this.voiceURI===APP_VOICE_URI&&root.MonjiAppVoice?.supported){
-     const playback=root.MonjiAppVoice.play(reading);media={pause:()=>playback.stop()};playback.done.then(()=>finish(),error=>finish(error.message));return;
     }
     if(!reading||!root.speechSynthesis||!root.SpeechSynthesisUtterance){finish('日本語音声が利用できません。設定から音声ファイルを登録してください。');return;}
     if(!phonetic(reading)){finish('読みはひらがな・カタカナで設定してください。漢字は自動で読みません。');return;}
@@ -297,7 +309,6 @@
    const draft=document.getElementById('btnDraftReading'),word=this.app.lessonLibrary?.word.value||'';if(draft){const can=this.loaded&&!!word&&hasSound(this.profile(word));draft.hidden=!can;draft.disabled=!can;}
    for(const [button,resolve]of this.readButtons||[]){if(button.isConnected===false){this.readButtons.delete(button);continue;}const can=hasSound(resolve());button.hidden=!can;button.disabled=!can;}
    this.positionHeaderButton();this.positionSpeaker();
-   if(this.state.voiceURI===APP_VOICE_URI&&root.MonjiAppVoice?.supported){const text=word||this.app.word,item=text&&this.profile(text);if(item?.reading&&!item.audio)root.MonjiAppVoice.warm(item.reading);}
   }
   positionSpeaker(){
    this.app.repeat?.position();const button=document.getElementById('btnReadingCurrent'),journey=this.app.journey;if(!button||!journey)return;
@@ -328,7 +339,7 @@
   }
   bind(){
    const get=id=>document.getElementById(id);japaneseVoices();
-   const primeVoices=()=>{for(const type of ['pointerdown','touchend','keydown'])document.removeEventListener?.(type,primeVoices,true);japaneseVoices();};
+   const primeVoices=()=>{for(const type of ['pointerdown','touchend','keydown'])document.removeEventListener?.(type,primeVoices,true);japaneseVoices();root.MonjiAppVoice?.preload?.();};
    for(const type of ['pointerdown','touchend','keydown'])document.addEventListener?.(type,primeVoices,true);
    const safely=fn=>()=>{try{return Promise.resolve(fn()).catch(e=>{if(!/停止しました/.test(e.message))this.status(e.message);});}catch(e){this.status(e.message);}};
    get('btnDismissReadingStatus').onclick=()=>this.status('');
@@ -416,8 +427,8 @@
    };
    const optionRows=el('div','reading-preferences');for(const [key,text]of [['enabled','練習画面に読みボタンを表示'],['palette','文字ボタンを押すと読む'],['auto','次の文字で自動再生']]){const label=el('label'),check=el('input');check.type='checkbox';check.checked=this.state[key]!==false;if(key==='auto')check.checked=this.state.auto===true;check.onchange=async()=>{check.disabled=true;try{await this.update(s=>{s[key]=check.checked;});this.sync();}catch(e){check.checked=this.state[key];this.teacherStatus.textContent=e.message;}finally{check.disabled=false;}};label.append(check,el('span','',text));optionRows.append(label);}options.append(optionRows);
    const voiceLabel=el('label','reading-field'),voice=el('select');voice.setAttribute('aria-label','アプリの日本語読み上げ音声');voiceLabel.append(el('span','','読み上げの声'),voice);
-   const voiceNote=el('p','reading-note');const populate=()=>{voice.replaceChildren();const system=el('option','','端末・ブラウザの標準');system.value='';voice.append(system);const voices=japaneseVoices();for(const v of voices){const o=el('option','',v.name+'（'+v.lang+'）');o.value=v.voiceURI||v.name;voice.append(o);}if(root.MonjiAppVoice?.supported){const appOpt=el('option','','アプリの声（Mei・予備）');appOpt.value=APP_VOICE_URI;voice.append(appOpt);}const saved=this.state.voiceURI===SYSTEM_VOICE_URI?'':this.state.voiceURI||'';if(saved&&saved!==APP_VOICE_URI&&!voices.some(v=>(v.voiceURI||v.name)===saved)){const o=el('option','','保存した声はこの端末にありません');o.value=saved;voice.append(o);}voice.value=saved;voiceNote.textContent=voices.some(v=>/kyoko/i.test(v.name))?'端末の日本語音声（Kyoko優先）を使用します。一覧から別の声も選べます。':'端末の標準日本語音声を使用します。再生されない場合は一覧の声または「アプリの声（Mei・予備）」を試してください。';};this.voiceRefresh=populate;populate();voice.onchange=async()=>{try{await this.update(s=>{s.voiceURI=voice.value;});this.teacherStatus.textContent='声を保存しました。';}catch(e){this.teacherStatus.textContent=e.message;}};
-   const voiceActions=el('div','reading-compact-actions');voiceActions.append(button('一覧を更新',populate),speechButton('声を聞く',async()=>{try{await this.player.play('あいうえお','',()=>this.beforeSound(false));}catch(e){this.teacherStatus.textContent=e.message;}}));options.append(voiceLabel,voiceActions,voiceNote,el('p','reading-note','標準ではiPhone・iPad等の端末音声（Kyoko等）を使用します。「アプリの声（Mei・予備）」を選んだ場合のみ同梱音声を再生します。'));const appCredit=el('p','reading-note','HTS Voice “Mei” © Nagoya Institute of Technology (MMDAgent Project Team), CC BY 3.0。音声の前後の無音と音量を調整しています。');options.append(appCredit);const credits=el('p','reading-note','漢字を含むお題は、教師が読みを入力するか録音して保存するまで読みません。音のまとまりに読みを登録した漢字の車両では、その読みを再生できます。');options.append(credits);
+   const voiceNote=el('p','reading-note');const populate=()=>{voice.replaceChildren();const system=el('option','','端末・ブラウザの標準');system.value='';voice.append(system);const voices=japaneseVoices();for(const v of voices){const o=el('option','',v.name+'（'+v.lang+'）');o.value=v.voiceURI||v.name;voice.append(o);}const saved=systemVoiceMode(this.state.voiceURI)?'':this.state.voiceURI||'';if(saved&&!voices.some(v=>(v.voiceURI||v.name)===saved)){const o=el('option','','保存した声はこの端末にありません');o.value=saved;voice.append(o);}voice.value=saved;voiceNote.textContent=voices.some(v=>/kyoko/i.test(v.name))?'言葉全体の読み上げに端末の日本語音声（Kyoko優先）を使用します。一覧から別の声も選べます。':'言葉全体の読み上げに端末の標準日本語音声を使用します。';};this.voiceRefresh=populate;populate();voice.onchange=async()=>{try{await this.update(s=>{s.voiceURI=voice.value;});this.teacherStatus.textContent='声を保存しました。';}catch(e){this.teacherStatus.textContent=e.message;}};
+   const voiceActions=el('div','reading-compact-actions');voiceActions.append(button('一覧を更新',populate),speechButton('声を聞く',async()=>{try{await this.player.play('あいうえお','',()=>this.beforeSound(false));}catch(e){this.teacherStatus.textContent=e.message;}}));options.append(voiceLabel,voiceActions,voiceNote,el('p','reading-note','1文字・数字（文字ボタン・車両スピーカー）は内蔵音声で即座に読み上げ、言葉全体（「おだいを きく」）は端末の日本語音声で読み上げます。'));const appCredit=el('p','reading-note','内蔵単音音声：VOICEVOX:九州そら（前後の無音と音量を調整しています）。');options.append(appCredit);const credits=el('p','reading-note','漢字を含むお題は、教師が読みを入力するか録音して保存するまで読みません。音のまとまりに読みを登録した漢字の車両では、その読みを再生できます。');options.append(credits);
    const volume=el('section','reading-volume-options');volume.append(el('h3','','音量バランス'));for(const [key,label]of [['speech','読み上げ'],['file','ファイル音声・動画'],['effects','効果音']]){const row=el('label','reading-volume-row'),range=el('input'),value=el('output');range.type='range';range.min=0;range.max=100;range.step=5;range.value=String(Math.round((root.MonjiAudioBalance?.levels[key]??1)*100));value.textContent=range.value+'%';range.oninput=()=>{value.textContent=range.value+'%';root.MonjiAudioBalance?.configure({...root.MonjiAudioBalance.levels,[key]:Number(range.value)/100});this.app.saveSettings?.();};let pointer=null;const move=e=>{const r=range.getBoundingClientRect();range.value=String(Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*20)*5);range.oninput();};range.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();pointer=e.pointerId;range.setPointerCapture?.(pointer);move(e);});range.addEventListener('pointermove',e=>{if(e.pointerId===pointer){e.preventDefault();move(e);}});for(const name of ['pointerup','pointercancel','lostpointercapture'])range.addEventListener(name,()=>{pointer=null;});range.addEventListener('contextmenu',e=>e.preventDefault());row.append(el('span','',label),range,value);volume.append(row);}options.append(volume,el('p','reading-note','読み上げの上限は100%です。読み上げが小さい場合は、他の音を下げて端末の音量を上げてください。'));
    const history=el('section','reading-history');history.append(el('h3','','読みの練習記録'));const historyList=el('div','reading-history-list');let shown=0;const more=button('もっと表示',()=>appendHistory());const appendHistory=()=>{for(const a of this.state.attempts.slice(shown,shown+100))historyList.append(el('p','',`${new Date(a.date).toLocaleString('ja-JP')}　${a.word}／${a.target}　最初：${a.answers[0]||'未回答'}　再生${a.plays}回　ヒント${a.hint?'あり':'なし'}／援助${a.adultHelp?'あり':'なし'}`));shown+=100;more.hidden=shown>=this.state.attempts.length;};appendHistory();if(!this.state.attempts.length)historyList.append(el('p','','まだ記録はありません。'));history.append(historyList,more);records.append(history);
    const transfer=el('section','reading-transfer');transfer.append(el('h3','','保存・復元'),el('p','reading-note','読み・録音・練習記録を専用JSONで移せます。筆跡・自作字形は別の保存ファイルです。'));const exportButton=button('読みのファイルを保存',async()=>{await this.writes.catch(()=>{});this.app.downloadJSON({format:'monjibotaru4-reading',...this.state},'monjibotaru4-reading.json');}),file=el('input');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','読みの保存ファイル');
