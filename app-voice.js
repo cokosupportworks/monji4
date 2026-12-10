@@ -1,7 +1,7 @@
 /* Local PCM speech. Never calls speechSynthesis and never sends text to a server. */
 (function(root){
  'use strict';
- const base='assets/app-voice/',version='4.5.34',cache=new Map(),pending=new Map();let sound,bankPromise,worker,sequence=0,warmTimer,warmKey,bankReady=false,cacheBytes=0;
+ const base='assets/app-voice/',version='4.5.35',cache=new Map(),pending=new Map();let sound,bankPromise,worker,sequence=0,warmTimer,warmKey,bankReady=false,cacheBytes=0;
  const supported=typeof root.fetch==='function'&&!!(root.AudioContext||root.webkitAudioContext);
  async function loadBank(){
   if(!bankPromise)bankPromise=Promise.all([root.fetch(base+'bank.json?v='+version),root.fetch(base+'bank.pcm?v='+version)]).then(async([a,b])=>{
