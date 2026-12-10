@@ -6,7 +6,7 @@ body.no-task main {padding:0;gap:0;grid-template-columns:minmax(0,1fr);min-heigh
 body.no-task main>.center-container {height:100%;min-height:0;}
 body.no-task .coach,body.no-task .sidebar,body.no-task .word-overview,body.no-task .vertical-progress-rail {display:none;}
 body.no-task .journey {margin:0;width:100%;border-radius:0;min-height:0;}
-.welcome-message {position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:12px;text-align:center;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.7)),url("assets/welcome-train.png") center center/cover no-repeat;color:#35533e;border-radius:0;}
+.welcome-message {position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:12px;text-align:center;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.7)),url("assets/welcome-train.jpg") center center/cover no-repeat;color:#35533e;border-radius:0;}
 .welcome-message p {margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;box-sizing:border-box;font-size:clamp(10px,3vw,36px);font-weight:700;line-height:1.5;max-width:none;white-space:nowrap;}
 .welcome-message .btn {font-size:20px;min-height:50px;}
 .welcome-message[hidden] {display:none;}
@@ -79,3 +79,15 @@ body.no-task .journey {margin:0;width:100%;border-radius:0;min-height:0;}
 
 #orientationPopup .btn {white-space:normal;}
 #orientationPopup .btn:last-child {background:#fffef8;color:#3d5a42;}
+
+/* Landscape overview thumbnails float over the same scene as the train.
+   Only the numeric progress belongs to the opaque header. */
+@media(orientation:landscape){
+ body:not(.no-task):not(.vertical-progress) header {position:relative;padding-bottom:0;border-bottom:0;}
+ body:not(.no-task):not(.vertical-progress) .word-overview {position:relative;height:auto;gap:0;display:block;}
+ body:not(.no-task):not(.vertical-progress) .word-progress {display:block;line-height:1.4;}
+ body:not(.no-task):not(.vertical-progress) .word-overview>#wordPills {position:absolute;left:0;top:100%;z-index:40;margin:0;}
+ body:not(.no-task):not(.vertical-progress) main {padding:0;gap:0;}
+ body:not(.no-task):not(.vertical-progress) .journey {border-radius:0;}
+ body:not(.no-task):not(.vertical-progress) .journey-progress {top:calc(var(--overview-inset,0px) + 10px);}
+}

@@ -136,11 +136,16 @@
       this.orientationGate.textContent=direction==='vertical'?'たてがきだよ。がめんを たてにすると はじめられるよ。':'よこがきだよ。がめんを よこにすると はじめられるよ。';
       this.orientationGate.hidden=!blocked;this.viewport.classList.toggle('orientation-blocked',blocked);
     }
+    overviewInset(){
+      if(this.display.direction!=='horizontal'||!this.chars?.length||!root.matchMedia?.('(orientation:landscape)').matches)return 0;
+      const pills=document.getElementById('wordPills');
+      return Math.min(this.viewport.clientHeight*.4,(pills?.offsetHeight||0)+8);
+    }
     layoutFinale(){
       if(!this.finale)return;
       const vertical=this.display.direction==='vertical';
       const layout=finaleLayout((this.chars?.length||1)+1,this.viewport.clientWidth,this.viewport.clientHeight,this.display.direction,
-        0,this.finale.querySelector('.finale-actions')?.offsetHeight||64);
+        this.overviewInset(),this.finale.querySelector('.finale-actions')?.offsetHeight||64);
       // The rail belongs to the full background, not the shorter train zone.
       // Pin its actual height as well as its CSS edges, including after resize/exit.
       const rail=this.finale.querySelector('.finale-rail');
@@ -156,7 +161,7 @@
     showFinale(sessions,actions){
       this.revealPrepared();this.clearFinale();this.viewport.classList.add('word-finished');
       const panel=document.createElement('section');panel.className='journey-finale';panel.setAttribute('aria-label','かきおわった でんしゃ');
-      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=${root.MonjiImages?.version||'4.5.33'}")`;}
+      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=${root.MonjiImages?.version||'4.5.34'}")`;}
       const strip=document.createElement('div');strip.className='whole-train';strip.style.setProperty('--train-count',String(this.chars.length+1));
       const art=artwork(this.display.direction);
       const engine=document.createElement('div');engine.className='whole-train-car locomotive-car';
@@ -212,8 +217,9 @@
     layout(){
       this.layoutFinale();
       const width=this.viewport.clientWidth,height=this.viewport.clientHeight;if(!width||!height)return false;
+      const inset=this.overviewInset();this.viewport.style.setProperty('--overview-inset',inset+'px');
       const fixed=this.display.mode==='fixed';
-      const grid=fixed?fixedLayout(this.chars?.length||1,width,height,this.display.direction):null;
+      const grid=fixed?fixedLayout(this.chars?.length||1,width,height-inset,this.display.direction):null;
       const counter=this.stage.querySelector('.counter');
       const labelWidth=counter?.offsetWidth||80;
       const labelHeight=counter?.offsetHeight||48;
@@ -221,7 +227,7 @@
       const horizontal=this.display.direction==='horizontal';
       const grounded=horizontal&&this.display.train&&!fixed;
       const widthLimit=horizontal?(width-32)/1.2:(width-2*(labelWidth+12))/1.2;
-      const heightLimit=grounded?(height-28)/1.27875:(height-(horizontal?2*(labelHeight+16):36))/1.4;
+      const heightLimit=grounded?(height-inset-28)/1.27875:(height-inset-(horizontal?2*(labelHeight+16):36))/1.4;
       const fittedCarSize=fixed?grid.size:Math.max(8,Math.floor(Math.min(widthLimit,heightLimit,grounded?Infinity:440)));
       const compactVertical=!fixed&&!horizontal&&['small','medium'].includes(this.display.size);
       const carSize=Math.max(8,Math.floor(fittedCarSize*(compactVertical?.85:1)));
@@ -236,7 +242,7 @@
         this.viewport.style.setProperty('--track-center-y',(carTop+carSize/2)+'px');
         this.viewport.style.setProperty('--rail-top',(height-30)+'px');
       }else{
-        this.viewport.style.setProperty('--track-center-y','');this.viewport.style.setProperty('--rail-top','');
+        this.viewport.style.setProperty('--track-center-y',inset?'calc(50% + '+inset/2+'px)':'');this.viewport.style.setProperty('--rail-top','');
       }
       if(fixed){
         this.track.style.gridTemplateColumns=`repeat(${grid.cols}, var(--car-size))`;
