@@ -66,10 +66,10 @@ main {flex:1 1 0;min-height:0;max-height:100%;grid-template-rows:minmax(0,1fr);}
 .station-marker{width:calc(var(--practice-size,var(--car-size)) + 8px);height:calc(var(--practice-size,var(--car-size)) + 8px);}
 .journey[data-direction="horizontal"] .journey-track{gap:calc(var(--car-size)*.22);}
 .journey[data-direction="horizontal"]>.journey-rail{top:var(--rail-top,calc(50% + var(--car-size)*.66));}
-.journey .counter{--counter-inset:var(--practice-inset,0px);}
-.journey .preview-counter{--counter-inset:0px;}
-.journey[data-direction="horizontal"] .counter{left:50%;right:auto;top:calc(var(--car-size)*-.12 - var(--counter-inset));transform:translateX(-50%);}
-.journey[data-direction="vertical"] .counter{left:50%;right:auto;top:calc(var(--car-size)*-.17 - var(--counter-inset));transform:translateX(-50%);}
+/* Anchor the bottom of each badge to its own square's top edge.
+   The active badge belongs to stage; preview badges belong to the carriage. */
+.journey[data-direction] .counter{left:50%;right:auto;top:auto;bottom:100%;transform:translateX(-50%);}
+.journey[data-direction] .preview-counter{bottom:calc(50% + var(--practice-size,var(--car-size))/2);}
 .current-car>.preview-counter,.locomotive-car>.preview-counter{display:none!important;}
 .journey[data-direction="horizontal"] .locomotive-car>.journey-art{top:calc(var(--car-size)*-.18125);}
 .journey[data-direction="horizontal"] .locomotive-car>.cab-driver{top:9.875%;}

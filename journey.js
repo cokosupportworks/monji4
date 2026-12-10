@@ -161,7 +161,7 @@
     showFinale(sessions,actions){
       this.revealPrepared();this.clearFinale();this.viewport.classList.add('word-finished');
       const panel=document.createElement('section');panel.className='journey-finale';panel.setAttribute('aria-label','かきおわった でんしゃ');
-      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=${root.MonjiImages?.version||'4.5.35'}")`;}
+      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=${root.MonjiImages?.version||'4.5.36'}")`;}
       const strip=document.createElement('div');strip.className='whole-train';strip.style.setProperty('--train-count',String(this.chars.length+1));
       const art=artwork(this.display.direction);
       const engine=document.createElement('div');engine.className='whole-train-car locomotive-car';
@@ -221,12 +221,12 @@
       const fixed=this.display.mode==='fixed';
       const grid=fixed?fixedLayout(this.chars?.length||1,width,height-inset,this.display.direction):null;
       const counter=this.stage.querySelector('.counter');
-      const labelWidth=counter?.offsetWidth||80;
       const labelHeight=counter?.offsetHeight||48;
       this.viewport.style.setProperty('--stroke-counter-height',labelHeight+'px');
       const horizontal=this.display.direction==='horizontal';
       const grounded=horizontal&&this.display.train&&!fixed;
-      const widthLimit=horizontal?(width-32)/1.2:(width-2*(labelWidth+12))/1.2;
+      // Counters sit above the square, so never reserve their width at its sides.
+      const widthLimit=horizontal?(width-32)/1.2:(width-24)/1.6;
       const heightLimit=grounded?(height-inset-28)/1.27875:(height-inset-(horizontal?2*(labelHeight+16):36))/1.4;
       const fittedCarSize=fixed?grid.size:Math.max(8,Math.floor(Math.min(widthLimit,heightLimit,grounded?Infinity:440)));
       const compactVertical=!fixed&&!horizontal&&['small','medium'].includes(this.display.size);
