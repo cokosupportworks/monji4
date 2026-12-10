@@ -1,7 +1,13 @@
 /* Startup has no implicit lesson, including a previously saved draft. */
 .center-container {position:relative;}
-.welcome-message {position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:28px;text-align:center;background:#f5f3e4;color:#35533e;border-radius:22px;}
-.welcome-message p {font-size:clamp(22px,3.8vw,36px);font-weight:700;line-height:1.8;max-width:24em;}
+/* The welcome screen fills the space between header and footer, including the
+   area normally reserved for the coach. Keep the illustration unobstructed. */
+body.no-task main {padding:0;gap:0;grid-template-columns:minmax(0,1fr);min-height:0;}
+body.no-task main>.center-container {height:100%;min-height:0;}
+body.no-task .coach,body.no-task .sidebar,body.no-task .word-overview,body.no-task .vertical-progress-rail {display:none;}
+body.no-task .journey {margin:0;width:100%;border-radius:0;min-height:0;}
+.welcome-message {position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:12px;text-align:center;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.7)),url("assets/welcome-train.png") center center/cover no-repeat;color:#35533e;border-radius:0;}
+.welcome-message p {margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;box-sizing:border-box;font-size:clamp(10px,3vw,36px);font-weight:700;line-height:1.5;max-width:none;white-space:nowrap;}
 .welcome-message .btn {font-size:20px;min-height:50px;}
 .welcome-message[hidden] {display:none;}
 .no-task .sidebar,.no-task .coach,.no-task .word-overview {visibility:hidden;pointer-events:none;}
@@ -55,7 +61,7 @@
  .journey-finale h2 {font-size:16px;}
  .finale-actions>.btn {min-height:32px;font-size:13px;padding:5px 10px;}
  .welcome-message {padding:14px;gap:12px;}
- .welcome-message p {font-size:22px;line-height:1.6;}
+ .welcome-message p {font-size:clamp(10px,3vw,22px);line-height:1.5;}
  .welcome-message .btn {min-height:36px;font-size:15px;}
 }
 
