@@ -442,7 +442,7 @@
         this.hanamaru = document.getElementById('hanamaru');
 
         const unlockAudio=event=>{if(sound.on&&!event.isComposing){sound.init();speech.unlock();if(this.welcomeVoicePending&&['pointerdown','touchend','keydown'].includes(event.type))this.playWelcomeVoice();}};
-        for(const type of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(type,unlockAudio,true);
+        for(const type of (globalThis.MonjiTouchInput?.isIPad()?['touchstart','touchend','click','keydown']:['pointerdown','pointerup','touchend','click','keydown']))document.addEventListener(type,unlockAudio,true);
         this.bindEvents();
         this.bindFoundationEvents();
         this.bindPracticeTools();
@@ -1074,8 +1074,9 @@
       }
 
       bindEvents() {
+        const useTouch=!!globalThis.MonjiTouchInput?.isIPad();this.touchInputMode=useTouch;
         const blockRestingHand=event=>{if(this.inputMethod==='pen'&&event.target?.closest?.('main')&&!event.target?.closest?.('button,input,select,textarea,a'))event.preventDefault();};
-        for(const type of ['touchstart','touchmove'])document.addEventListener(type,blockRestingHand,{capture:true,passive:false});
+        if(!useTouch)for(const type of ['touchstart','touchmove'])document.addEventListener(type,blockRestingHand,{capture:true,passive:false});
         const c = this.drwCanvas;
         const addPoint = (event,bounds) => {
           if(!Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
@@ -1088,7 +1089,7 @@
         const cancelStroke=()=>{
           const id=this.pointerId;
           clearTimeout(this.stopRequestTimer);this.cancelDrawingFrame();this.isDown=false;this.pointerId=null;this.activePointerType=null;this.drawing=[];this.renderDrawing();
-          try{if(id!=null)c.releasePointerCapture(id);}catch{}
+          try{if(!useTouch&&id!=null)c.releasePointerCapture(id);}catch{}
         };
         this.cancelStroke=cancelStroke;
         const finishPointer=(event,includeEnd=true)=>{
@@ -1097,7 +1098,7 @@
           this.cancelDrawingFrame();this.paintDrawingIncrement();
           const id=this.pointerId;if(this.activePointerType==='pen')this.lastPenAt=performance.now();
           this.isDown=false;this.pointerId=null;this.activePointerType=null;clearTimeout(this.stopRequestTimer);
-          try{c.releasePointerCapture(id);}catch{}
+          try{if(!useTouch)c.releasePointerCapture(id);}catch{}
           this.checkStroke();
         };
         this.beginPointer=event=>{
@@ -1109,27 +1110,32 @@
           this.reading?.player.stop();this.fadeStrokeAccepted();
           event.preventDefault();sound.init();this.pointerId=event.pointerId;this.activePointerType=event.pointerType||'touch';this.isDown=true;this.drawing=[];
           this.lastSampleTime=null;this.penHadContact=event.pointerType==='pen'&&(event.buttons===1||event.pressure>0);
-          this.speedPoints=[];this.armStopRequest();try{c.setPointerCapture(event.pointerId);}catch{}
+          this.speedPoints=[];this.armStopRequest();try{if(!useTouch)c.setPointerCapture(event.pointerId);}catch{}
           addPoint(event);this.renderDrawing();
         };
-        c.addEventListener('pointerdown',this.beginPointer);
-        document.addEventListener('pointermove',event=>{
+        const movePointer=event=>{
           if(!this.isDown||event.pointerId!==this.pointerId)return;
           event.preventDefault();
           let samples=[];try{samples=Array.from(event.getCoalescedEvents?.()||[]);}catch{}
           samples=samples.filter(sample=>!Number.isFinite(event.timeStamp)||!Number.isFinite(sample.timeStamp)||sample.timeStamp<=event.timeStamp).sort((a,b)=>(a.timeStamp||0)-(b.timeStamp||0));
-          const hover=this.activePointerType==='pen'&&event.buttons===0&&event.pressure===0;
+          const hover=!useTouch&&this.activePointerType==='pen'&&event.buttons===0&&event.pressure===0;
           const batchContact=samples.some(sample=>sample.buttons===1||sample.pressure>0);
           if(hover&&!batchContact&&this.penHadContact){finishPointer(event,false);return;}
           if(this.activePointerType==='pen'&&(event.buttons===1||event.pressure>0||batchContact))this.penHadContact=true;
           const bounds=c.getBoundingClientRect();for(const sample of samples)addPoint(sample,bounds);
           // Some engines return only earlier samples: always retain the dispatched endpoint.
           if(!hover)addPoint(event,bounds);this.observeMovement(this.drawing.at(-1));this.queueDrawing();
-        },{capture:true,passive:false});
+        };
+        if(useTouch){
+          this.touchInputCleanup=globalThis.MonjiTouchInput.bind(document,c,{begin:this.beginPointer,move:movePointer,finish:finishPointer,cancel:cancelStroke,active:()=>this.pointerId});
+        }else{
+        c.addEventListener('pointerdown',this.beginPointer);
+        document.addEventListener('pointermove',movePointer,{capture:true,passive:false});
         document.addEventListener('pointerup',event=>finishPointer(event),{capture:true,passive:false});
         document.addEventListener('pointercancel',event=>{if(event.pointerId===this.pointerId)cancelStroke();},true);
         // Capture loss alone is not a cancelled stroke. Document listeners still own its pen-up.
         c.addEventListener('lostpointercapture',()=>{});
+        }
 
         const onClk = (id, fn) => {
           const el = document.getElementById(id);

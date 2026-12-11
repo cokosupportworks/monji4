@@ -30,6 +30,6 @@
  function resume(event){if(event&&isSpeechTarget(event.target))return;if(context&&(context.state==='suspended'||context.state==='interrupted'))Promise.resolve(context.resume()).catch(()=>{});}
  function suspend(){if(context&&context.state==='running')try{Promise.resolve(context.suspend?.()).catch(()=>{});}catch{}}
  root.MonjiAudioBalance={levels,defaults,configure,connect,attach,resume,suspend};
- if(root.document)for(const type of ['pointerdown','touchend','keydown'])root.document.addEventListener(type,resume,true);
+ if(root.document)for(const type of (root.MonjiTouchInput?.isIPad()?['touchstart','touchend','keydown']:['pointerdown','touchend','keydown']))root.document.addEventListener(type,resume,true);
  if(typeof module!=='undefined')module.exports=root.MonjiAudioBalance;
 })(globalThis);

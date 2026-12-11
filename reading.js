@@ -354,8 +354,8 @@
   }
   bind(){
    const get=id=>document.getElementById(id);japaneseVoices();
-   const primeVoices=()=>{for(const type of ['pointerdown','touchend','keydown'])document.removeEventListener?.(type,primeVoices,true);japaneseVoices();if(appVoiceMode(this.state.voiceURI))root.MonjiAppVoice?.preload?.();};
-   for(const type of ['pointerdown','touchend','keydown'])document.addEventListener?.(type,primeVoices,true);
+   const primeVoices=()=>{for(const type of (root.MonjiTouchInput?.isIPad()?['touchstart','touchend','keydown']:['pointerdown','touchend','keydown']))document.removeEventListener?.(type,primeVoices,true);japaneseVoices();if(appVoiceMode(this.state.voiceURI))root.MonjiAppVoice?.preload?.();};
+   for(const type of (root.MonjiTouchInput?.isIPad()?['touchstart','touchend','keydown']:['pointerdown','touchend','keydown']))document.addEventListener?.(type,primeVoices,true);
    const safely=fn=>()=>{try{return Promise.resolve(fn()).catch(e=>{if(!/停止しました/.test(e.message))this.status(e.message);});}catch(e){this.status(e.message);}};
    get('btnDismissReadingStatus').onclick=()=>this.status('');
    get('btnReadingCurrent').onclick=safely(()=>this.listen(false));get('btnReadingWhole').onclick=safely(()=>this.listen(true));get('btnReadingQuiz').onclick=safely(()=>this.openQuiz());

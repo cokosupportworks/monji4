@@ -19,12 +19,12 @@
    this.save=get('btnSaveLesson');this.start=get('btnApplyCustom');this.cancel=get('btnCancelLessonEdit');
    this.list=get('savedLessonList');this.trash=get('archivedLessonList');
    this.lockKeyboard();
-   for(const type of ['pointerdown','touchstart'])this.word.addEventListener(type,()=>this.unlockKeyboard());
+   for(const type of (root.MonjiTouchInput?.isIPad()?['touchstart']:['pointerdown','touchstart']))this.word.addEventListener(type,()=>this.unlockKeyboard());
    this.word.addEventListener('click',()=>{this.unlockKeyboard();this.word.focus?.();});
    for(const type of ['input','select','keyup','click'])this.word.addEventListener(type,()=>this.rememberInputSelection());
    this.word.addEventListener('blur',()=>this.rememberInputSelection(true));
    // Capture the caret before a palette button takes focus. Never focus the input here.
-   for(const type of ['pointerdown','touchstart'])document.addEventListener(type,event=>{
+   for(const type of (root.MonjiTouchInput?.isIPad()?['touchstart']:['pointerdown','touchstart']))document.addEventListener(type,event=>{
     if(event.target?.closest?.('.char-card')||['btnDakuten','btnHandakuten','btnSmallKana'].includes(event.target?.closest?.('button')?.id))this.lockKeyboard();
    },true);
 

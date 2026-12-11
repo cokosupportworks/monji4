@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path');
-const sources=['text.js','private-font.js','name-strokes.js','name-strokes-extra.js','templates.js','stroke-data.js','core.js','audio-balance.js','button-audio.js','glass-buttons.js','reading-audio.js','app-voice-codec.js','app-voice.js','reading.js','lessons.js','backup.js','archive.js','journey.js','stations.js','word-archive.js','logo.js','images.js','opening.js','repeat.js','app.js'];
+const sources=['text.js','private-font.js','name-strokes.js','name-strokes-extra.js','templates.js','stroke-data.js','core.js','touch-input.js','audio-balance.js','button-audio.js','glass-buttons.js','reading-audio.js','app-voice-codec.js','app-voice.js','reading.js','lessons.js','backup.js','archive.js','journey.js','stations.js','word-archive.js','logo.js','images.js','opening.js','repeat.js','app.js'];
 const version=JSON.parse(fs.readFileSync(path.join(__dirname,'package.json'),'utf8')).version;
 // package.json is the single source for the footer version label.
 const htmlFile=path.join(__dirname,'index.html'),html=fs.readFileSync(htmlFile,'utf8');

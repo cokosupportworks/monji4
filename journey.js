@@ -53,7 +53,7 @@
       this.welcome=document.getElementById('welcomeMessage');if(this.welcome)this.viewport.append(this.welcome);
       this.display={mode:'flow',direction:'vertical',train:true,reduced:false};
       this.build([],0);
-      this.viewport.addEventListener('pointerdown',event=>{
+      if(!root.MonjiTouchInput?.isIPad())this.viewport.addEventListener('pointerdown',event=>{
         if(this.display.mode!=='fixed' || event.target.closest('button'))return;
         const cell=event.target.closest('.journey-car');if(!cell)return;
         const index=Number(cell.dataset.index);
@@ -161,7 +161,7 @@
     showFinale(sessions,actions){
       this.revealPrepared();this.clearFinale();this.viewport.classList.add('word-finished');
       const panel=document.createElement('section');panel.className='journey-finale';panel.setAttribute('aria-label','かきおわった でんしゃ');
-      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=${root.MonjiImages?.version||'4.5.36'}")`;}
+      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=${root.MonjiImages?.version||'4.5.37'}")`;}
       const strip=document.createElement('div');strip.className='whole-train';strip.style.setProperty('--train-count',String(this.chars.length+1));
       const art=artwork(this.display.direction);
       const engine=document.createElement('div');engine.className='whole-train-car locomotive-car';
