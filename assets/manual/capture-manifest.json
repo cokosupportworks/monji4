@@ -4,7 +4,9 @@
   "images": [
     {
       "file": "01-main-overview.png",
-      "sha256": "8643a60f8199a22927c0767873cfcd5ec145b114d811821e37486510ac3806bf"
+      "sha256": "0baaf5d77dce846e3c753da8f1f792421a814780e994c150c3381ac3b426442c",
+      "replacedManifestSha256": "8643a60f8199a22927c0767873cfcd5ec145b114d811821e37486510ac3806bf",
+      "localReplacementNote": "Existing local replacement detected while packaging 4.5.37. Image unchanged; capture version not reverified."
     },
     {
       "file": "02-select-modal.png",
@@ -20,7 +22,9 @@
     },
     {
       "file": "05-finale-station.png",
-      "sha256": "1705d23bd7b458659fc93486b27821a4e4905915bf00e9e18b7b3504bc850b68"
+      "sha256": "0a821c515d97d020518aed095867c5edf33a6a44d95276165bc2b41c4e1d059a",
+      "replacedManifestSha256": "1705d23bd7b458659fc93486b27821a4e4905915bf00e9e18b7b3504bc850b68",
+      "localReplacementNote": "Existing local replacement detected while packaging 4.5.37. Image unchanged; capture version not reverified."
     },
     {
       "file": "06-album-words.png",
@@ -56,7 +60,9 @@
     },
     {
       "file": "14-horizontal-small.png",
-      "sha256": "af18c682ad3189ac34ad5f63126bf2aa68070fcf6545dded44977ad5d263f87e"
+      "sha256": "7de3a09eb31c2ecb6a980fe7858432150219f04f4631520dffbcd9872ebcc9fa",
+      "replacedManifestSha256": "af18c682ad3189ac34ad5f63126bf2aa68070fcf6545dded44977ad5d263f87e",
+      "localReplacementNote": "Existing local replacement detected while packaging 4.5.37. Image unchanged; capture version not reverified."
     },
     {
       "file": "15-vertical-medium.png",
@@ -68,7 +74,9 @@
     },
     {
       "file": "17-fixed-practice.png",
-      "sha256": "0204f32f4d3bead8bd178f56a40ec3a853cd3b449318aa8b8ef7c0a69a327917"
+      "sha256": "1a4329d1f3b55c8e336278a8ae5bfd57f472dbc9625ddc2fef896e295ec95159",
+      "replacedManifestSha256": "0204f32f4d3bead8bd178f56a40ec3a853cd3b449318aa8b8ef7c0a69a327917",
+      "localReplacementNote": "Existing local replacement detected while packaging 4.5.37. Image unchanged; capture version not reverified."
     },
     {
       "file": "18-stroke-feedback.png",
@@ -88,11 +96,15 @@
     },
     {
       "file": "24-manual-finish.png",
-      "sha256": "71fcc0f7e97c48ac48ba4044a99e9ab3f910a1a715f11e47dd194fd92b7e3984"
+      "sha256": "f1fa0c22d5b3db2df22783d42ba9d701cef365a6993701871b3f41b4c98f9ae6",
+      "replacedManifestSha256": "71fcc0f7e97c48ac48ba4044a99e9ab3f910a1a715f11e47dd194fd92b7e3984",
+      "localReplacementNote": "Existing local replacement detected while packaging 4.5.37. Image unchanged; capture version not reverified."
     },
     {
       "file": "25-repeat-active.png",
-      "sha256": "c419523877598860b5c9ad507fc77046fd6293a3ef5c978c579a4504a5c622c4"
+      "sha256": "42580f249f48e4f9085bbe32524c1a6ad41d44e824be05d67f7ed10b7852c732",
+      "replacedManifestSha256": "c419523877598860b5c9ad507fc77046fd6293a3ef5c978c579a4504a5c622c4",
+      "localReplacementNote": "Existing local replacement detected while packaging 4.5.37. Image unchanged; capture version not reverified."
     },
     {
       "file": "26-reading-library.png",
@@ -104,5 +116,6 @@
       "sha256": "544e6193983d63d591583dd8b5e8c5cc7020aee56dd8f91cf215814e50e4be0b",
       "previousSha256": "ee76463bf5f3bff4d9c8af7b390dd3ac7866a2259b8962c855ce9638d1e0fb10"
     }
-  ]
+  ],
+  "localReplacementNote": "Six existing local image replacements synchronized at 4.5.37; sourceVersion describes the original capture set, not a new capture."
 }
