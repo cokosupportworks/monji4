@@ -2,7 +2,6 @@
 .settings-gear {width:48px;min-width:48px;display:inline-flex;align-items:center;justify-content:center;padding:8px!important;}
 .settings-gear img {display:block;pointer-events:none;}
 .settings-gear:focus-visible {outline:3px solid #41654e;outline-offset:3px;}
-.hotaruko-sprite {background-image:url('assets/hotaruko/poses.png');background-repeat:no-repeat;background-size:400% 100%;background-position:66.6667% 0;aspect-ratio:443.5/887;}
 .coach {display:flex;align-items:center;justify-content:flex-start;gap:12px;height:102px;min-height:0;flex:none;overflow:visible;padding:6px 12px;border:1px solid #d8dfbc;background:linear-gradient(110deg,#faf6d9,#edf2df);position:relative;}
 .coach-main {position:relative;display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;max-width:100%;height:100%;padding-left:173.25px;}
 .coach-character {position:absolute;left:0;bottom:-6px;width:161.25px;height:144px;pointer-events:none;background-image:url('assets/hotaruko/coach-guide.png');background-size:contain;background-position:center bottom;aspect-ratio:430/384;}
@@ -12,11 +11,30 @@
 .coach[data-pose="arrival"] .coach-character {background-image:url('assets/hotaruko/coach-arrival.png');}
 .coach[data-pose="request"] .coach-character {background-image:url('assets/hotaruko/coach-request.png');}
 .coach[data-pose="praise"] .coach-character {background-image:url('assets/hotaruko/coach-praise.png');}
-.cab-driver {display:none;position:absolute;overflow:hidden;pointer-events:none;}
-.cab-driver .hotaruko-sprite {width:100%;background-position:66.6667% 0;}
-.journey-car>.cab-driver {display:none;}
+/* SVG window inner edge: (181,110), 212 x 194, radius 13 in the 480 x 560 engine. */
+.cab-driver {display:none;position:absolute;overflow:hidden;pointer-events:none;z-index:1;
+  border-radius:calc(100% * 13 / 212) / calc(100% * 13 / 194);}
+.journey[data-direction="horizontal"] .whole-train-car.locomotive-car>.cab-driver {
+  display:block;left:calc(100% * 181 / 480);top:calc(100% * 110 / 560);
+  width:calc(100% * 212 / 480);height:calc(100% * 194 / 560);
+}
+/* Practice uses a 400-unit square with the engine image starting at (-40,-72.5). */
+.journey[data-direction="horizontal"] .journey-car.locomotive-car>.cab-driver {
+  display:block;left:35.25%;top:9.375%;width:53%;height:48.5%;
+}
+/* Match the cap width and eye line across the two differently cropped poses. */
+.cab-driver .hotaruko-sprite {
+  position:absolute;left:calc(100% * 13 / 212);top:calc(-100% * 3 / 194);
+  width:calc(100% * 194 / 212);aspect-ratio:1/2;
+  clip-path:inset(0 5% 0 0); /* Exclude the adjacent pose’s antenna. */
+  background:url('assets/hotaruko/poses.png') no-repeat 66.666667% 0 / 400% 100%;
+}
+.journey-finale.finale-departing .cab-driver .hotaruko-sprite {
+  left:calc(-100% / 212);top:calc(-100% * 30 / 194);
+  width:calc(100% * 214 / 212);aspect-ratio:536/678;clip-path:none;
+  background:url('assets/hotaruko/cab-departure2.png') no-repeat center / 100% 100%;
+}
 .journey .locomotive-car>.journey-preview,.journey .locomotive-car>.journey-ink,.journey .locomotive-car>.cell-label {display:none;}
-.journey[data-direction="horizontal"] .locomotive-car>.cab-driver {display:block;left:34.4%;top:8%;width:52.3%;height:49%;z-index:1;}
 @media(max-width:700px){.coach{gap:8px;padding:6px 8px;height:94px;min-height:0;}.coach-main{gap:8px;padding-left:155.8125px;}.coach-character{width:147.8125px;height:132px;}.coach .coach-copy p{font-size:28px;}}
 
 .hotaruko-bust {background-image:url('assets/hotaruko/album-bust.png');background-repeat:no-repeat;background-size:contain;background-position:center bottom;overflow:hidden;border-radius:16px;}
@@ -26,4 +44,3 @@
 
 
 /* Only the departing side-view cab uses the supplied pointing portrait. */
-.journey[data-direction="horizontal"] .journey-finale.finale-departing .cab-driver .hotaruko-sprite {background-image:url('assets/hotaruko/cab-departure2.png');background-size:contain;background-position:center bottom;width:100%;height:100%;aspect-ratio:auto;}

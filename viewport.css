@@ -72,7 +72,6 @@ main {flex:1 1 0;min-height:0;max-height:100%;grid-template-rows:minmax(0,1fr);}
 .journey[data-direction] .preview-counter{bottom:calc(50% + var(--practice-size,var(--car-size))/2);}
 .current-car>.preview-counter,.locomotive-car>.preview-counter{display:none!important;}
 .journey[data-direction="horizontal"] .locomotive-car>.journey-art{top:calc(var(--car-size)*-.18125);}
-.journey[data-direction="horizontal"] .locomotive-car>.cab-driver{top:9.875%;}
 
 /* The station outline used to paint above the transformed train track. */
 .journey-track{z-index:9;}
