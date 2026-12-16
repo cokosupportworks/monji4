@@ -1,8 +1,19 @@
 (function(root) {
   'use strict';
-  const artwork = direction => direction === 'vertical'
-    ? { car: 'assets/train-top.svg', rail: 'assets/rail-top.svg', locomotive: 'assets/locomotive-top.svg' }
-    : { car: 'assets/train-side.svg', rail: 'assets/rail-side.svg', locomotive: 'assets/locomotive-side.svg' };
+  function trainModel(chars,models=[]){
+    const special=chars.some(ch=>/\p{Script=Han}/u.test(ch)||root.MonjiPrivateFont?.isPrivate(ch)||
+      root.MonjiNameStrokes?.[ch]||root.MonjiNameVariants?.some(v=>v.char===ch)||models.some(m=>m.char===ch));
+    return special?'A':chars.length>=3?'B':'C';
+  }
+  function trainAsset(path){
+    return root.MonjiAppVersion && path.includes('/locomotive-side-') ? path+'?v='+root.MonjiAppVersion : path;
+  }
+  root.MonjiTrainAsset=trainAsset;
+  function artwork(direction,model='C',color='white'){
+    const view=direction==='vertical'?'top':'side';
+    const base=`assets/trains/${model}/`;
+    return {car:`${base}train-${view}-${color}.svg`,locomotive:trainAsset(`${base}locomotive-${view}-${color}.svg`),rail:`assets/rail-${view}.svg`};
+  }
   const motion = (direction, distance) => direction === 'vertical'
     ? `translate(-50%, calc(-50% + ${distance}px))`
     : `translate(calc(-50% + ${distance}px), -50%)`;
@@ -15,7 +26,6 @@
     if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)return true;
     return direction==='vertical'?height>width:width>height;
   }
-  const themed=(path,theme)=>theme?path.replace('.svg','-'+theme+'.svg'):path;
   function fixedLayout(count, width, height, direction) {
     const availableWidth = Math.max(1,width-40), availableHeight = Math.max(1,height-80);
     let best = {cols:1,rows:Math.max(1,count),size:0};
@@ -118,7 +128,9 @@
       this.viewport.classList.toggle('without-train',!display.train);
       this.build(this.chars||[],this.index||0);this.setArtwork();this.layout();
     }
-    setTheme(theme){
+    setTheme(theme,chars=this.chars||[],models=[]){
+      this.model=trainModel(chars,models);
+      this.viewport.dataset.trainModel=this.model;
       this.theme=['white','green','blue','red'].includes(theme)?theme:'white';
       this.viewport.dataset.trainColor=this.theme;this.setArtwork();
     }
@@ -161,16 +173,20 @@
     showFinale(sessions,actions){
       this.revealPrepared();this.clearFinale();this.viewport.classList.add('word-finished');
       const panel=document.createElement('section');panel.className='journey-finale';panel.setAttribute('aria-label','かきおわった でんしゃ');
-      if(actions.station){panel.dataset.station=actions.station.id;panel.style.backgroundImage=`url("${this.display.direction==='vertical'?actions.station.top:actions.station.side}?v=${root.MonjiImages?.version||'4.5.37'}")`;}
+      if(actions.station){
+        panel.dataset.station=actions.station.id;
+        const scene=this.display.direction==='vertical'?actions.station.top:actions.station.side;
+        panel.style.backgroundImage=`url("${root.MonjiImages?.stationURL?.(scene) || scene}")`;
+      }
       const strip=document.createElement('div');strip.className='whole-train';strip.style.setProperty('--train-count',String(this.chars.length+1));
-      const art=artwork(this.display.direction);
+      const art=artwork(this.display.direction,this.model,this.theme);
       const engine=document.createElement('div');engine.className='whole-train-car locomotive-car';
-      const img=document.createElement('img');img.src=themed(art.locomotive,this.theme);img.alt='ほたるこちゃんの せんとうしゃ';engine.append(img);
+      const img=document.createElement('img');img.src=art.locomotive;img.alt='ほたるこちゃんの せんとうしゃ';engine.append(img);
       if(this.display.direction!=='vertical'){const cab=document.createElement('div');cab.className='cab-driver';const girl=document.createElement('div');girl.className='hotaruko-sprite';cab.append(girl);engine.append(cab);}
       strip.append(engine);
       this.chars.forEach((_,index)=>{
         const cell=document.createElement('div');cell.className='whole-train-car';
-        const picture=document.createElement('img');picture.src=themed(art.car,this.theme);picture.alt='';
+        const picture=document.createElement('img');picture.src=art.car;picture.alt='';
         const ink=document.createElement('canvas');ink.width=ink.height=240;ink.setAttribute('aria-label',`${index+1}もじめの さくひん`);
         const record=sessions[index];
         root.MonjiWords?.paintRecord(ink,{...record,strokes:(record?.strokes||[]).map((line,i)=>record?.skipped?.[i]?[]:line)});
@@ -211,8 +227,8 @@
       }
     }
     setArtwork(){
-      const art=artwork(this.display.direction);this.rail.style.backgroundImage=`url("${art.rail}")`;
-      for(const card of this.cards){card.art.src=themed(card.car?.classList.contains('locomotive-car')?art.locomotive:art.car,this.theme);card.rail.style.backgroundImage=`url("${art.rail}")`; }
+      const art=artwork(this.display.direction,this.model,this.theme);this.rail.style.backgroundImage=`url("${art.rail}")`;
+      for(const card of this.cards){card.art.src=card.car?.classList.contains('locomotive-car')?art.locomotive:art.car;card.rail.style.backgroundImage=`url("${art.rail}")`; }
     }
     layout(){
       this.layoutFinale();
@@ -261,13 +277,14 @@
       if(this.layout())this.onResize();
       this.track.style.transform=motion(this.display.direction,0);
       this.track.style.visibility='';
+      const art=artwork(this.display.direction,this.model,this.theme);
       const tasks=this.cards.map((card,slot)=>{
         const at=this.display.mode==='fixed'?slot:index+slot-2;
         card.car.dataset.index=String(at);card.label.textContent=String(at+1);
         card.label.setAttribute('aria-label',`${at+1}もじめを えらぶ`);
         const lead=this.display.mode==='flow'&&at===-1&&chars.length>0&&this.display.train;
         card.car.classList.toggle('locomotive-car',lead);
-        card.art.src=themed(lead?artwork(this.display.direction).locomotive:artwork(this.display.direction).car,this.theme);
+        card.art.src=lead?art.locomotive:art.car;
         card.car.style.visibility=(!lead&&at<0)||at>=chars.length?'hidden':'visible';
         card.car.removeAttribute('aria-hidden');
         if(this.display.mode!=='fixed')card.car.setAttribute('aria-hidden',slot===2?'false':'true');
@@ -361,5 +378,5 @@
     }
   }
   root.JourneyView=JourneyView;root.MonjiTrainColor=trainColor;root.MonjiOrientationMatches=orientationMatches;
-  if(typeof module!=='undefined')module.exports={JourneyView,artwork,motion,fixedLayout,trainColor,orientationMatches,finaleLayout};
+  if(typeof module!=='undefined')module.exports={JourneyView,artwork,motion,fixedLayout,trainModel,trainColor,orientationMatches,finaleLayout};
 })(globalThis);

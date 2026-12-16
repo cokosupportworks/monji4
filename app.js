@@ -756,7 +756,7 @@
         if(practice!==this.practiceId)return;
         this.knownChars=known;
         this.trainTheme=matchingDraft&&draft.trainTheme?draft.trainTheme:globalThis.MonjiTrainColor(this.chars,known);
-        this.journey?.setTheme(this.trainTheme);
+        this.journey?.setTheme(this.trainTheme,this.chars,this.templateStore?.models||[]);
         if(!matchingDraft)this.journey?.prepareArrival();
         try {
           await Promise.all([preload,globalThis.MonjiImages?.ready()]);
