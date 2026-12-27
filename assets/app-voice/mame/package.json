@@ -1,0 +1,18 @@
+{
+  "name": "mame-tts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "漢字かな交じり文から声まで約634KBの日本語・英語TTS",
+  "keywords": ["text-to-speech", "tts", "japanese", "english", "g2p", "browser"],
+  "homepage": "https://shunmoridev.github.io/mame-tts/demo/",
+  "repository": { "type": "git", "url": "git+https://github.com/shunmoridev/mame-tts.git" },
+  "bugs": "https://github.com/shunmoridev/mame-tts/issues",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.js" } },
+  "bin": "cli.js",
+  "files": ["src/", "models/", "NOTICE", "LICENSES/", "docs/DATA.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=20.12" },
+  "scripts": { "test": "node --test test/*.test.js" }
+}
