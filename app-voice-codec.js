@@ -9,12 +9,12 @@
   return value;
  }
  function pcm(samples,rate){
-  let peak=0;for(const value of samples){if(!Number.isFinite(value))throw new Error('音声データが不正です。');peak=Math.max(peak,Math.abs(value));}if(peak<1)throw new Error('音声を作成できませんでした。');
-  let start=0,end=samples.length;const threshold=peak*.003,pad=Math.round(rate*.025);
+  let peak=0;for(const value of samples){if(!Number.isFinite(value))throw new Error('音声データが不正です。');peak=Math.max(peak,Math.abs(value));}if(peak<1e-6)throw new Error('音声を作成できませんでした。');
+  let start=0,end=samples.length;const threshold=peak*.0005,pad=Math.round(rate*.045);
   while(start<end&&Math.abs(samples[start])<threshold)start++;while(end>start&&Math.abs(samples[end-1])<threshold)end--;
-  start=Math.max(0,start-pad);end=Math.min(samples.length,end+pad);const targetRate=22050,length=Math.ceil((end-start)*targetRate/rate),out=new Float32Array(length);
-  for(let i=0;i<length;i++){const at=start+i*rate/targetRate,j=Math.floor(at),f=at-j;out[i]=((samples[j]||0)*(1-f)+(samples[Math.min(j+1,end-1)]||0)*f)/peak*.79;}
-  return {samples:out,sampleRate:targetRate};
+  start=Math.max(0,start-pad);end=Math.min(samples.length,end+pad);const out=samples.slice(start,end);
+  for(let i=0;i<out.length;i++)out[i]=out[i]/peak*.79;
+  return {samples:out,sampleRate:rate};
  }
  root.MonjiAppVoiceCodec={canonical,pcm};if(typeof module!=='undefined')module.exports=root.MonjiAppVoiceCodec;
 })(globalThis);

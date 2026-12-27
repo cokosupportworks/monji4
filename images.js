@@ -1,6 +1,6 @@
 /* Decode scene images before they are revealed; keep exact CSS/image URLs cached. */
 (function(root){
- 'use strict';const version=root.MonjiAppVersion||'4.5.40',pending=new Map(),images=new Map(),supported=typeof root.Image==='function';
+ 'use strict';const version=root.MonjiAppVersion||'4.5.41',pending=new Map(),images=new Map(),supported=typeof root.Image==='function';
  const critical=['assets/welcome-train.jpg','assets/title-logo.png','assets/hotaruko/poses.png','assets/hotaruko/cab-departure2.png','assets/hotaruko/coach-arrival.png','assets/hotaruko/coach-guide.png','assets/hotaruko/coach-request.png','assets/hotaruko/coach-praise.png'];
  const stationURL=path=>path+'?v='+version+'-stations';
  const stations=(root.MonjiStations?.stations||[]).flatMap(s=>[s.side,s.top]),background=['assets/hotaruko/album-bust.png','assets/rail-top.svg','assets/rail-side.svg',...stations,...stations.map(stationURL)];

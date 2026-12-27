@@ -1,12 +1,12 @@
 /* Local PCM speech. Never calls speechSynthesis and never sends text to a server. */
 (function(root){
  'use strict';
- const base='assets/app-voice/',version='4.5.40',cache=new Map(),pending=new Map();let sound,bankPromise,worker,sequence=0,warmTimer,warmKey,bankReady=false,cacheBytes=0;
+ const base='assets/app-voice/',version='4.5.41',cache=new Map(),pending=new Map();let sound,bankPromise,worker,sequence=0,warmTimer,warmKey,bankReady=false,cacheBytes=0;
  const supported=typeof root.fetch==='function'&&!!(root.AudioContext||root.webkitAudioContext);
  async function loadBank(){
   if(!bankPromise)bankPromise=Promise.all([root.fetch(base+'bank.json?v='+version),root.fetch(base+'bank.pcm?v='+version)]).then(async([a,b])=>{
    if(!a.ok||!b.ok)throw new Error('同梱音声を読み込めませんでした。再読込してください。');const [index,bytes]=await Promise.all([a.json(),b.arrayBuffer()]);
-   if(index.sampleRate!==22050||index.encoding!=='s16le'||bytes.byteLength%2)throw new Error('同梱音声の形式が不正です。');
+   if(index.engine!=="mame-tts"||index.voice!=="mio"||index.sampleRate!==24000||index.encoding!=='s16le'||bytes.byteLength%2)throw new Error('同梱音声の形式が不正です。');
    if(root.crypto?.subtle){const hash=await root.crypto.subtle.digest('SHA-256',bytes),hex=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');if(hex!==index.sha256)throw new Error('同梱音声が破損しています。');}
    const samples=new DataView(bytes);for(const entry of Object.values(index.entries))if(!Number.isInteger(entry.offset)||!Number.isInteger(entry.length)||entry.offset<0||entry.length<=0||(entry.offset+entry.length)*2>bytes.byteLength)throw new Error('同梱音声の範囲が不正です。');bankReady=true;api.lastError='';return {index,samples};
   }).catch(error=>{bankPromise=null;bankReady=false;api.lastError=error.message;throw error;});return bankPromise;
@@ -18,7 +18,7 @@
  function failWorker(message){const error=new Error(message);for(const item of pending.values()){clearTimeout(item.timer);item.reject(error);}pending.clear();worker?.terminate();worker=null;}
  async function synthesize(text){
   if(typeof root.Worker!=='function')throw new Error('このブラウザーは同梱音声の作成に対応していません。録音を登録してください。');
-  if(!worker){worker=new root.Worker(base+'worker.mjs?v='+version,{type:'module'});worker.onmessage=event=>{const {id,samples,sampleRate,error}=event.data||{},item=pending.get(id);if(!item)return;pending.delete(id);clearTimeout(item.timer);if(error)item.reject(new Error(error));else if(!(samples instanceof Float32Array)||sampleRate!==22050||!samples.length)item.reject(new Error('音声データが不正です。'));else item.resolve({samples,sampleRate});};worker.onerror=()=>failWorker('同梱音声の作成に失敗しました。再読込してください。');}
+  if(!worker){worker=new root.Worker(base+'worker.mjs?v='+version,{type:'module'});worker.onmessage=event=>{const {id,samples,sampleRate,error}=event.data||{},item=pending.get(id);if(!item)return;pending.delete(id);clearTimeout(item.timer);if(error)item.reject(new Error(error));else if(!(samples instanceof Float32Array)||sampleRate!==24000||!samples.length)item.reject(new Error('音声データが不正です。'));else item.resolve({samples,sampleRate});};worker.onerror=()=>failWorker('同梱音声の作成に失敗しました。再読込してください。');}
   return new Promise((resolve,reject)=>{const id=++sequence,timer=setTimeout(()=>failWorker('同梱音声の作成が完了しませんでした。再読込してください。'),15000);pending.set(id,{resolve,reject,timer});worker.postMessage({id,text});});
  }
  async function prepare(text){
